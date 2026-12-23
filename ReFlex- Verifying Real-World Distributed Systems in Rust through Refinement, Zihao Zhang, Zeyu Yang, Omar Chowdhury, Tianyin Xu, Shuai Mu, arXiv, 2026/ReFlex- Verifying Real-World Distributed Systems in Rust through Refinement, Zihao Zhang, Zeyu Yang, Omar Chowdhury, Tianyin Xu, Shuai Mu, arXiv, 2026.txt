@@ -1,0 +1,2544 @@
+REFLEX: Verifying Real-World Distributed Systems in Rust through Refinement
+Zihao Zhang1
+Zeyu Yang1
+Omar Chowdhury1
+Tianyin Xu2
+Shuai Mu1
+1Stony Brook University
+2University of Illinois Urbana-Champaign
+Abstract
+State machine refinement is a classic approach to formally
+verifying distributed systems. Existing refinement-based veri-
+fication techniques typically require implementations under
+verification to closely mirror the structure of their specifi-
+cations. Real-world systems, however, routinely break this
+correspondence: performance optimizations such as batching,
+pipelining, and asynchronous I/O can spread one specification
+action across multiple steps in the code or combine multiple
+actions into one step, making refinement difficult to establish.
+We present REFLEX, a verification framework for proving
+that optimized distributed system implementations refine their
+abstract specifications, without forcing either to mirror the
+other’s structure. REFLEX reasons over an implementation’s
+semantic effects, using a specificational ghost log to record
+state updates and messages even when the effects of different
+actions are incomplete and interleaved. REFLEX establishes
+refinement through two global proof obligations: (1) the ghost
+log faithfully captures the implementation’s execution effects,
+and (2) the recorded effects can be regrouped into a legal exe-
+cution of the specification. To make these global obligations
+locally provable, REFLEX decomposes them into contracts
+on individual code steps and composes the resulting proofs
+across an execution. This decomposition enables AI-assisted
+proving while keeping the human audit surface small.
+We build REFLEX on Verus and use it to verify six real-
+world Rust systems across distributed databases, network
+stacks, peer-to-peer systems, and dataflow systems, where
+developers only need to audit 0.5–2.2% of proofs. During ver-
+ification, we found 48 bugs (34 new), and the verified systems
+perform comparably to the originals.
+1
+Introduction
+Real-world distributed systems are notoriously difficult to de-
+sign and implement correctly. Their behavior depends on mes-
+sage orderings, failures, and concurrent operations, producing
+subtle bugs that are hard to find and reproduce. Studies of
+cloud systems show that such bugs are common and can cause
+severe failures [2,28], while testing and model checking tools
+continue to uncover new ones in production systems [8,17,50].
+Formal verification provides stronger correctness guarantees:
+by proving that a system satisfies its safety properties across
+all possible executions, it can rule out entire classes of bugs.
+A classic approach to formally verifying distributed sys-
+tems is state machine refinement. Given an abstract protocol
+specification (spec for short) in TLA [41] that provably satis-
+fies its safety properties, developers prove that every behav-
+ior of their implementation corresponds to one allowed by
+the spec. IronFleet [31] and AutoMan [88] make refinement
+tractable by structuring the implementation around the spec:
+each atomic action in the spec is implemented by a corre-
+sponding operation (e.g., a method or event handler) in the
+code. This one-to-one correspondence lets developers prove
+refinement separately for each operation, yielding modular
+proofs that closely mirror the spec’s structure.
+Despite its elegance, this approach requires the implemen-
+tation to take a specific shape dictated by the spec: IronFleet’s
+implementations are hand-written to mirror their specs, and
+AutoMan’s are generated from them. It is therefore not imme-
+diately clear how to adopt such approaches for verifying the
+distributed systems that developers already rely on, short of
+a substantial rewrite. These systems rarely follow the spec’s
+structure, and for good reasons. They must manage storage,
+communication, and performance details that the spec deliber-
+ately abstracts away. Optimizations such as batching, pipelin-
+ing, and asynchronous I/O widen the gap further. Rewriting
+such systems to follow the spec would sacrifice the very opti-
+mizations that make them fast.
+Take log replication in Raft [60] as an example. In the
+spec, a follower handles entries one at a time, appending
+each entry to its log and acknowledging it in a single atomic
+action. Real-world implementations instead process entries in
+batches for throughput: the follower appends many entries to
+its in-memory log at once, persists them asynchronously, and
+acknowledges them only after they are durable. Hence, one
+code step (i.e., one execution of a code operation) performs
+part of many spec actions, and each spec action completes
+only across several code steps. Between those code steps,
+other operations can run and observe entries that are appended
+but not yet acknowledged. Concurrent threads can similarly
+interleave the code steps of different spec actions.
+These intermediate states have no counterpart in the spec,
+so refinement can no longer be proved one operation at a
+time. One could restore the correspondence from either side,
+but neither option is satisfactory: enriching the spec with
+implementation details makes it less abstract and ties protocol
+reasoning to particular optimizations, while restructuring the
+implementation is, as discussed above, impractical. This raises
+a fundamental question: Can we prove that an implementation
+refines its spec without restructuring either?
+In this paper, we answer this question affirmatively by de-
+signing, developing, and evaluating REFLEX, a framework
+for verifying that an existing distributed system refines its
+verified TLA-style spec. The key insight behind REFLEX’s
+1
+arXiv:2612.17672v1  [cs.DC]  10 Dec 2026
+design is to establish refinement through the implementation’s
+semantic effects rather than its code structure. We call this
+flexible refinement. Instead of mapping each implementation
+state directly to a spec state [1], the proof interprets the code’s
+semantic effects as a legal spec execution with the same ob-
+servable behavior. Every implementation execution must have
+such a spec execution. This idea is inspired by serializabil-
+ity in transaction processing [62]: operations from different
+transactions may interleave, yet the execution is serializable
+if its effects are equivalent to those of a sequential execution.
+Similarly, an implementation may interleave the effects of
+different spec actions and still refine the spec, as long as these
+effects can be interpreted as a legal sequence of spec actions.
+We realize the above key insight with a ghost log: an
+append-only record of the code’s spec-relevant effects, such
+as state changes and communication. The log exists only for
+verification and is erased at compilation. It records each ef-
+fect when the code produces it, even before the corresponding
+spec action completes. In the Raft example, the ghost log first
+records the appends to the follower’s log and later the ac-
+knowledgements. Although effects of other spec actions may
+be recorded in between, the proof regroups the recorded ef-
+fects by spec action (one append-and-acknowledge per entry)
+and shows that they form a legal execution of the spec.
+REFLEX reduces refinement to two global proof obliga-
+tions: (1) the ghost log faithfully records the implementation’s
+effects, and (2) the recorded effects can be regrouped into a
+legal execution of the spec. While these obligations concern
+the entire execution, REFLEX makes their proofs local by
+decomposing them into contracts on individual code steps.
+Each contract states what a step must preserve; proving every
+step against its contract and composing the resulting proofs
+establishes both obligations, and thus refinement, for all exe-
+cutions. The same approach extends to concurrent code with
+shared state protected by mutexes and read-write locks.
+Beyond making the obligations provable, this decomposi-
+tion brings two practical benefits. First, it turns proof con-
+struction into many local tasks, each confined to a single code
+step and its contract. Such self-contained tasks are well suited
+to AI agents, which are increasingly capable of constructing
+proofs for systems code [84,85]. Second, the contracts make
+the resulting proofs human-auditable. As the verifier checks
+each proof against its contract, developers need not inspect or
+trust AI-generated proofs. Instead, they audit how the verifi-
+cation model captures the implementation’s actual inputs and
+outputs. In our case studies, this audited surface is at most a
+few hundred lines, approximately 0.5–2.2% of the proof code.
+We implement REFLEX in Verus [44,45] and apply it to
+six widely used Rust systems spanning consensus, transac-
+tions, networking, peer-to-peer communication, and dataflow
+processing. These include TiKV’s raft-rs [65] and transaction
+layer [66], OpenRaft [61], smoltcp [74], libp2p Kademlia [70],
+and Timely [56, 81]. Our verification efforts uncovered 48
+bugs, including 34 new ones. The verified implementations
+retain performance comparable to the original ones, demon-
+strating that refinement verification with REFLEX does not
+require sacrificing the optimizations of real-world systems.
+2
+Background
+2.1
+State-machine specifications
+Distributed systems can be modeled as state machines, where
+nodes take steps in response to messages, timeouts, or local
+operations. A TLA-style spec [41, 42] describes these ma-
+chines using state variables and actions. An execution is a
+sequence of states, and each transition from one state to the
+next is a step. Init defines the initial states, and Next defines
+the allowed steps. Each action in Next relates the states before
+and after a step, specifying its conditions, state changes, and
+outputs. A step allowed by an action is a spec step, i.e., one
+occurrence of that action.
+A distributed spec includes the nodes’ states and a network
+model. Executions start in Init states and interleave the nodes’
+steps under the model’s network and failure rules, such as an
+asynchronous network that may delay, reorder, or lose mes-
+sages. This model captures protocol behavior while omitting
+implementation details such as memory layout and buffer
+management, allowing protocol correctness to be reasoned
+about independently of these choices.
+In this paper, we express TLA-style specs in Verus [45]
+so that the same verifier can reason about both the spec
+and its implementation. Figure 1 shows a simplified Raft
+action, HandleAppendEntries, expressed in Verus. The
+state in this example is a sequence of log entries. Given an
+AppendEntries message containing one entry, the action
+describes appending it and sending an acknowledgement in a
+single atomic step.
+struct State { entries: Seq<Entry> }
+spec fn HandleAppendEntries(
+pre: State, msg: Msg, post: State, sent: Msg
+) -> bool {
+&&& msg.type_ == MsgType::AppendEntries
+&&& post.entries == pre.entries + seq![msg.entry]
+&&& sent == Msg::ack(post.entries.len())
+}
+Figure 1: The running example’s TLA-style spec in Verus.
+This paper focuses on safety properties, which must hold
+in every reachable spec state. For example, Raft requires that
+different replicas never apply different commands at the same
+log index [60]. Such properties can be proved using an in-
+ductive invariant Inv that holds initially, is preserved by every
+step, and implies the desired property.
+2.2
+Refinement-based verification
+Refinement-based verification requires each implementation
+execution to have a legal spec execution with the same ex-
+2
+Spec
+Impl
+S0
+S1
+S2
+S3
+S4
+C0
+C1
+C2
+C3
+C4
+C5
+C6
+refines
+Figure 2: Refinement mapping. An implementation step may
+correspond to zero or more spec steps.
+fn handle_append_entries(&mut self,
+msg: &Msg) -> (reply: Msg)
+requires msg@.type_ == MsgType::AppendEntries,
+ensures HandleAppendEntries(
+old(self)@, msg@, final(self)@, reply@)
+{
+self.entries.append(msg.entry);
+self.entries.sync(); // flush the log
+Msg::ack(self.entries.len())
+}
+Figure 3: A straightforward implementation of the running
+example in Verus. The function contract is shown in purple.
+ternally observable behavior. The implementation therefore
+inherits the spec’s safety guarantees about observable behav-
+ior. To establish refinement, the corresponding spec execution
+must satisfy two requirements.
+Observation preservation. The spec execution must preserve
+the implementation’s externally observable behavior. In Fig-
+ure 2, the two executions must produce the same observations.
+Execution legality. The corresponding execution must be
+allowed by the spec: it must start in a state satisfying Init, and
+each subsequent step must satisfy the Next relation.
+A standard way to establish these requirements is through
+a refinement mapping [1], which interprets each implemen-
+tation state c as a spec state s = view(c). For example, the
+view function maps the implementation’s concrete entries
+data structure to the spec’s abstract sequence. In Figure 2,
+the dashed arrows map implementation states to states in a
+candidate spec execution. The proof shows that each initial
+implementation state maps to a state satisfying Init, as C0
+maps to S0. Each implementation step, or code step (e.g., a
+function call in the running example), must then extend the
+candidate execution with zero or more legal spec steps con-
+necting the views of its pre- and post-states. For example,
+C1 →C2 maps to S1 at both ends, leaving the spec state un-
+changed, a stuttering step. The step C2 →C3 corresponds to
+S1 →S2 →S3.
+We state these two requirements at the level of executions
+rather than individual steps because the ghost-log proof in §3
+establishes legality without a step-by-step correspondence.
+A straightforward way to obtain this mapping is to imple-
+ment each spec action as a function. The proof then shows
+that the views of each function’s pre- and post-states satisfy
+the action’s predicate. Therefore, each function call corre-
+sponds to exactly one spec step, a simple case of the map-
+Spec S0
+S1
+S2
+S3
+S4
+HAE(e1)
+append1
+ack1
+HAE(e2)
+append2
+ack2
+HAE(e3)
+append3
+ack3
+HAE(e4)
+append4
+ack4
+Impl C0
+C1
+C2
+C3
+append(e1..e2)
+append(e3..e4)
+flush;
+ack(2); ack(4)
+Figure 4: Optimized code execution. At C1 and C2, entries
+have been appended but not acknowledged. At C3 and S4,
+the entries agree, but the send histories differ. HAE denotes
+HandleAppendEntries.
+ping in Figure 2. Figure 3 illustrates this approach for the
+action in Figure 1. In Verus, self@ denotes the implemen-
+tation state’s logical view. The purple ensures clause re-
+quires the views before and after the call (old(self)@ and
+final(self)@), the input message, and the returned reply
+to satisfy HandleAppendEntries. The action predicate con-
+strains both the state transition and the returned reply, provid-
+ing the per-step checks for execution legality and observation
+preservation. IronFleet [31] and AutoMan [88] use this ap-
+proach to prove that implementations refine their specs.
+3
+Key Idea: Ghost-Log Refinement
+The straightforward refinement approach in the previous sec-
+tion assumes that the implementation mirrors the spec’s struc-
+ture, with each spec action implemented by a corresponding
+code operation. Real-world systems often break this assump-
+tion: performance optimizations can split, batch, or interleave
+the operations implementing spec actions. In this section, we
+first examine how such optimizations challenge refinement
+verification, then introduce the ghost log to bridge the gap,
+and finally show that the resulting proof is sound.
+3.1
+Why optimizations complicate refinement
+Consider batching, a common optimization in which one func-
+tion call performs parts of many spec steps, and each spec step
+completes only across several calls. In the running example’s
+spec (Figure 1), an action appends one entry and sends an
+acknowledgement in a single atomic step. Figure 4 shows an
+execution of an optimized implementation of this action. Each
+append call adds a batch of entries to the in-memory entry
+sequence. A later call flushes entries from multiple batches
+to disk with one fsync, and then sends one acknowledgement
+per batch. Deferring persistence lets multiple batches share
+one flush and allows other requests to be processed before the
+acknowledgements are sent.
+This optimization creates two difficulties for refinement.
+First, splitting spec actions across multiple code steps com-
+plicates the proof of execution legality in § 2.2. In Figure 4,
+C1 contains entries e1,e2 and C2 contains all four entries, but
+neither state has produced any acknowledgements. The spec
+states S2 and S4 have the same entries, but reaching them also
+produces two and four acknowledgements, respectively. Each
+append call thus performs only part of several spec steps, one
+3
+per entry, leaving their acknowledgements to a later call. Prov-
+ing refinement using the direct mapping in §2.2 turns out to be
+hard because it requires a single view function that accounts
+for many possible intermediate states and maps them to cor-
+responding spec states, and these intermediate states may be
+produced by different combinations of partially completed
+spec steps.
+Second, the mismatch is not confined to intermediate states:
+batching also changes the observable behavior itself, i.e., the
+messages the node sends to others. Once all four entries are
+persisted and acknowledged, C3 and S4 contain the same en-
+tries. However, the spec sends [ack1,ack2,ack3,ack4], while
+the implementation sends only [ack2,ack4]. Although batch-
+ing intuitively implements the same protocol, the send his-
+tories differ. If sends are the observations being preserved,
+these different send histories violate observation preservation
+in § 2.2, so the implementation does not refine the spec.
+3.2
+Flexible refinement through ghost logs
+We target flexible refinement: for every implementation ex-
+ecution, we construct a legal spec execution with the same
+observable behavior, without mapping every implementation
+state to a spec state.
+The key is to reason about how the implementation’s ef-
+fects, i.e., its state updates and messages, can be organized
+into a legal sequence of spec steps that preserves its observ-
+able behavior. This idea draws on transaction serializability:
+operations from different transactions may interleave, yet the
+execution is serializable if it is equivalent to a serial execution
+of those transactions. Similarly, effects from different spec
+steps may interleave across implementation calls, as long as
+they can be regrouped into a legal sequence of spec steps. Con-
+current program verification uses similar reasoning to show
+that interleaved executions correspond to legal sequences of
+atomic operations [10,12,27]. This requires recording each
+state update and message explicitly, independently of which
+code step produces it.
+We introduce a ghost log that records these effects as an
+intermediate representation between the spec and the opti-
+mized code. The log records each effect at the spec’s level
+of abstraction: a state update modifies the spec’s abstract
+state, such as the sequence of entries, rather than concrete
+data structures, and a batched message is recorded as one
+spec message per entry. Effects scattered across code steps
+can therefore be grouped by spec step and checked directly
+against the corresponding spec actions.
+Developers insert ghost operations alongside the code that
+produces these effects. These operations exist only for verifi-
+cation and are erased during compilation. Each one appends
+an event to the log, recording a single effect: state updates are
+recorded as Set events, and message sends and receives as
+Send and Recv events. Figure 5 shows the log for the execu-
+tion in Figure 4. At C2, the log contains the appends for all
+four entries, but their acknowledgements are recorded at C3.
+Spec S0
+S1
+S2
+S3
+S4
+HAE(e1)
+HAE(e2)
+HAE(e3)
+HAE(e4)
+grouped
+recv1 app1
+recv2 app2
+recv3 app3
+recv4 app4
+ack1
+ack2
+ack3
+ack4
+ghost log
+recv1 app1 recv2 app2 recv3 app3 recv4 app4 ack1 ack2 ack3 ack4
+regroup
+dashed: abstract-only acks
+I/O
+receive b1
+receive b2
+send ack2,ack4
+Impl C0
+C1
+C2
+C3
+append(e1..e2)
+append(e3..e4)
+flush;
+ack(2); ack(4)
+1
+2
+3
+Figure 5: Explaining an implementation execution using the
+ghost log. Batches b1 and b2 contain (e1,e2) and (e3,e4).
+Each log recv is a logical single-entry message. Colors iden-
+tify segments. I/O blocks show the records added by each
+code step. Solid acks are actual replies, and dashed ones are
+abstract sends. Close events are omitted.
+Because a single code step can perform parts of several
+spec steps, events from different spec steps interleave in the
+log, so the log must also record which spec step each event
+belongs to. We do so with tickets. A ticket identifies one spec
+step in progress. The code opens a ticket with the event that
+triggers the spec step: a Recv for a message-triggered action
+or a Tick for a spontaneous one. Later events of that spec step
+are recorded under the same ticket, whether they come from
+the same code step or a later one. The events recorded under
+a ticket form a segment, which represents one spec step in the
+log; its events need not be contiguous. In Figure 5, each entry
+has its own ticket and color: the segment for e1 consists of
+recv1, app1, and ack1, with other entries’ events in between,
+and ack1 is recorded by a later code step. A segment remains
+open until a Close event marks the spec step’s completion
+(omitted in Figure 5).
+With the log in place, refinement reduces to two proof
+obligations, one connecting the log to each side: the log must
+match the implementation and must conform to the spec.
+Implementation–log correspondence. Because developers
+insert the ghost operations by hand, the log is not guaranteed
+to match what the code actually does: an operation could
+omit an effect, record a wrong value, or log a message that
+was never received. The first obligation therefore requires
+the log to faithfully represent the implementation’s state and
+communication. For state correspondence, replaying the log’s
+Set events must produce the implementation’s logical state,
+i.e., the view of its concrete state. In Figure 5, each appi is
+a Set event that updates entries. Replaying these events
+reconstructs the implementation’s entries at the end of each
+code step, as illustrated by relationship
+1 .
+For communication correspondence, the proof compares
+the log with a separate ghost structure, the I/O record (the
+I/O blocks in Figure 5). Unlike the log, the I/O record is not
+written by ghost operations: a wrapper placed where the code
+exchanges messages with the network records the messages
+that pass through it, in the implementation’s own format. Cor-
+4
+respondence requires every send in the I/O record to have
+a matching Send event in the log, and every Recv event in
+the log to have a matching receive in the I/O record. Be-
+cause the log records one spec message per entry, a recorded
+batch matches several log events: batch b1 in the I/O record
+matches recv1 and recv2. The implementation’s two acknowl-
+edgements, ack2 and ack4, appear in the I/O record and match
+Send events in the log.
+Neither condition requires the log and the I/O record to
+contain exactly the same messages. Every Recv event must
+appear in the I/O record, so the log cannot invent inputs. For
+sends, the requirement runs the other way: the log must con-
+tain every send in the I/O record, but may also contain abstract
+sends that the code never performs. They let the log match the
+spec even when the implementation sends fewer messages: in
+Figure 5, the log records ack1 and ack3 alongside the actual
+replies, matching the spec’s acknowledgement for each entry.
+Abstract sends are safe because the spec’s network may
+lose messages (§2.1). The spec therefore allows an execu-
+tion in which ack1 and ack3 are sent but lost, delivering only
+ack2 and ack4, exactly as the implementation does. Treating
+abstract sends as lost is consistent with every other node’s
+log: since each Recv event must appear in the receiver’s I/O
+record, no node can log the receipt of a message that was
+never actually sent. The two executions thus differ in what
+they send but agree on what is delivered. Since other nodes
+observe only delivered messages, deliveries rather than sends
+are the observations to preserve, so this satisfies observation
+preservation and resolves the second challenge in §3.1.
+Log–spec conformance. The second obligation connects the
+log to the spec: the log’s events must be grouped into a legal
+sequence of spec steps. Grouping reorders the log so that each
+segment’s events appear consecutively, forming a sequence of
+segments, as shown by relationship
+2 in Figure 5. Grouping
+must preserve all events, produce the same replayed state as
+the original log, and preserve message dependencies. For ex-
+ample, if a send precedes a receive in the original log, it must
+still precede that receive after grouping. To preserve this order,
+grouping allows a Send to move only earlier (left) and a Recv
+only later (right) [49]. Intuitively, these moves can only widen
+the gap between a send and any receive after it, so no receive
+ends up before a send it may depend on. In the example, mov-
+ing ack2 next to app2 follows this rule without changing the
+replayed entry sequence or the acknowledgement’s index.
+After grouping, the proof certifies a segment by checking
+its state transition and messages against the corresponding
+spec action. For example, the segment for e2 contains recv2,
+app2, and ack2. It extends the entries from [e1] to [e1,e2] and
+acknowledges index 2, matching HandleAppendEntries.
+Each segment is checked from the state left by its predecessor,
+so the ordered segments form a legal sequence of spec steps,
+as shown by relationship
+3 .
+3.3
+Ensuring soundness
+The two obligations are designed to establish observation
+preservation and execution legality, the refinement require-
+ments introduced in §2.2. For observation preservation, cor-
+respondence ties the log to the implementation’s actual be-
+havior. It compares the log with sources that ghost operations
+cannot modify, namely the implementation’s concrete state
+and the I/O record, so an omitted, wrong, or fabricated event
+causes verification to fail. The argument trusts only that the
+I/O record captures the messages that actually cross the net-
+work and that their contents are interpreted correctly, the one
+link between the verified code and the outside world; §4.5
+describes how reviewers audit it. For execution legality, con-
+formance ensures that each node’s grouped segments form a
+legal sequence of spec steps. This alone does not yet establish
+refinement, for two reasons. First, it yields a separate sequence
+for each node, whereas refinement requires a single legal ex-
+ecution of the distributed spec, in which a step that receives
+a message comes after the step that sent it. Second, confor-
+mance checks only closed segments, so a message already
+sent by a segment that is still open may never be checked
+against the spec. We close each gap below.
+From nodes to distributed executions. Both obligations
+are checked on each node’s own log, but refinement is de-
+fined against the distributed spec, whose executions inter-
+leave the steps of all nodes over a shared network (§2.1). The
+proof therefore connects the nodes’ closed segment sequences
+through the causal order of message exchanges, placing the
+sending segment of each message before its receiving seg-
+ment. This is possible because grouping preserves the local
+order needed to make these connections. For example, if node
+A sends a request, B receives it and replies, and A receives
+the reply, grouping keeps A’s request-sending segment before
+its reply-receiving segment. These constraints yield a serial
+schedule that respects both each node’s segment order and
+message dependencies. In this schedule, each segment’s trig-
+gering message has already been produced when the segment
+executes, and segments from other nodes change only their
+own nodes’ states and the network. Each segment therefore
+executes as a legal step of the distributed spec. Appendix B
+states this result formally.
+Covering open segments. The two obligations establish re-
+finement only if their checks cover the same observable be-
+havior, i.e., no observation captured by correspondence may
+escape the conformance check. The difficulty is that corre-
+spondence checks all effects already recorded, but if confor-
+mance examines only closed segments, behaviors from open
+segments may remain unchecked.
+For example, an implementation may send a message and
+record it in the log. If the developer forgets to insert a Close
+event, the segment is never closed and the conformance check
+never examines it. Both correspondence and conformance
+checks can pass even if the message is invalid and other nodes
+5
+have already acted on it. Therefore, the proof cannot simply
+assume that every segment will eventually close.
+To close this gap, we impose a closing discipline: at the
+end of each step, every Send event in the log must belong to a
+closed segment, i.e., any segment that sends a message must
+close before the sending step ends. We require every step to
+terminate, ensuring that any execution reaches the end of a
+step, where this discipline and both obligations are checked.
+This discipline comes at a cost. A spec step may still be
+carried out across several code steps, but the code step that
+sends its message must also complete it. Implementations that
+send a message and defer other effects of the same spec step,
+such as state updates, to a later code step must be restructured
+before our method applies. We did not encounter this pattern
+in our six case studies.
+Together, these requirements complete our refinement ar-
+gument. Correspondence connects every actual send to a log
+event, the closing discipline places that event in a closed seg-
+ment, and conformance and composition ensure that these
+segments form a legal distributed spec execution from the
+initial state. Maintaining these requirements throughout ex-
+ecution establishes observation preservation and execution
+legality from §2.2, and thus flexible refinement. Every im-
+plementation execution has a legal spec execution with the
+same observable behavior, and all exposed observations are
+accounted for by completed actions in that spec execution.
+Guarantees. When we prove that an implementation satisfies
+REFLEX’s obligations, it enjoys the following guarantees.
+Observable behavior. Every implementation execution has
+a legal spec execution with the same observable behavior. The
+implementation therefore satisfies every safety property of
+the spec that is stated over observable behavior.
+State. If, at the end of every code step, each open segment
+contains either all of the state updates of its spec step or none
+of them, then the implementation’s logical state at the end of
+every code step is a state the spec can reach, and therefore
+satisfies every invariant of the spec. This is the guarantee of a
+classical refinement mapping.
+An implementation that leaves an open segment with only
+some of its state updates keeps the first guarantee, but its
+logical state need not be reachable in the spec. For example, a
+follower that advances its commit index in one code step and
+stores the entry in the next would, in between, claim to have
+committed an entry it does not hold.
+All six of our case studies meet the condition of the second
+guarantee. In five of them, no segment is open at the end of a
+code step. In OpenRaft, segments stay open across code steps,
+but only their messages are pending.
+4
+Realizing Ghost-Log Refinement
+The obligations of ghost-log refinement concern entire execu-
+tions, yet Verus verifies code one function at a time. REFLEX
+bridges this gap with a reusable framework that expresses the
+1 step_contract! {
+2 fn handle_append_entries(&mut self, msg: &Message)
+3
+requires msg@.type_ == MsgType::AppendEntries,
+4
+!msg.entries.is_empty(),
+5 {
+6
+for &e in &msg.entries {
+7
+let ghost entries = self.entries@;
+8
+let ghost k = entries.len() + 1; // ticket ID
+9
+let ghost perm =
+10
+Permission::new(Set(entries + seq![e]),
+11
+Send(Msg::ack(k)));
+12
+// Open a ticket and record the receive.
+13
+open_ticket(&mut self.log, &mut self.tickets, k,
+14
+Recv(Msg::append_entries(e)),
+15
+HandleAppendEntries, perm);
+16
+self.entries.append(e);
+17
+record(&mut self.log, &self.tickets, k,
+18
+Set(entries + seq![e]));
+19
+}
+20
+self.pending_acks.push(self.entries.len());
+21 } }
+23 step_contract! {
+24 fn flush_and_ack(&mut self)
+25 {
+26
+self.entries.sync(); // one fsync for the batch
+27
+for idx in self.pending_acks.drain(..) {
+28
+self.io.send(&Message::ack(idx)); // I/O wrapper
+29
+// Record each ack and close its segment.
+30
+for k in self.tickets.open_up_to(idx) {
+31
+record(&mut self.log, &self.tickets, k,
+32
+Send(Msg::ack(k)));
+33
+close_append(&mut self.log, &mut self.tickets, k);
+34
+}
+35
+}
+36 } }
+38 close_contract! {
+39
+proof fn close_append(log: &mut Log,
+40
+tickets: &mut Tickets, id: TicketId) {...}
+41 }
+Figure 6: The instrumented implementation of the running
+example, with implementation code in black, ghost state up-
+dates in blue, and proofs and contracts in purple. The code
+and contract template are schematic.
+obligations as contracts on individual code steps and com-
+poses their proofs into refinement of the distributed system.
+The framework maintains ghost state alongside the imple-
+mentation (§4.1), defines the contracts (§4.2), and provides
+lemmas for establishing them (§4.3). It also supports concur-
+rent code (§4.4) and limits what reviewers must audit (§4.5).
+4.1
+Maintaining ghost state
+Alongside the implementation state, REFLEX maintains three
+pieces of ghost state (Figure 6): a log (self.log), I/O records
+(self.io), and a ticket map (self.tickets).
+Log and tickets. Developers maintain the log and tickets
+through framework interfaces that open tickets, record events,
+and close segments. In Figure 6, for each received entry,
+handle_append_entries opens a ticket and records the
+triggering receive event (lines 13–15). Only the ticket-opening
+operation can record a Recv or Tick, so a segment’s receive
+always precedes its sends. The ticket’s permission speci-
+6
+fies the events allowed by the spec action. Here, these are
+a state update and an acknowledgement for the received entry
+(lines 9–11). After the ticket is opened, each concrete append
+(line 16) is followed by a call to record, which appends the
+corresponding Set event under the ticket ID (lines 17–18).
+The second half of the AppendEntries action runs in
+flush_and_ack. After persistence, the code sends acknowl-
+edgements for each batch (line 28) and records a Send event
+for each entry in the batch (lines 31–32). The final acknowl-
+edgement for each batch matches the actual reply; the others
+are abstract sends, as explained in §3.2. After sending ac-
+knowledgements, the proof calls close_append to close the
+segment and validate its legality (line 33).
+I/O records. The I/O wrapper encapsulates the network inter-
+face and captures I/O records automatically: its contracts add
+each message actually sent or received to self.io. The code
+calls the network through the wrapper wherever it exchanges
+messages (Figure 6, line 28).
+4.2
+Verification contracts
+We use common contracts to enforce the proof obligations
+and disciplines discussed in §3.
+Interface contracts. The framework provides common in-
+terfaces with contracts for ghost-state updates. Opening a
+ticket requires a permission containing only events allowed
+by the corresponding spec action. The record interface then
+requires each event added to the log to match that permission
+(Figure 7(a)). These checks prevent a developer from insert-
+ing arbitrary events into the log. REFLEX encapsulates ghost
+state in tracked handles with private fields, so updates must
+go through the framework’s interfaces.
+Code-step contract. A code step is a segment of implementa-
+tion execution; in the running example, each function call is a
+code step. StepInv combines implementation–log correspon-
+dence, log–spec conformance, and the closing discipline from
+§3 (Figure 7(b)). The proof establishes StepInv initially and
+preserves it across code steps, which may only append to the
+log (Figure 7(c)). Each code step must also terminate so that
+these checks cannot be postponed indefinitely.
+For implementation–log correspondence, StateMatch re-
+quires replaying the log’s Set events to reconstruct the imple-
+mentation’s state view. IOMatch requires every sent message
+in self.io to have a matching Send in the log, and every
+logged Recv to match a received message in self.io.
+For log–spec conformance, GroupValid requires that group-
+ing events into contiguous segments preserve the original
+log’s behavior. LogLegal requires the grouped closed seg-
+ments to form a legal sequence of spec steps from the initial
+state. To enforce the closing discipline, SendsClosed requires
+each logged Send to have a later Close in the same segment.
+Closing contract. To close a segment, the code calls an action-
+specific lemma (Figure 6, line 33). The lemma proves that the
+segment legally extends the preceding closed segments, then
+(a) Recording contract (common library, ghost)
+proof fn record(log: &mut Log, tickets: &Tickets,
+id: TicketId, e: Event)
+requires tickets.contains_key(id),
+!tickets[id].closed,
+tickets[id].permission.contains(e),
+!(e is Recv || e is Tick)
+ensures
+*final(log) == old(log).push((id, e))
+(b) Combining obligations into StepInv
+Correspondence(c, io, log) ≜
+StateMatch(c, log)
+// impl state matches log
+∧IOMatch(io, log)
+// actual I/O matches log
+Conformance(log, tickets) ≜
+GroupValid(log, tickets) ∧LogLegal(log, tickets)
+StepInv(self) ≜
+Correspondence(self.c, self.io, self.log)
+∧Conformance(self.log, self.tickets)
+∧SendsClosed(self.log)
+c: implementation state
+io, log, tickets: ghost state
+(c) Code-step contract (executable)
+macro step_contract {
+fn step(&mut self)
+requires StepInv(old(self))
+ensures
+StepInv(final(self)),
+old(self).log.is_prefix_of(final(self).log)
+}
+(d) Closing contract (ghost)
+macro close_contract {
+proof fn close(log: &mut Log, tickets: &mut Tickets,
+id: TicketId)
+requires Conformance(*old(log), *old(tickets)),
+old(tickets).contains_key(id),
+!old(tickets)[id].closed
+ensures
+*final(log) == old(log).push((id, Close)),
+final(tickets).contains_key(id),
+final(tickets)[id].closed,
+Conformance(*final(log), *final(tickets))
+}
+Figure 7: Common verification contracts. The record interface
+and macro definitions are schematic.
+appends Close and marks the ticket closed while preserving
+Conformance (Figure 7(d)).
+These contracts are defined as macros that developers at-
+tach to their functions and close lemmas (Figure 6, lines 1,
+23, and 38), so that Verus checks these functions against the
+same proof obligations across implementations.
+4.3
+Establishing the contracts
+We show how to prove the contracts in the running example.
+Code-step proof. For each code step, the main task is to
+establish StateMatch and IOMatch. In both functions in Fig-
+ure 6, the log records received entries, appends, and acknowl-
+edgement sends. The proof checks that replaying Set events
+reconstructs self.entries, recorded receives match incom-
+ing entries, and each actual acknowledgement matches a
+7
+recorded send, establishing implementation–log correspon-
+dence at each function boundary.
+Closing proof. A function that closes a segment also needs
+a closing proof of GroupValid and LogLegal, showing that
+the segment legally extends the spec execution. This requires
+two checks: grouping its events without changing the log’s
+behavior, and validating its transition against the spec action.
+Event grouping. The proof gathers the newly closed seg-
+ment’s events after the previously closed segments, followed
+by the remaining open segments’ events. Suppose A is al-
+ready closed, B is being closed, and c1 belongs to an open
+segment. Closing B produces the log H′ = H + [CloseB]
+and a ticket map tickets′ with B marked closed. Let G =
+group(H′,tickets′). For example:
+H′ = [a1,b1,c1,a2,CloseA,b2,CloseB],
+G = [a1,a2,CloseA,b1,b2,CloseB,c1].
+This places B after A while retaining c1 in the log. The
+proof must show that reordering retains each event occurrence
+exactly once and preserves the replayed state and send-before-
+receive dependencies. Write replay(s,H) for applying H’s
+Set events from state s, and let s0 be the initial spec state.
+The conditions are:
+GroupValid(H′,tickets′) ≜
+replay(s0,H′) = replay(s0,G) ∧(∀e. e ∈H′ ↔e ∈G)
+∧∀s ∈H′.send, r ∈H′.recv. s <H′ r =⇒s <G r.
+Here H′.send and H′.recv denote send and receive event
+occurrences, and s <X r means that s precedes r in X. Pre-
+serving this local order lets the composition proof connect
+the nodes’ segment sequences into a legal distributed spec
+execution (§3.3, Appendix B).
+Action checking. LogLegal requires the grouped closed seg-
+ments to form a legal spec execution. For these segments
+[g1,...,gn], let Ai be the spec action retained in gi’s ticket, Mi
+its input and output messages, and si = replay(si−1,gi). Then
+LogLegal(H′,tickets′) ≜∀1 ≤i ≤n. Ai(si−1,si,Mi).
+Closing a segment thus checks that the state left by the
+preceding segments satisfies the next action’s precondition
+and that the new segment’s events produce the required state
+transition and messages. For example, to close the segment
+for an append at index k, close_append (Figure 6, line 33)
+first checks that the preceding segments leave k −1 entries,
+denoted by E. It then checks that the new segment receives
+entry e, records Set(E +[e]), and sends ack(k). These effects
+constitute a legal HandleAppendEntries step from E, ex-
+tending the entries to length k and acknowledging that index.
+Closing this segment therefore preserves LogLegal.
+The proofs of StateMatch, IOMatch, and GroupValid de-
+pend on the implementation: they relate the code’s concrete
+state and communication to the log and justify grouping its
+effects. Lemmas connecting the grouped log to spec actions
+depend only on the spec’s action logic, so they can be reused
+spec
+s0
+s1
+s2
+Update(1)
+Update(2)
+grouped
+update1
+ack1
+Close1
+update2
+ack2
+Close2
+ghost log
+update1 update2
+ack1
+Close1
+ack2
+Close2
+regroup
+thread A
+lock 1 update 1
+ack 1
+unlock 1
+thread B
+lock 2 update 2
+ack 2
+unlock 2
+persist both
+Figure 8: Two concurrent row operations and their shared
+ghost log. Colors identify each operation’s events.
+across implementations of the same spec.
+4.4
+Concurrency support
+REFLEX extends the code-step contracts to concurrent code
+whose shared state is protected by mutexes, read-write locks,
+or latches. Consider a table example with one lock per row.
+As shown in Figure 8, each Update action updates a row and
+sends an acknowledgement after persistence. Thread A holds
+row 1’s lock while thread B holds row 2’s lock, allowing
+both rows to be updated concurrently. How can A establish
+StepInv while B is halfway through updating row 2?
+The key is to reason locally about each thread’s protected
+state. The concurrent version of StepInv therefore uses a
+local StateMatch: thread A compares row 1 with its value re-
+constructed from the ghost log, while B does the same for row
+2. Neither must establish correspondence for the whole table.
+Building on Rust’s ownership model and Verus’s concurrency
+support [45], the proof associates each row’s lock with ex-
+clusive access to the row and its local StateMatch guarantee.
+Thread A acquires this guarantee with the lock, updates row
+1 and records update1, then restores the guarantee before un-
+locking. The next holder therefore starts with the row’s state
+correspondence already established.
+However, the row lock does not protect the rest of StepInv.
+After persistence, thread A sends ack1 while still holding
+row 1’s lock. If A adds this message to the I/O records be-
+fore recording the corresponding Send in the log, IOMatch
+is temporarily violated. B cannot rely on IOMatch to es-
+tablish StepInv during this interval. We therefore main-
+tain IOMatch, GroupValid, LogLegal, and SendsClosed in a
+shared atomic invariant. Each thread that wants to update the
+ghost state must open the invariant, update ghost state, and
+restore the predicates before closing it, all within one atomic
+block. A thread that records a Send must close its segment be-
+fore closing the atomic invariant. This prevents other threads
+from observing the intermediate inconsistent ghost state.
+Each thread can therefore establish its code-step con-
+tracts independently. At lock acquisition and release, its lo-
+cal StateMatch and the shared predicates maintained by the
+atomic invariant establish the concurrent StepInv. The local
+StateMatch guarantees across all rows establish state corre-
+8
+spondence for the entire table.
+In Figure 8, each thread records and sends its acknowledge-
+ment inside the atomic invariant, then calls a closing lemma
+that groups the update with its acknowledgement, proves
+an Update step, and records Close, restoring SendsClosed.
+Since the updates affect different rows, this grouping pre-
+serves the table state. The thread then closes the invariant and
+releases its row lock with StepInv established.
+4.5
+Auditing refinement proofs
+Since AI agents may write most of the instrumentation and
+proofs, developers need a clear answer to what they must still
+check themselves. Reviewing the proofs is impractical, as
+they often run to tens of thousands of lines, and also unnec-
+essary, since Verus checks every proof against its contract.
+Developers instead audit what Verus cannot check: whether
+the verified model is connected to the real system. As in any
+verification effort, the spec itself is trusted.
+Concretely, developers audit two things for each system.
+First, the I/O boundary: the I/O wrapper must sit where mes-
+sages actually cross the network, and the message views must
+correctly interpret their contents. This is the only link between
+real I/O and the model. A fake view that reads messages from
+the ghost log, for example, would make IOMatch trivially true
+while actual messages remain unchecked. Second, the exter-
+nal contracts, i.e., assumptions the verified component makes
+about surrounding code, must hold in real deployments.
+Developers need not audit anything else. REFLEX’s com-
+mon definitions (Appendix C), namely the contracts, ghost-
+state interfaces, and the statement of the composition theorem,
+are shared by all systems and audited once as part of REFLEX.
+The contracts reduce every other link to checks that Verus per-
+forms: IOMatch ties logical messages to the log, SendsClosed
+places every recorded send in a closed segment, the closing
+contract preserves log–spec conformance, and the composi-
+tion theorem connects the node logs to a legal distributed
+spec execution. The interfaces protect ghost state, so neither
+instrumentation nor proofs can bypass these contracts.
+Appendix D details the audit steps for raft-rs as an example.
+In practice, we found auditing essential: it uncovered mistakes
+in how our proofs were connected to the real systems, one of
+which had hidden a bug (§5.3).
+5
+Verifying Real-World Systems
+We have applied REFLEX to six widely used, real-world sys-
+tems, spanning consensus, transactions, networking, peer-to-
+peer systems, and dataflow (Table 1). These systems differ
+substantially in their protocols, implementations, and opti-
+mizations, allowing us to study how REFLEX applies across
+diverse real-world systems. Moreover, the studied systems are
+important building blocks for many production applications.
+For example, raft-rs and TiKV support TiDB [65,66], Open-
+Raft provides consensus for systems including Databend [21],
+CnosDB [18], and Hiqlite [34], and approximately 4,800 pub-
+lic GitHub repositories depend on smoltcp [25]. We verify
+35,960 lines of Rust code across these systems. The proofs
+comprise 121,132 lines; message view functions and I/O
+wrapper contracts, which require expert auditing, span 52–242
+lines per system. Verification uncovered 48 bugs, including
+34 unknown ones.
+Trusted base. Not all code used by the port is verified. Be-
+sides the verifier, compiler, and OS, the verification trusts two
+kinds of code. Trusted external APIs are operations the veri-
+fied code calls but that lie outside the port: library operations
+for which we supply trusted contracts (e.g., BinaryHeap op-
+erations) and components of the system we did not port (e.g.,
+TiKV’s concurrency manager, a lock-free component built on
+unsafe code). Unverified functions are functions within the
+port whose bodies are not verified. These include I/O wrap-
+pers whose contracts capture the messages sent and received
+by the code, while their bodies perform the actual I/O and
+remain unverified. Table 1 reports their size.
+5.1
+Verification Scope and Specs
+Existing system modularity generally allowed us to isolate a
+component for verification and treat its interactions with the
+rest of the system as external contracts. We use REFLEX to
+verify the core components of the target systems, as shown
+in Table 1. Specifically, raft-rs, OpenRaft, and smoltcp im-
+plement the Sans I/O pattern [24, 71], where the core logic
+does not perform I/O but delegates it to external components.
+For TiKV’s transaction layer, Kademlia’s core, and Timely’s
+progress tracker, we apply the same principle and use existing
+module structures as the boundaries during the verification.
+Specifications. When an existing TLA-style formal spec is
+available, we port it to Verus and extend it as needed. For
+raft-rs and OpenRaft, we extend Ongaro’s TLA+ spec [59] to
+cover ReadIndex and membership changes. When no TLA-
+style spec is available, we derive the spec from other existing
+formal models when possible. Timely’s spec draws on an
+Isabelle model [6], while TiKV extends an earlier transaction
+model based on Percolator [63]. When no formal model ex-
+ists, we construct the spec from protocol standards, technical
+papers, and documents. Our smoltcp spec is based on the TCP
+RFC [23], while our Kademlia spec draws on the protocol
+paper and libp2p documentation [48, 55]. For all the Verus
+specs, we proved the target safety properties of the specs.
+5.2
+Verification Process
+Using REFLEX to verify the six systems involves three re-
+curring tasks: (1) porting the target components to the subset
+of Rust supported by Verus while preserving their behavior,
+(2) verification exposing implementation bugs that must be
+fixed before the proof can proceed, and (3) constructing the
+refinement proofs. We discuss our experience with each task.
+9
+System
+Component
+Domain
+Original
+Spec
+GitHub
+Stars
+Verbatim
+LoC
+External
+Contracts
+Bugs
+Spec
+Impl
+Proof Trusted Audit
+Total New
+raft-rs
+Raft core
+Consensus
+TLA+
+3.4k
+87.8%
+1,318 6,563 21,041
+270
+242
+14
+8
+3
+OpenRaft Raft core
+Consensus
+TLA+
+2.1k
+86.1%
+1,635 10,435 24,199
+238
+136
+13
+5
+3
+TiKV
+Transaction layer Transactions Percolator model
+17.0k
+90.2%
+1,113 8,182 46,452
+622
+211
+12
+5
+2
+smoltcp
+TCP
+Networking
+RFC 9293
+4.7k
+93.4%
+300
+3,342
+5,267
+119
+114
+8
+14
+11
+libp2p
+Kademlia
+P2P
+Paper, docs
+5.7k
+88.7%
+850
+4,746 13,902
+385
+173
+9
+15
+14
+Timely
+Progress tracking Dataflow
+Isabelle
+3.7k
+86.9%
+1,136 2,692 10,271
+200
+52
+8
+1
+1
+Table 1: Overview of our verification efforts on six real-world systems. Verbatim is the percentage of the original code preserved
+in the ported version. Implementation and proof LoC cover the verified components. Trusted LoC counts unverified functions and
+trusted external APIs. Audit LoC counts message view functions and I/O wrapper contracts. External contracts are requirements
+that code outside the verified components must satisfy for the components’ correctness guarantees to hold.
+5.2.1
+Porting code to Verus
+Verus supports a subset of Rust’s language features [44,45],
+so porting the selected components requires changing the
+original code. Table 5 in Appendix F lists the changes.
+Most changes do not affect the code’s behavior. They
+rewrite constructs that Verus rejects or cannot reason about
+into equivalent ones. For example, we replace iterator chains
+with explicit loops that perform the same operations in the
+same order, give names to return values so that contracts can
+refer to them, and split long functions into multiple helpers to
+make their proofs more manageable.
+A few changes may affect the code’s behavior or perfor-
+mance. First, data structures that rely on unsafe code, such
+as Timely’s SmallVec, are replaced by safe implementations
+that we verify to have the same functionality and interfaces.
+Second, invalid inputs that the original only warns about are
+rejected, because the proof holds only for valid inputs.
+Across the six cases, 86.1%–93.4% of the selected origi-
+nal code remains unchanged. We use differential testing to
+detect unintended behavioral changes, but correctness does
+not depend on exact equivalence to the original code. Veri-
+fication establishes that the ported version satisfies its spec
+as the correctness criterion. The ported version thus provides
+verified replacements that preserve the original interfaces and
+performance characteristics (see §6).
+5.2.2
+Fixing bugs
+Verification does not always proceed directly to a completed
+proof. When a proof obligation fails, we determine whether
+the failure reflects an incomplete proof or an execution of
+the implementation that violates the spec. For the latter, we
+correct the implementation and continue verification. This
+process repeats as verification reaches new code paths and
+establishes additional obligations.
+A failed proof exposes an execution that violates the spec.
+For example, OpenRaft could commit an overwritten log entry
+(OR-01), TiKV could lose an update because of an incorrect
+commit timestamp (TX-02), smoltcp could corrupt a byte
+stream through an interaction between retransmission and
+keep-alive (TCP-09), and Kademlia could unnecessarily stall
+a lookup until timeout (KAD-09). Table 2 lists the bugs found
+in the original systems during the verification process; they
+are corrected in the verified systems.
+The verification process also makes external contracts
+explicit—what the verified component requires from its de-
+pendencies such as its host, storage, network, and clients. Ex-
+ternal contracts specify the conditions that the surrounding
+system must guarantee for the verified component’s correct-
+ness to hold. For example, raft-rs delegates persistence and
+message transmission to its embedding application such as
+TiKV. Its correctness depends on how the application per-
+forms these operations. Before sending a message, the ap-
+plication must persist the relevant state so that it cannot be
+lost in a crash after other nodes have acted on the message.
+The application must also not compact log entries beyond the
+applied index, which could discard operations before they are
+applied to application state.
+Given external contracts, we check whether the dependent
+systems satisfy these contracts using AI tools and fix viola-
+tions if any. Checking external contracts uncovered six bugs,
+as listed in Table 3. For example, raft-rs requires votes to be
+persisted before they can be forgotten across a restart, but
+an uninitialized peer could vote without persistence and vote
+again after restarting (R-09). TiKV requires the GC safe point
+to remain below the start timestamp of active transactions, but
+TiDB could lose an active transaction’s GC registration and
+allow a conflicting delete record to be collected (TX-04).
+5.2.3
+Proof effort
+The proof effort depends strongly on how spec actions map
+onto code steps. Combining multiple spec actions in one code
+step is relatively straightforward—the proof separates their ef-
+fects into segments and checks each against its corresponding
+spec action. For example, a single packet-processing call in
+smoltcp can realize three spec actions, while batching in raft-
+rs and Timely combines multiple actions in one call. More
+effort is required when a single spec action spans multiple
+code steps, because other operations may interleave before it
+completes. OpenRaft, for example, processes other requests
+while waiting for a flush before replying, requiring the proof
+to account for these intermediate interleavings.
+Concurrency adds another source of proof effort. In TiKV,
+10
+workers hold latches on a transaction’s keys while reading
+snapshots and preparing updates. Verifying this code requires
+connecting latch ownership to exclusive permissions, ensur-
+ing that other threads cannot invalidate state on which an
+operation relies. This ownership and synchronization reason-
+ing contributes to TiKV’s proof-to-implementation LoC ratio
+of 5.68:1, the highest among the six systems (Table 1).
+5.3
+AI assistance and human auditing
+Our framework expresses clear proof obligations as common
+contracts, giving coding agents concrete tasks. We used cod-
+ing agents (Claude Code with Opus 5.5 and Fable 5.1/5.2)
+throughout the verification process, including porting code,
+instrumenting the code, applying contracts, and proving that
+individual code steps satisfy them. When an obligation could
+not be discharged, the agents reported potential bugs. Human
+review confirmed the bugs reported in Table 2; the agents then
+fixed them and continued verification.
+For our six cases, one person verified all using a single
+individual Claude Ultra subscription. From porting the code
+to completing the refinement proof, verification took 8 hours
+for smoltcp, 13 for Timely, 19 for raft-rs, 20 for Kademlia, 29
+for OpenRaft, and 42 for TiKV.
+Verus mechanically checks the resulting instrumentation
+and proofs. The human role was therefore to define the ver-
+ification scope, review bug findings, and audit whether the
+proofs capture real system behavior: (1) message views cor-
+rectly interpret actual I/O captured at the right boundaries,
+and (2) external contracts reflect the component’s actual uses.
+Choosing the wrong I/O boundary can leave bugs outside
+verification. In OpenRaft, the Raft engine tells an external
+replication stream which log entries to replicate. The stream
+later reads those entries and a commit index to construct
+an AppendEntries message. Our initial proof constructed ex-
+pected messages from the engine’s requests and established
+IOMatch for them, assuming that the stream would produce
+matching messages. This left the actual message-construction
+code outside verification. Bringing that code into the verifi-
+cation boundary exposed a bug: the stream could combine
+entries from an old term with a commit position from a newer
+term, causing other replicas to apply a stale entry. Thus, audit-
+ing must ensure that the observable behavior reasoned about
+by the proof comes from the code that actually produces it.
+We also find that a valid refinement proof can still rely on
+external contracts that are too restrictive for real deployments.
+Our initial raft-rs contract required the host to persist state
+before sending any messages. TiKV, however, uses an opti-
+mization that allows leaders to send some messages before
+persistence, violating this contract. We therefore relaxed the
+contract and extended the proof to cover these early sends.
+This experience shows that external contracts must be au-
+dited against how the component is actually used, rather than
+accepted merely because they make the proof succeed.
+1
+10
+100
+1,000
+1
+10
+(a) OpenRaft
+Original (disk)
+Verified (disk)
+Original (mem.)
+Verified (mem.)
+1
+10
+100
+1,000
+(b) raft-rs
+Throughput (thousands of entries/s)
+p99 latency
+(ms)
+Figure 9: Throughput and p99 write latency for OpenRaft and
+raft-rs. Error bars show 95% bootstrap confidence intervals.
+6
+Performance of Verified Systems
+We evaluate whether the verified implementations preserve
+the performance of the originals. Across the six systems,
+we find that the verified implementations generally achieve
+equivalent performance, while some bug fixes substantially
+improve performance. All experiments run on AWS: the clus-
+ter experiments use instances with 16 vCPUs and 32 GB of
+memory, and the single-machine experiments use an instance
+with 32 vCPUs and 64 GB.
+Verified raft-rs, OpenRaft, TiKV, and smoltcp preserve
+original performance. Porting changes 6.6%–13.9% of code
+in these four systems (Table 1). As shown in Appendix F,
+these code changes do not affect behaviors of these systems.
+We compare the verified OpenRaft and raft-rs with their
+original implementations using three replicas on separate ma-
+chines and clients on a fourth machine issuing writes to the
+leader. We evaluate each system with logs either synchro-
+nized to local NVMe storage or kept in memory; the latter
+removes persistence I/O to make the performance impact of
+code changes more visible. We vary the number of closed-
+loop clients from 1 to 4,096 and report median throughput and
+p99 latency. Across all configurations, the verified OpenRaft’s
+throughput is within ±4% of the original’s and its p99 latency
+within ±3%; the verified raft-rs’s throughput is within ±6%
+and its p99 latency within ±5% (Figure 9).
+For TiKV, we set up a three-node TiKV cluster. We com-
+pare the original TiKV with two verified versions: one using
+only the verified transaction layer, and another using both the
+verified transaction layer and verified raft-rs. Sysbench [40]
+issues transactions through TiDB, while YCSB [20,64] ac-
+cesses TiKV through its transaction API. We run each work-
+load with 16, 64, and 256 client threads and report median
+throughput and p99 latency. For both Sysbench and YCSB,
+the verified versions’ overall throughput and p99 latency are
+within ±1% of the original’s.
+For smoltcp, we compare the verified smoltcp with the
+original using smoltcp’s built-in benchmark [75], which con-
+nects smoltcp to the Linux TCP stack on the same machine
+so that throughput reflects the stack’s own cost. We measure
+throughput in both directions across MTUs, socket buffer
+sizes, and network conditions (added delay and loss). The
+verified version’s median throughput is within about ±2% of
+the original’s in every configuration.
+11
+The detailed results of TiKV and smoltcp can be found in
+Appendix E (see Figure 13 and Figure 14).
+Performance improvement of verified Kademlia. The veri-
+fied Kademlia implementation includes a bug fix that directly
+affects lookup latency. A lookup queries peers along several
+paths in parallel. In the original implementation, a reply ar-
+riving after one path finishes can leave the peer marked as
+waiting. If another path subsequently reaches the same peer,
+it waits for a reply that has already arrived until the 10-second
+request timeout (KAD-09). We fix this behavior by marking
+the peer as having replied when its reply arrives, allowing
+subsequent paths to proceed without waiting.
+We run 600 lookups, eight at a time, among 100 Kademlia
+nodes on a single machine, so that lookup time reflects the
+protocol code rather than network delay. At cold start, when
+routing tables are sparse and paths often meet at the same
+peers, the original takes 10.9 seconds, most of it waiting for
+timeouts, while the verified version takes 0.4 seconds (Fig-
+ure 10(a)). To isolate the cost of porting, we also compare
+against the original with the same bug fix. Once the routing
+tables have filled, we run 300 lookups. The verified version is
+within 2% of this patched baseline (Figure 10(b)).
+Performance overhead of verified Timely. Timely keeps
+each batch of progress updates in a SmallVec, which relies
+on unsafe code that Verus cannot verify. We replace it with a
+verified implementation written in safe Rust. Without the low-
+level memory manipulation that the unsafe code performs,
+our implementation is slightly slower.
+We compare the original Timely with the verified progress
+tracking core on a single machine with 1, 4, and 16 workers.
+To measure the cost of progress tracking, we submit records
+at a fixed rate to a dataflow and measure progress latency,
+the time from submitting a record until the frontier passes it.
+With one and four workers, the verified version’s p99 latency
+is on average at most 1.1 µs higher than the original’s. With
+16 workers the overhead becomes visible: p99 latency is 4.1
+µs (8%) higher on average and up to 12% higher (Figure 11).
+To measure the cost on applications, we run five dataflow
+programs with four workers; their completion times are within
+2% of the original’s (Figure 15 in Appendix E).
+7
+Related Work
+State-machine refinement. Many systems have been verified
+through refinement against abstract specifications, including
+kernels [16,26,39,47,57,58], storage systems [11,29], net-
+work systems [87,89], and distributed systems [7,31,76,79,
+80,83,88]. A common approach uses refinement mappings
+or forward simulations [1,54], relating implementation states
+to spec states and matching their steps.
+Concurrent execution complicates the correspondence be-
+cause of interleaving. Existing methods simplify the proof
+through intermediate program layers or local reasoning about
+threads’ interactions with shared state [4,27,30,32,52,91].
+To recover atomicity from interleaved execution, CSPEC [10]
+30
+ring
+100
+ring
+100
+random
+0.1
+1
+10
+100
+Time for 600
+lookups (s)
+(a) Cold start
+30
+100
+300
+Nodes
+0
+100
+200
+Time for 300
+lookups (ms)
+(b) Steady state
+Original
+Patched baseline
+Verified
+Figure 10: Kademlia lookup performance: (a) cold start with
+two ring neighbors or five random peers per node; (b) warmed-
+up random topologies. The y-axis shows median workload
+time; error bars show 95% bootstrap confidence intervals.
+1
+4
+16
+64
+128
+Offered rate (million records/s)
+0
+25
+50
+75
+100
+p99 latency (µs)
+1 worker
+4 workers
+16 workers
+Original
+Verified
+Figure 11: Timely’s median p99 progress latency.
+and Armada [52] reorder operations using movers, while
+DaisyNFS [12] uses verified transactions to lift sequential
+refinement proofs to concurrent, crash-safe executions.
+REFLEX establishes refinement at the execution level by
+organizing implementation effects into a legal spec execution.
+Developers need not construct an implementation-specific
+relation mapping each implementation state to a spec state or
+establish step-by-step correspondence. Its common contracts
+accommodate spec actions split across or combined within
+code steps, in both sequential and concurrent code.
+System verification. System properties can also be estab-
+lished using program logic, including crash consistency [14,
+15,46] and distributed correctness [13,72]. For liveness, TaDA
+Live [22] proves termination of blocking concurrent programs,
+while Lion [90] reasons over logical event logs to prove async-
+runtime liveness. Symbolic execution [9, 67] and bounded
+model checking [82] automate property checking for system
+components. Storage systems also combine model checking
+with property-based testing for lightweight validation [5,36].
+AI-assisted verification. LLMs have demonstrated strong ca-
+pabilities in proof construction [33,35,38,51,78,84,86]. These
+capabilities are being evaluated on systems verification bench-
+marks [68,69,73,85] and applied to OS kernels [37], software
+libraries [53], database engines and query accelerators [3,43],
+and protocol specifications [19, 77]. REFLEX addresses a
+more foundational problem: structuring refinement proofs for
+optimized code into contracts that LLM agents can discharge.
+We plan to extend it into an automated development workflow
+for constructing correct, high-performance systems in future.
+12
+8
+Conclusion
+Verifying real-world system implementations is challenging
+because performance optimizations often make their structure
+diverge from abstract specs. REFLEX bridges this gap with a
+ghost log that records implementation effects and provides a
+uniform basis for proving refinement. Its common contracts
+support local, LLM-assisted proofs while giving developers
+a focused set of verification requirements to audit. Our case
+studies across six real-world systems demonstrate that this
+approach can verify diverse components and uncover bugs.
+References
+[1] Martín Abadi and Leslie Lamport. The existence of
+refinement mappings. Theoretical Computer Science,
+82(2):253–284, 1991.
+[2] Ahmed Alquraan, Hatem Takruri, Mohammed Alfatafta,
+and Samer Al-Kiswany.
+An analysis of network-
+partitioning failures in cloud systems. In Proceedings of
+the USENIX Symposium on Operating Systems Design
+and Implementation (OSDI), 2018.
+[3] Akhilesh Balasingam, Amadou Ngom, Geoffrey X.
+Yu, and Tim Kraska.
+JetStream: Generating veri-
+fied query accelerators for existing database systems.
+arXiv:2610.20527, 2026.
+[4] Aurel Bílý, João Pereira, and Peter Müller. A refine-
+ment methodology for distributed programs in Rust.
+Proceedings of the ACM on Programming Languages,
+9(OOPSLA):341:1–341:28, 2025.
+[5] James Bornholt, Rajeev Joshi, Vytautas Astrauskas,
+Brendan Cully, Bernhard Kragl, Seth Markle, Kyle Sauri,
+Drew Schleit, Grant Slatton, Serdar Tasiran, Jacob Van
+Geffen, and Andrew Warfield. Using lightweight for-
+mal methods to validate a key-value storage node in
+Amazon S3. In Proceedings of the ACM Symposium on
+Operating Systems Principles (SOSP), 2021.
+[6] Matthias Brun, Sára Decova, Andrea Lattuada, and
+Dmitriy Traytel. Verified progress tracking for timely
+dataflow. In Proceedings of the International Confer-
+ence on Interactive Theorem Proving (ITP), 2021.
+[7] Zhizhen Cathy Cai, Nikhil Date, Jiawei Tyler Gu,
+Cody Rivera, Tej Chajed, Oded Padon, Tianyin Xu, and
+Xudong Sun. Welder: Compositional liveness verifica-
+tion of cluster control planes. In Proceedings of the ACM
+Symposium on Operating Systems Principles (SOSP),
+2026.
+[8] Hongchen Cao, Jingzhu He, Ting Dai, and Guoliang
+Jin. Themis: Detecting distributed concurrency bugs
+through RPC-Driven Race-Directed test generation and
+fuzzing. In Proceedings of the USENIX Symposium on
+Networked Systems Design and Implementation (NSDI),
+2026.
+[9] Can Cebeci, Yonghao Zou, Diyu Zhou, George Can-
+dea, and Clément Pit-Claudel. Practical verification of
+system-software components written in standard C. In
+Proceedings of the ACM Symposium on Operating Sys-
+tems Principles (SOSP), 2024.
+[10] Tej Chajed, M. Frans Kaashoek, Butler W. Lampson,
+and Nickolai Zeldovich. Verifying concurrent software
+using movers in CSPEC. In Proceedings of the USENIX
+Symposium on Operating Systems Design and Imple-
+mentation (OSDI), 2018.
+[11] Tej Chajed, Joseph Tassarotti, M. Frans Kaashoek, and
+Nickolai Zeldovich. Argosy: Verifying layered storage
+systems with recovery refinement. In Proceedings of the
+ACM SIGPLAN Conference on Programming Language
+Design and Implementation (PLDI), 2019.
+[12] Tej Chajed, Joseph Tassarotti, Mark Theng, M. Frans
+Kaashoek, and Nickolai Zeldovich.
+Verifying the
+DaisyNFS concurrent and crash-safe file system with
+sequential reasoning. In Proceedings of the USENIX
+Symposium on Operating Systems Design and Imple-
+mentation (OSDI), 2022.
+[13] Yun-Sheng
+Chang, Joseph
+Tassarotti, M.
+Frans
+Kaashoek, and Nickolai Zeldovich.
+Verifying a
+high-performance distributed transaction system using
+permissioned state machines. In Proceedings of the
+ACM Symposium on Operating Systems Principles
+(SOSP), 2026.
+[14] Haogang Chen, Tej Chajed, Alex Konradi, Stephanie
+Wang, Atalay Mert Ileri, Adam Chlipala, M. Frans
+Kaashoek, and Nickolai Zeldovich. Verifying a high-
+performance crash-safe file system using a tree spec-
+ification. In Proceedings of the ACM Symposium on
+Operating Systems Principles (SOSP), 2017.
+[15] Haogang Chen, Daniel Ziegler, Tej Chajed, Adam Chli-
+pala, M. Frans Kaashoek, and Nickolai Zeldovich. Using
+crash Hoare logic for certifying the FSCQ file system.
+In Proceedings of the ACM Symposium on Operating
+Systems Principles (SOSP), 2015.
+[16] Xiangdong Chen, Zhaofeng Li, Jerry Zhang, Vikram
+Narayanan, and Anton Burtsev. Atmosphere: Practical
+verified kernels with Rust and Verus. In Proceedings of
+the ACM Symposium on Operating Systems Principles
+(SOSP), 2025.
+[17] Qian Cheng, Saad Mohammad Rafid Pial, Ruize Tang,
+Yiming Su, Emilie Ma, Finn Hackett, Ivan Beschastnikh,
+Yu Huang, and Tianyin Xu. Specula: Scaling formal
+13
+specifications for autonomous model checking of system
+code. arXiv:2607.25333, 2026.
+[18] CnosDB contributors. CnosDB release notes. https:
+//docs.cnosdb.com/community/changelist/.
+[19] Byron Cook and Shawn Bice. Amazon is investing in the
+Lean Focused Research Organization. https://www.
+amazon.science/news/amazon-is-investing-i
+n-the-lean-focused-research-organization,
+2026. July 26, 2026.
+[20] Brian F. Cooper, Adam Silberstein, Erwin Tam, Raghu
+Ramakrishnan, and Russell Sears. Benchmarking cloud
+serving systems with YCSB. In Proceedings of the ACM
+Symposium on Cloud Computing (SoCC), 2010.
+[21] Databend Labs.
+Databend Meta: Standalone meta-
+service built on OpenRaft. https://github.com
+/databendlabs/databend-meta.
+[22] Emanuele
+D’Osualdo, Julian
+Sutherland, Azadeh
+Farzan, and Philippa Gardner.
+TaDA Live: Compo-
+sitional reasoning for termination of fine-grained con-
+current programs. ACM Transactions on Programming
+Languages and Systems, 43(4), 2021.
+[23] Wesley Eddy. Transmission control protocol (TCP).
+Technical Report RFC 9293, Internet Engineering Task
+Force, 2022.
+[24] Thomas Eizinger. sans-IO: The secret to effective Rust
+for network services. https://www.firezone.dev
+/blog/sans-io, 2024.
+[25] GitHub. Repositories that depend on smoltcp. https:
+//github.com/smoltcp-rs/smoltcp/network/
+dependents. Accessed November 2026.
+[26] Ronghui Gu, Zhong Shao, Hao Chen, Xiongnan (New-
+man) Wu, Jieung Kim, Vilhelm Sjöberg, and David
+Costanzo. CertiKOS: An extensible architecture for
+building certified concurrent OS kernels. In Proceed-
+ings of the USENIX Symposium on Operating Systems
+Design and Implementation (OSDI), 2016.
+[27] Ronghui Gu, Zhong Shao, Jieung Kim, Xiongnan (New-
+man) Wu, Jérémie Koenig, Vilhelm Sjöberg, Hao Chen,
+David Costanzo, and Tahina Ramananandro. Certified
+concurrent abstraction layers. In Proceedings of the
+ACM SIGPLAN Conference on Programming Language
+Design and Implementation (PLDI), 2018.
+[28] Haryadi S. Gunawi, Mingzhe Hao, Tanakorn Leesat-
+apornwongsa, Tiratat Patana-anake, Thanh Do, Jeffry
+Adityatama, Kurnia J. Eliazar, Agung Laksono, Jeffrey F.
+Lukman, Vincentius Martin, and Anang D. Satria. What
+bugs live in the cloud? A study of 3000+ issues in cloud
+systems. In Proceedings of the ACM Symposium on
+Cloud Computing (SoCC), 2014.
+[29] Travis Hance, Andrea Lattuada, Chris Hawblitzel, Jon
+Howell, Rob Johnson, and Bryan Parno. Storage systems
+are distributed systems (so verify them that way!). In
+Proceedings of the USENIX Symposium on Operating
+Systems Design and Implementation (OSDI), 2020.
+[30] Travis Hance, Yi Zhou, Andrea Lattuada, Reto Acher-
+mann, Alex Conway, Ryan Stutsman, Gerd Zellweger,
+Chris Hawblitzel, Jon Howell, and Bryan Parno. Shard-
+ing the state machine: Automated modular reasoning
+for complex concurrent systems. In Proceedings of the
+USENIX Symposium on Operating Systems Design and
+Implementation (OSDI), 2023.
+[31] Chris Hawblitzel, Jon Howell, Manos Kapritsos, Ja-
+cob R. Lorch, Bryan Parno, Michael Lowell Roberts,
+Srinath T. V. Setty, and Brian Zill. IronFleet: Proving
+practical distributed systems correct. In Proceedings of
+the ACM Symposium on Operating Systems Principles
+(SOSP), 2015.
+[32] Chris Hawblitzel, Erez Petrank, Shaz Qadeer, and Serdar
+Tasiran. Automated and modular refinement reasoning
+for concurrent programs. In Proceedings of the Inter-
+national Conference on Computer-Aided Verification
+(CAV), 2015.
+[33] Baoding He, Zenan Li, Wei Sun, Yuan Yao, Taolue Chen,
+Xiaoxing Ma, and Zhendong Su. Neuro-symbolic proof
+generation for scaling systems software verification. In
+Proceedings of the USENIX Symposium on Operating
+Systems Design and Implementation (OSDI), 2026.
+[34] Hiqlite contributors. Hiqlite architecture. https://gi
+thub.com/sebadob/hiqlite/blob/main/ARCHI
+TECTURE.md.
+[35] Chao Jiang, Ding Wang, Dugang Liu, Zhiwu Xu, Cheng
+Wen, Zhong Ming, Yuwei Liu, Xinyi Wan, and Lin
+Huang. StarVerus: LLM-powered multi-agent collabo-
+ration for industrial Rust code verification automation.
+In Proceedings of the ACM SIGKDD Conference on
+Knowledge Discovery and Data Mining (KDD), 2026.
+[36] Rajeev Joshi, Bernhard Kragl, Vimuth Fernando,
+Sarek Høverstad Skotåm, Jake Wires, Matthew Russo,
+Colin Walker, and Julien Mascart. Validating a high-
+performance cloud object store with lightweight formal
+methods. In Proceedings of the ACM Symposium on
+Operating Systems Principles (SOSP), 2026.
+[37] M. Frans Kaashoek and Nickolai Zeldovich. Extend-
+ing concurrent separation logic to the hardware level
+to verify the xv6 OS kernel on RISC-V with AI agents.
+arXiv:2609.04043, 2026.
+14
+[38] Shuangxiang Kan, Shuanglong Kan, and Sebastian Ertel.
+Harnessing code agents for automatic software verifica-
+tion. arXiv:2607.06341, 2026.
+[39] Gerwin Klein, Kevin Elphinstone, Gernot Heiser, June
+Andronick, David A. Cock, Philip Derrin, Dhammika
+Elkaduwe, Kai Engelhardt, Rafal Kolanski, Michael Nor-
+rish, Thomas Sewell, Harvey Tuch, and Simon Winwood.
+seL4: Formal verification of an OS kernel. In Proceed-
+ings of the ACM Symposium on Operating Systems Prin-
+ciples (SOSP), 2009.
+[40] Alexey Kopytov. sysbench: Scriptable database and
+system performance benchmark. https://github.c
+om/akopytov/sysbench, 2026.
+[41] Leslie Lamport. The temporal logic of actions. ACM
+Transactions on Programming Languages and Systems,
+16(3):872–923, 1994.
+[42] Leslie Lamport. Specifying Systems: The TLA+ Lan-
+guage and Tools for Hardware and Software Engineers.
+Addison-Wesley, 2002.
+[43] Jiale Lao and Immanuel Trummer.
+GenDB-V: AI-
+generated and formally verified database systems.
+arXiv:2611.02779, 2026.
+[44] Andrea Lattuada, Travis Hance, Jay Bosamiya, Matthias
+Brun, Chanhee Cho, Hayley LeBlanc, Pranav Srinivasan,
+Reto Achermann, Tej Chajed, Chris Hawblitzel, Jon
+Howell, Jacob R. Lorch, Oded Padon, and Bryan Parno.
+Verus: A practical foundation for systems verification.
+In Proceedings of the ACM Symposium on Operating
+Systems Principles (SOSP), 2024.
+[45] Andrea Lattuada, Travis Hance, Chanhee Cho, Matthias
+Brun, Isitha Subasinghe, Yi Zhou, Jon Howell, Bryan
+Parno, and Chris Hawblitzel. Verus: Verifying Rust
+programs using linear ghost types. Proceedings of the
+ACM on Programming Languages, 7(OOPSLA):286–
+315, 2023.
+[46] Hayley LeBlanc, Jacob R. Lorch, Chris Hawblitzel,
+Cheng Huang, Yiheng Tao, Nickolai Zeldovich, and
+Vijay Chidambaram.
+PoWER never corrupts: Tool-
+agnostic verification of crash consistency and corruption
+detection. In Proceedings of the USENIX Symposium on
+Operating Systems Design and Implementation (OSDI),
+2025.
+[47] Xupeng Li, Xuheng Li, Wei Qiang, Ronghui Gu, and
+Jason Nieh. Spoq: Scaling machine-checkable systems
+verification in Coq.
+In Proceedings of the USENIX
+Symposium on Operating Systems Design and Imple-
+mentation (OSDI), 2023.
+[48] libp2p contributors. Kademlia DHT specification. ht
+tps://github.com/libp2p/specs/blob/maste
+r/kad-dht/README.md.
+[49] Richard J. Lipton. Reduction: A method of proving
+properties of parallel programs. Communications of the
+ACM, 18(12):717–721, 1975.
+[50] Xiang Liu, Sa Song, Zhaowei Zhang, Huiying Lan, Ja-
+son Zeng, Ming Wu, Michael Heinrich, Yong Sun, and
+Ceyao Zhang. Agora: Toward autonomous bug detec-
+tion in production-level consensus protocols with LLM
+agents. arXiv:2605.29910, 2026.
+[51] Yuwei Liu, Xinyi Wan, Yanhao Wang, Minghua Wang,
+Lin Huang, and Tao Wei. KVerus: Scalable and resilient
+formal verification proof generation for Rust code. In
+Proceedings of the International Conference on Auto-
+mated Software Engineering (ASE), 2026.
+[52] Jacob R. Lorch, Yixuan Chen, Manos Kapritsos, Bryan
+Parno, Shaz Qadeer, Upamanyu Sharma, James R.
+Wilcox, and Xueyuan Zhao. Armada: Low-effort verifi-
+cation of high-performance concurrent programs. In
+Proceedings of the ACM SIGPLAN Conference on
+Programming Language Design and Implementation
+(PLDI), 2020.
+[53] Keane
+Lucas, Aengus
+Lynch, Luna
+Tong, Luke
+Champine, Zygi Straznickas, Dino Distefano, Harshikaa
+Agrawal, Evyatar Ben Asher, Cheru Berhanu, Ava How-
+ell, Sami Jawhar, Chris Rohlf, Nickolai Zeldovich,
+Nicholas Carlini, Rajashree Agrawal, and Jason Gross.
+LLMs are making formal software verification feasible
+at a much larger scale. https://www.anthropic.co
+m/research/formal-verification, 2026.
+[54] Nancy A. Lynch and Frits W. Vaandrager. Forward and
+backward simulations: Part I: Untimed systems. Infor-
+mation and Computation, 121(2):214–233, 1995.
+[55] Petar Maymounkov and David Mazières. Kademlia:
+A peer-to-peer information system based on the XOR
+metric. In Proceedings of the International Workshop
+on Peer-to-Peer Systems (IPTPS), 2002.
+[56] Derek G. Murray, Frank McSherry, Rebecca Isaacs,
+Michael Isard, Paul Barham, and Martín Abadi. Naiad:
+A timely dataflow system. In Proceedings of the ACM
+Symposium on Operating Systems Principles (SOSP),
+2013.
+[57] Luke Nelson, James Bornholt, Ronghui Gu, Andrew
+Baumann, Emina Torlak, and Xi Wang. Scaling sym-
+bolic evaluation for automated verification of systems
+code with Serval. In Proceedings of the ACM Sympo-
+sium on Operating Systems Principles (SOSP), 2019.
+15
+[58] Luke Nelson, Helgi Sigurbjarnarson, Kaiyuan Zhang,
+Dylan Johnson, James Bornholt, Emina Torlak, and
+Xi Wang. Hyperkernel: Push-button verification of an
+OS kernel. In Proceedings of the ACM Symposium on
+Operating Systems Principles (SOSP), 2017.
+[59] Diego Ongaro. TLA+ specification for the Raft consen-
+sus algorithm. https://github.com/ongardie/ra
+ft.tla.
+[60] Diego Ongaro and John K. Ousterhout. In search of an
+understandable consensus algorithm. In Proceedings of
+the USENIX Annual Technical Conference (ATC), 2014.
+[61] OpenRaft contributors. OpenRaft: A Raft implementa-
+tion in Rust. https://docs.rs/openraft/latest/
+openraft/.
+[62] Christos H. Papadimitriou.
+The Serializability of
+Concurrent Database Updates. Journal of the ACM,
+26(4):631–653, October 1979.
+[63] Daniel Peng and Frank Dabek. Large-scale incremental
+processing using distributed transactions and notifica-
+tions. In Proceedings of the USENIX Symposium on
+Operating Systems Design and Implementation (OSDI),
+2010.
+[64] PingCAP. go-ycsb: A Go port of Yahoo! Cloud Serving
+Benchmark (YCSB). https://github.com/pingc
+ap/go-ycsb, 2026.
+[65] PingCAP. raft-rs: Raft distributed consensus algorithm
+implemented in Rust. https://github.com/tikv/
+raft-rs, 2026.
+[66] PingCAP. TiKV: A distributed transactional key-value
+database. https://github.com/tikv/tikv, 2026.
+[67] Solal Pirelli, Akvil˙e Valentukonyt˙e, Katerina J. Argyraki,
+and George Candea. Automated verification of network
+function binaries. In Proceedings of the USENIX Sympo-
+sium on Networked Systems Design and Implementation
+(NSDI), 2022.
+[68] Jianxing Qin, Alexander Du, Danfeng Zhang, Matthew
+Lentz, and Danyang Zhuo. Can large language models
+verify system software? a case study using FSCQ as
+a benchmark.
+In Proceedings of the ACM SIGOPS
+Workshop on Hot Topics in Operating Systems (HotOS),
+2025.
+[69] Pedro Ribeiro, Martim Afonso, André Vasconcelos, and
+João F. Ferreira. VerusWeave: A benchmark for proof
+repair in concurrent Verus programs. arXiv:2611.00287,
+2026.
+[70] rust-libp2p contributors. Kademlia in rust-libp2p. http
+s://libp2p.github.io/rust-libp2p/libp2p/k
+ad/index.html.
+[71] Writing I/O-Free (Sans-I/O) protocol implementations.
+https://sans-io.readthedocs.io/how-to-san
+s-io.html.
+[72] Upamanyu
+Sharma, Ralf Jung, Joseph Tassarotti,
+M. Frans Kaashoek, and Nickolai Zeldovich. Grove: A
+separation-logic library for verifying distributed systems.
+In Proceedings of the ACM Symposium on Operating
+Systems Principles (SOSP), 2023.
+[73] Álvaro F. Silva, Martim Afonso, Nuno Saavedra, Emily
+First, Alexandra Mendes, and João F. Ferreira. SeVerus:
+Context-aware, gamified benchmarking for Rust verifi-
+cation. arXiv:2611.07194, 2026.
+[74] smoltcp contributors. smoltcp: A TCP/IP stack in Rust.
+https://m-labs.hk/misc/smoltcp/.
+[75] smoltcp contributors. smoltcp benchmark example. ht
+tps://github.com/smoltcp-rs/smoltcp/blob
+/main/examples/benchmark.rs.
+[76] Christoph Sprenger, Tobias Klenze, Marco Eilers, Fe-
+lix A. Wolf, Peter Müller, Martin Clochard, and David A.
+Basin. Igloo: Soundly linking compositional refinement
+and separation logic for distributed system verification.
+Proceedings of the ACM on Programming Languages,
+4(OOPSLA):152:1–152:31, 2020.
+[77] Kseniia Strelbytska, Balázs Szilágyi, Anna Mészáros,
+and Ferenc Huszár. TLA-Verus: Generating and Solv-
+ing Temporal Proof Obligations with LLM Agents.
+arXiv:2610.14923, October 2026.
+[78] Chuyue Sun, Yican Sun, Daneshvar Amrollahi, Ethan
+Zhang, Shuvendu K. Lahiri, Shan Lu, David L. Dill,
+and Clark W. Barrett. VeriStruct: AI-assisted automated
+verification of data-structure modules in Verus. In Pro-
+ceedings of the International Conference on Tools and
+Algorithms for the Construction and Analysis of Systems
+(TACAS), 2026.
+[79] Xudong Sun, Wenjie Ma, Jiawei Tyler Gu, Zicheng Ma,
+Tej Chajed, Jon Howell, Andrea Lattuada, Oded Padon,
+Lalith Suresh, Adriana Szekeres, and Tianyin Xu. Anvil:
+Verifying liveness of cluster management controllers. In
+Proceedings of the USENIX Symposium on Operating
+Systems Design and Implementation (OSDI), 2024.
+[80] Amin Timany, Simon Oddershede Gregersen, Léo Ste-
+fanesco, Jonas Kastberg Hinrichsen, Léon Gondelman,
+Abel Nieto, and Lars Birkedal. Trillium: Higher-order
+concurrent and distributed separation logic for inten-
+sional refinement. Proceedings of the ACM on Program-
+ming Languages, 8(POPL), 2024.
+16
+[81] Timely Dataflow contributors. Timely Dataflow: A mod-
+ular implementation in Rust. https://docs.rs/ti
+mely/latest/timely/.
+[82] Jiawei Wang, Ming Fu, Ruixian Wang, Chao Xu, Jonas
+Oberhauser, and Haibo Chen.
+jwmalloc: A verified
+memory allocator for mobile devices. In Proceedings of
+the USENIX Symposium on Operating Systems Design
+and Implementation (OSDI), 2026.
+[83] James R. Wilcox, Doug Woos, Pavel Panchekha,
+Zachary Tatlock, Xi Wang, Michael D. Ernst, and
+Thomas E. Anderson.
+Verdi: A framework for im-
+plementing and formally verifying distributed systems.
+In Proceedings of the ACM SIGPLAN Conference on
+Programming Language Design and Implementation
+(PLDI), 2015.
+[84] Chenyuan Yang, Xuheng Li, Md Rakib Hossain Misu,
+Jianan Yao, Weidong Cui, Yeyun Gong, Chris Haw-
+blitzel, Shuvendu Lahiri, Jacob R. Lorch, Shuai Lu, Fan
+Yang, Ziqiao Zhou, and Shan Lu. AutoVerus: Auto-
+mated proof generation for Rust code.
+Proceedings
+of the ACM on Programming Languages, 9(OOPSLA),
+2025.
+[85] Chenyuan Yang, Natalie Neamtu, Chris Hawblitzel, Ja-
+cob R. Lorch, and Shan Lu. VeruSAGE-Bench: A bench-
+mark suite for Rust system verification. In Advances
+in Neural Information Processing Systems (NeurIPS),
+2026.
+[86] Jun Yang, Yuechun Sun, Yi Wu, Rodrigo Caridad, Yong-
+wei Yuan, Jianan Yao, Shan Lu, and Kexin Pei. ExVerus:
+Verus proof repair via counterexample reasoning. In Pro-
+ceedings of the International Conference on Machine
+Learning (ICML), 2026.
+[87] Kaiyuan Zhang, Danyang Zhuo, Aditya Akella, Arvind
+Krishnamurthy, and Xi Wang. Automated verification
+of customizable middlebox properties with Gravel. In
+Proceedings of the USENIX Symposium on Networked
+Systems Design and Implementation (NSDI), 2020.
+[88] Zihao Zhang, Ti Zhou, Christa Jenkins, Omar Chowd-
+hury, and Shuai Mu. AutoMan: Facilitating verified dis-
+tributed systems development through automatic code
+generation and manual optimizations. In Proceedings of
+the ACM Symposium on Operating Systems Principles
+(SOSP), 2025.
+[89] Naiqian Zheng, Mengqi Liu, Yuxing Xiang, Linjian
+Song, Dong Li, Feng Han, Nan Wang, Yong Ma, Zhuo
+Liang, Dennis Cai, Ennan Zhai, Xuanzhe Liu, and Xin
+Jin. Automated verification of an in-production DNS
+authoritative engine. In Proceedings of the ACM Sym-
+posium on Operating Systems Principles (SOSP), 2023.
+[90] Ti Zhou, Zihao Zhang, Omar Chowdhury, and Shuai Mu.
+Lion: Modular verification of async runtime liveness.
+In Proceedings of the ACM Symposium on Operating
+Systems Principles (SOSP), 2026.
+[91] Mo Zou, Haoran Ding, Dong Du, Ming Fu, Ronghui Gu,
+and Haibo Chen. Using concurrent relational logic with
+helpers for verifying the AtomFS file system. In Pro-
+ceedings of the ACM Symposium on Operating Systems
+Principles (SOSP), 2019.
+17
+A
+Bug Findings
+Table 2: Bugs in the verified components.
+System
+ID
+Bug description
+raft-rs
+R-01
+After a leader loses leadership, delayed heartbeat responses for a reused read context can falsely confirm a
+pending read, causing the old leader to return stale data (Issue #600).
+raft-rs
+R-02
+After a crash, the persisted commit index can lag behind the applied index. Although raft-rs accepts this state
+on restart, the first advance panics, leaving the node in a crash loop (PR #492).
+raft-rs
+R-03
+The leader accesses the first entry of a ReadIndex request without checking whether it exists. A request with
+an empty entry list therefore crashes the leader (Issue #595).
+raft-rs
+R-04
+A new node at term zero can panic when rejecting a pre-vote: it constructs a reply with term zero, which the
+message-sending code rejects (Issue #511).
+raft-rs
+R-05
+After being removed from the cluster, a leader fails to step down. When it later persists or commits an entry, it
+may access its deleted progress record and panic (PR #584).
+raft-rs
+R-07
+A removed node can still be asked to start an election. If it wins, it accesses its deleted progress record and
+panics.
+raft-rs
+R-08
+After persisting a snapshot but before applying it, a node can start an election and scan log entries already
+removed by the snapshot, causing a panic.
+OpenRaft
+OR-01
+A stale replication stream can combine old entries with a newer term’s commit, causing a follower to commit
+and apply an entry that other replicas have overwritten (Issue #2245).
+OpenRaft
+OR-02
+A restored leader can reuse the ID of a lost entry, so replicas may apply different values; the restart obligation
+fails (Issue #2167).
+OpenRaft
+OR-03
+A leader can change membership before committing an entry in its term. Different leaders may then commit
+conflicting configurations, allowing replicas to commit different entries at the same position (PR #2194).
+OpenRaft
+OR-04
+Installing a snapshot beyond the local log can trigger an incorrect log-ID assertion and crash the node.
+TiKV txn
+TX-01
+A delayed pessimistic lock request can acquire a lock after its transaction has committed. A subsequent
+rollback of that lock causes TiKV to panic (Issue #43540).
+TiKV txn
+TX-02
+A pessimistic async or one-phase commit can use a timestamp below a version the transaction observed after
+acquiring its lock, causing its update to be hidden by that version.
+TiKV txn
+TX-03
+A pessimistic one-phase commit can overwrite another transaction’s rollback record, allowing subsequent
+requests to commit the rolled-back transaction.
+Kademlia
+KAD-01
+Kademlia does not check whether a peer’s response matches the request, so a GET can return a record for
+another key and a PUT can succeed on an incorrect acknowledgement.
+Kademlia
+KAD-02
+During bootstrap, a delayed reply from an earlier phase can be counted as a successful response to a later
+phase’s request.
+Kademlia
+KAD-03
+When a PUT specifies the same destination more than once, Kademlia counts the duplicates toward the quorum
+but contacts the peer only once, causing the PUT to fail even if every distinct destination acknowledges it.
+Kademlia
+KAD-04
+A background job can act on an outdated record, deleting its fresh replacement or republishing the old value.
+Kademlia
+KAD-05
+A record with less than one second of remaining lifetime is sent with a zero TTL, which the receiver interprets
+as no expiration.
+Kademlia
+KAD-06
+When the local TTL limit is disabled, Kademlia discards the expiration time supplied by the sender and stores
+the received record without expiration (PR #6728).
+Kademlia
+KAD-07
+When the provider list is full, start_providing can return success without retaining the local provider
+record, preventing its later republication.
+Kademlia
+KAD-08
+When finding the closest peers, Kademlia can visit the same bucket twice and return a peer more than once.
+Kademlia
+KAD-09
+After a query path finishes, a peer’s reply may leave its shared status as waiting. Later paths then wait for a
+reply that has already arrived, stalling the lookup until timeout.
+Kademlia
+KAD-10
+Setting a background job’s interval to zero or an excessively large value can crash the node instead of being
+rejected as invalid configuration.
+Kademlia
+KAD-11
+An excessively large pending timeout is accepted by configuration but can overflow and crash the node when
+a peer connects to a full routing bucket.
+Kademlia
+KAD-12
+If the local record TTL is configured to an excessively large value, an ordinary request from a peer can
+overflow the expiration-time calculation and crash the node.
+Continued on next page.
+18
+Table 2 continued.
+System
+ID
+Bug description
+Kademlia
+KAD-13
+After stop_providing removes a local provider record, an ongoing publication query can still announce the
+node as a provider.
+Kademlia
+KAD-14
+A failed connection can mark a peer as failed while a request to it is still in flight. Its later reply is reported to
+the application even though the query counts the peer as failed.
+smoltcp
+TCP-01
+A large RTT sample can overflow the estimator, crashing debug builds or causing release builds to use an
+excessive retransmission timeout.
+smoltcp
+TCP-02
+An excessively large keep-alive interval overflows the deadline calculation, crashing debug builds and produc-
+ing an incorrect deadline in release builds (Issue #1235).
+smoltcp
+TCP-03
+A transmit buffer larger than 2 GiB can hold more data than the sequence-number calculation supports, causing
+the node to panic when an acknowledgement arrives.
+smoltcp
+TCP-04
+Applying window scaling to the SYN window lets a peer send data beyond the receive buffer, causing the
+node to panic (Issue #1227).
+smoltcp
+TCP-05
+During simultaneous open, receiving the peer’s SYN before the first outgoing packet can make the receive-
+window calculation underflow and crash the node (PR #1223).
+smoltcp
+TCP-06
+If a segment’s payload extends beyond the receive window, smoltcp can discard the excess data but still accept
+its FIN, causing the application to see EOF before receiving all data (Issue #1228).
+smoltcp
+TCP-07
+Closing a socket before its handshake completes can prevent the handshake from completing or leave the peer
+unaware that the connection was closed (Issue #1233).
+smoltcp
+TCP-08
+Fast retransmission can send previously unsent data beyond the peer’s receive window because it does not
+limit the retransmitted segment to data already in flight (Issue #1234).
+smoltcp
+TCP-09
+After a failed fast retransmission, a keep-alive can send a zero byte at the sequence number of unacknowledged
+data, causing the peer to receive corrupted data (PR #1216).
+smoltcp
+TCP-10
+An ACK for data that has not yet been sent is accepted, causing the data to be removed from the send buffer
+and never delivered (Issue #1231).
+smoltcp
+TCP-11
+After receiving a peer’s FIN, smoltcp still accepts and delivers subsequent data to the application, allowing it
+to read past the end of the stream (Issue #1232).
+smoltcp
+TCP-12
+With a 1 GiB receive buffer, smoltcp advertises an invalid window scale, causing the peer to interpret its
+receive window as half its intended size and limiting throughput.
+smoltcp
+TCP-13
+A socket created with a nonempty receive buffer can return its contents as received data while still closed,
+even though no peer sent them.
+Timely
+TM-01
+Records sent with an empty capability set can remain buffered in an exchange and never be delivered because
+their flush is not forwarded.
+Table 3: Bugs in external code that violates the verified components’ contracts.
+System
+ID
+Bug description
+raft-rs
+R-09
+An uninitialized peer can grant a vote without persisting it. After a restart, it may vote again in the same term,
+allowing two leaders (Issue #3572; Issue #9579).
+TiKV txn
+TX-04
+If a TiDB instance loses its GC lease while a transaction is active, GC can remove a conflicting delete record.
+The transaction can then commit and resurrect the deleted row (Issue #69833).
+TiKV txn
+TX-05
+If a one-phase commit response is lost and a retry falls back to two-phase commit, the client can report
+an ordinary failure even though the transaction has committed. An application retry can then execute the
+transaction twice (Issue #2062).
+OpenRaft
+OR-05
+A reply to an earlier replication request can be mistaken for an acknowledgement of a later request, allowing a
+read to complete before a quorum confirms the leader and return stale data (Issue #2246).
+Kademlia
+KAD-15
+A client-mode peer can be mistaken for a server and added to the routing table, causing later lookups to contact
+a peer that cannot answer their requests.
+smoltcp
+TCP-14
+smoltcp’s Instant::now() uses wall-clock time despite the socket’s monotonic-clock requirement. A
+backward clock adjustment delays retransmissions and other TCP timers.
+19
+B
+Distributed Composition Theorem
+This appendix states the theorem behind the composition
+argument in §3.3. The theorem is part of REFLEX’s common
+library (Table 4) and lifts the per-node guarantees established
+by the verification contracts (§4.2) to the distributed spec.
+Let H and T denote the nodes’ logs and ticket maps.
+LogsRefine(H,T) requires each node to satisfy GroupValid
+and LogLegal, while ValidSchedule(H,T,σ) requires σ to
+preserve local segment orders and message dependencies.
+Starting from the distributed initial state d0, the composition
+theorem shows that executing the m segments in σ produces
+a legal spec execution:
+∀H,T,σ. InitD(d0)∧LogsRefine(H,T)∧ValidSchedule(H,T,σ)
+=⇒∀0 ≤i < m. NextD(di,di+1).
+Here InitD and NextD are the initial-state and step predicates
+of the distributed spec, and di is the state after the first i sched-
+uled segments. The local verification contracts thus compose
+into a guarantee about the entire distributed execution, com-
+pleting the refinement proof.
+C
+Common Verification Library
+REFLEX provides a common verification library shared
+across the case studies. Developers reuse its ghost-state in-
+terfaces, grouping lemmas, and composition theorems, while
+supplying protocol-specific specifications and proofs. This
+separates reusable proof infrastructure from reasoning about
+each system’s behavior. Table 4 summarizes the library’s
+components and size.
+Component
+What the library provides
+LoC
+Log core
+Ghost state interfaces and support-
+ing lemmas.
+3,447
+Grouping
+Lemmas for valid grouping of inter-
+leaved events into segments.
+4,068
+Composition
+Theorems that combine node logs
+into legal distributed executions.
+2,257
+Total
+9,772
+Table 4: Selected common library components and their size.
+D
+Auditing Refinement Proofs:
+A raft-rs Example
+Refinement requires a legal spec execution with the same
+externally observable behavior as the implementation (§2.2).
+IOMatch relates the implementation’s I/O to the log, while
+log–spec conformance establishes a legal spec explanation
+for the logged behavior. The verifier checks both relationships
+over logical values supplied by the I/O view function, which
+converts actual messages into spec messages.
+The view function is the only connection between actual
+observable behavior and the behavior checked by the verifier.
+// m.msg_type == MessageType::MsgAppend
+// 0 <= i < msg_view_count(m)
+pub open spec fn append_msg_view(
+voters: Set<u64>, m: Message, i: int,
+) -> LRaftMessage {
+let has_entry = m.entries@.len() > 0;
+LRaftMessage::AppendEntries {
+term
+: m.term as int,
+leader
+: rank(voters, m.from),
+prev_index
+: m.index + i,
+prev_term
+: if i == 0 {
+m.log_term as int
+} else {
+m.entries@[i - 1].term as int
+},
+entry_term
+: if has_entry {
+m.entries@[i].term as int
+} else {
+0int
+},
+value
+: if has_entry {
+entry_value(m.entries@[i])
+} else {
+0int
+},
+entry_change : if has_entry {
+entry_change(
+voters, m.entries@[i]
+)
+} else {
+LConfChange::NoChange
+},
+has_entry
+: has_entry,
+leader_commit: m.commit as int,
+read_ctx
+: 0int,
+}
+}
+Figure 12: The message view for raft-rs’s AppendEntries
+messages. Each call constructs one logical message from the
+actual message.
+For example, a fake view function that reads from the ghost
+log rather than actual I/O could make the IOMatch check
+trivially true. The proof could then pass without checking the
+implementation’s actual observable behavior.
+Human review therefore checks two aspects of this connec-
+tion: whether the view faithfully interprets real messages, and
+whether these messages come from the implementation’s real
+I/O. With this connection established, the verifier checks the
+remaining obligations to establish refinement. We use raft-rs’s
+network messages to illustrate how to perform these checks.
+Auditing the I/O view. We first examine how the view inter-
+prets message contents. In raft-rs, an actual AppendEntries
+message can carry several entries, while the spec’s Appen-
+dEntries message carries at most one. The view therefore
+expands a batch into multiple logical messages, each carrying
+one entry. For example, a batch containing two entries after
+log position 10 is interpreted as follows:
+20
+Actual message: prev_index = 10, entries = [e1, e2]
+Logical message 1: prev_index = 10, entry = e1
+Logical message 2: prev_index = 11, entry = e2
+Figure 12 shows the view function, which takes an actual
+message m and constructs a logical message for its entry at
+index i. For the batch above, i = 0 produces the message
+carrying e1, and i = 1 produces the message carrying e2.
+Reviewers audit this function field by field, checking how
+each spec field is obtained from the actual message.
+Some fields use basic conversions and views provided
+by Verus, such as converting u64 to int or nat with as,
+or viewing Vec<T> as Seq<T> through @. These need no
+per-implementation review, and reusable helpers from our
+common library can be audited once for all cases. Other
+fields call custom views for node identities (rank), commands
+(entry_value), or membership changes (entry_change).
+These views ultimately build on basic type representations,
+but their mapping logic requires human review. The audit thus
+focuses on which concrete fields are selected and how their
+values are interpreted and combined into spec fields.
+For example, the logical message’s term must come
+from m.term, and its entry fields must describe entry i of
+m.entries. Splitting a batch must also preserve its entry
+order by correctly identifying each entry’s predecessor. For
+the first entry, prev_index and prev_term come from the
+message’s predecessor information, m.index and m.log_-
+term. For each subsequent entry, they identify the preceding
+entry in the batch. The same field-by-field review applies to
+other message types.
+Auditing the I/O boundary. The second check concerns the
+source of the view’s inputs: the I/O records used by IOMatch
+must capture actual incoming and outgoing messages. In
+raft-rs, the host performs network I/O and reaches the pro-
+tocol only through RawNode, which wraps the protocol state
+Raft, containing RaftCore. The I/O records therefore live
+in RawNode: sent records the messages it hands to the host,
+and recvd records the message the host passes in.
+On the send side, RaftCore::send only appends a mes-
+sage to Raft.msgs, a queue of outgoing messages. The host
+collects them by calling RawNode::ready(), which drains
+the queue into the Ready it returns. We route this drain
+through a private wrapper, hand_out, so that messages are
+recorded exactly when RawNode hands them to the host. Its
+contract (self is the RawNode) states that the returned mes-
+sages are the queue’s previous contents, that the queue is left
+empty, and that they are appended to self.sent:
+fn hand_out(&mut self) -> (out: Vec<Message>)
+ensures
+out@ == old(self).raft.msgs@,
+self.raft.msgs@.len() == 0,
+self.sent@ == old(self).sent@ + out@,
+On the receive side, the host hands each incoming message
+to RawNode::step. Its contract ensures that the same mes-
+sage is appended to the incoming I/O record, self.recvd:
+pub fn step(&mut self, m: Message) -> Result<()>
+ensures
+self.recvd@ == old(self).recvd@ + seq![m],
+Reviewers check that every RawNode method that returns
+messages to the host (ready and advance) obtains them
+through hand_out, and that incoming messages enter only
+through step. A lint enforces that the records are extended
+nowhere else. Together with the view audit, these checks con-
+nect actual I/O to the proof; the verifier checks the remaining
+obligations to establish refinement.
+E
+Additional Performance Results
+1
+10
+100
+1
+10
+100
+Point select
+1
+10
+100
+Read/write
+1
+10
+100
+Update index
+10
+100
+1
+10
+100
+A: 50%
+read
+10
+100
+B: 95%
+read
+10
+100
+C: read
+only
+10
+100
+F: read-modify-
+write
+(a) Sysbench
+(b) YCSB
+Throughput (thousand transactions/s)
+Throughput (thousand operations/s)
+p99 latency (ms)
+Original
+Verified txn
+Verified txn + Raft
+Figure 13: TiKV throughput and p99 latency on Sysbench
+and YCSB workloads. Verified txn + Raft includes both the
+verified transaction and raft-rs modules. Each point represents
+a client concurrency of 16, 64, or 256. Points show the median
+of three runs and error bars show the range.
+0
+4
+8
+12
+Sending  ·  smoltcp → Linux
+Original
+Verified
+16K
+64K
+1M
+16K
+64K
+1M
+1ms
+delay
+0.1%
+loss
+1%
+loss
+0
+4
+8
+12
+MTU 1500
+MTU 9000
+1500 / 1M
+Receiving  ·  Linux → smoltcp
+Throughput (Gb/s)
+Figure 14: smoltcp throughput against Linux TCP. Bars show
+the median of ten runs; error bars show 95% bootstrap confi-
+dence intervals. For delay and loss, the MTU is 1500 and the
+socket buffer is 1 MiB. Delay and loss are applied to packets
+sent by Linux.
+21
+BFS
+Exchange
+Hash
+join
+PageRank
+Union-
+find
+0.0
+0.5
+1.0
+1.5
+Completion time (s)
+Original
+Verified
+Figure 15: Timely completion time on a single machine: me-
+dian completion time of five dataflow workloads with four
+workers.
+F
+Changes to the Original Code
+Table 5 summarizes the changes we make to the original code of the six systems. We distinguish adaptations that make the code
+amenable to verification from fixes that correct its behavior.
+Category
+Change
+Reason
+Systems
+Adaptations for verification
+Syntax rewrites
+Iterator chains, closures, and Option
+combinators become loops and match
+Verus rejects them or cannot prove what
+they compute
+All
+Field accesses through Deref become direct
+accesses
+Verus cannot reason about accesses through
+Deref
+All but smoltcp
+Generic parameters are fixed to one
+configuration
+Verus rejects generic associated types
+OpenRaft
+Restructuring for proofs
+Return values and intermediate results are
+given names
+Naming values lets contracts refer to them
+explicitly
+All
+Private fields are made visible
+Proofs need to access private fields in other
+modules
+All but Timely
+Long functions are split into helpers
+Splitting functions makes their proofs more
+manageable
+smoltcp
+External dependencies
+Code from external crates is supplied inside
+our crate, and import paths point to it
+Verus checks one crate at a time
+All
+Diagnostics turned off
+Logging is disabled
+The external logging library is not linked
+raft-rs, OpenRaft
+Debug-only self-checks are removed
+The checks are proved as invariants instead
+OpenRaft
+Lock primitives replaced
+Mutexes become locks from Verus’s standard
+library
+The original mutex has no spec in Verus
+TiKV
+Data structures replaced
+SmallVec becomes a verified safe container
+The original uses unsafe code
+Timely
+An uninitialized array becomes a Vec
+The original uses unsafe code
+raft-rs
+Correctness fixes
+Logic changed
+Bugs found by verification are fixed
+The proof cannot proceed otherwise
+All
+Invalid inputs are rejected instead of warned
+about
+The proof requires valid inputs
+Timely
+Table 5: Changes to the original code of the six systems.
+22
+
