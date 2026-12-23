@@ -2234,7 +2234,7 @@ Taken out of the collection on 2026-12-23 under the [rule for keeping a paper](C
 - XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models
 - ”My AI is Lying to Me”: User-reported LLM hallucinations in AI mobile apps reviews
 
-## not from a strong venue, and not known to be widely cited (91)
+## not from a strong venue, and not known to be widely cited (90)
 
 - A Primal-Dual Perspective on Program Verification Algorithms, Algorithms (Extended Version), arXiv, 2025
 - A third of web pages published since ChatGPT launched were written by AI, study finds, TechCrunch, 2026
@@ -2318,7 +2318,6 @@ Taken out of the collection on 2026-12-23 under the [rule for keeping a paper](C
 - Substructural Parametricity, C. B. Aberlé #, unknown venue, 2025
 - Symbolic Execution for JavaScript, José Fragoso Santos, Petar Maksimović, Théotime Grohens, Julian Dolby, Philippa Gardner, PPDP, 2018
 - Systematization of Knowledge: Formal Verification of Consensus Protocols
-- The Web SSO Standard OpenID Connect- In-Depth Formal Security Analysis and Security Guidelines, Daniel Fett, Ralf Küsters, Guido Schmitz, arXiv, 2017
 - Uncovering Gaps Between RFC Updates and TCP-IP Implementations- LLM-Facilitated Differential Checks on Intermediate Representations, Yifan Wu, Xuewei Feng, Yuxiang Yang, Ke Xu, arXiv, 2025
 - Utilising and Scaling the WebAssembly Semantics (Dagstuhl Seminar 25241), Amal Ahmed, Andreas Rossberg, Deian Stefan, Conrad Watt, Michelle Thalakottur, Dagstuhl Reports, 2025
 - Verified Approximation Algorithms, Robin Eßmann; Tobias Nipkow; Simon Robillard, Lecture Notes in Computer Science, 2020
