@@ -16,14 +16,15 @@ Text copied into this collection comes from the literature collector's validated
 
 The first rule that matches decides:
 
-1. named in class notes, reading notes, one of our drafts, or running work: stays
+1. named in our notes, reading notes, drafts, or running work: stays
+    - the paper takeaways and lists of removed papers do not count, because they name nearly every paper we ever read
 2. thesis: goes
 3. judged in the November 2026 cleanup: that decision holds, with 2 corrections
-    - a kept paper goes when the October review was unsure its topic fits our research and none of our notes use it
-    - a removed paper stays when November had no citation count for it, and it turns out to meet rule 5 or 6
-4. used in a focused research note (one that names at most 30 papers): stays
-5. strong venue, and published since 2025, downloaded for our research since November 2026, or cited at least 100 times: stays
-6. cited at least 200 times, or published since 2022 with at least 30 citations per year: stays
+    - a kept paper goes when the October review was unsure its topic fits our research; web and operating systems papers fit
+    - a removed paper stays when November had no citation count for it, and it turns out to meet rule 4 or 5
+4. strong venue, and published since 2025, downloaded for our research since November 2026, or cited at least 100 times: stays
+5. cited at least 200 times, or published since 2022 with at least 30 citations per year: stays
+6. published before 2025 and no citation count found: stays
 7. everything else goes
 
-Copies of one paper share one decision. "Goes" means moved, not deleted: text to `archive/`, with the title and reason in [ARCHIVE.md](ARCHIVE.md). Lists that name every paper we ever read, like the paper takeaways in the notes, do not count as use. Citation counts come from Semantic Scholar and Crossref.
+Copies of one paper share one decision. "Goes" means moved, not deleted: text to `archive/`, with the title and reason in [ARCHIVE.md](ARCHIVE.md). Citation counts come from Semantic Scholar and Crossref.
