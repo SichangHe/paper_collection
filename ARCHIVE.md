@@ -1,0 +1,2343 @@
+# Archived papers
+(authored by agents unless marked 🧑)
+
+Taken out of the collection on 2026-12-23 under the [rule for keeping a paper](CONVENTIONS.md#which-papers-stay). Nothing was destroyed: extracted text sits in `archive/` under its old path. To bring a paper back, `git mv` it out of `archive/` and delete its line here. An archived paper is not necessarily bad; it is one we do not need at hand.
+
+## little cited or no citation count found, and not in our notes (decided in November) (2064)
+
+- (Nearest) Neighbors You Can Rely On- Formally Verified k-d Tree Construction and Search in Coq, Nadeem Abdul Hamid, Proceedings of the 39th ACM-SIGAPP Symposium on Applied Computing, 2024
+- (Quantified) Horn Constraint Solving for Program Verification and Synthesis, Andrey Rybalchenko, arXiv, 2014
+- 2LS- Heap Analysis and Memory Safety (Competition Contribution), Martin Hruška, Viktor Malík, Peter Schrammel, Tomáš Vojnar, arXiv, 2019
+- 3D-Prover- Diversity Driven Theorem Proving With Determinantal Point Processes, Determinantal Point Processes, unknown venue, 2024
+- A benchmark for C program verification, Marko van Eekelen, Daniil Frumin, Herman Geuvers, Léon Gondelman, Robbert Krebbers, Marc Schoolderman, Sjaak Smetsers, Freek Verbeek, Benoît Viguier, Freek Wiedijk, arXiv, 2019
+- A BGP Hijacking Detection Method based on Multi-dimensional Historical Data Analysis, Man Zeng, Heyang Li, Junyu Lai, Xiaohong Huang
+- A Bi-Directional Extensible Interface Between Lean and Mathematica, Robert Y. Lewis · Minchao Wu, arXiv, 2021
+- A Blueprint for Improving the Robustness of Internet Routing, Georgos Siganos, Michalis Faloutsos
+- A blueprint for the formalization of norm-variation of multiple ergodic averages for commuting transformations, mathematical paper. The purpose of this blueprint is two-fold- first, it has served as, arXiv, 2026
+- A Brief Survey of Watermarks in Generative AI, JaeYoung Hwang, SangHoon Oh, IEEE ICTC, 2023
+- A Calculus for Units of Measure with Conversion, ERIC ALLEN, Two Sigma Investments, LP, USA, unknown venue, 2026
+- A Case for Synthesis of Recursive Quantum Unitary Programs, Haowei Deng, Run-Zhou Tao, Yuxiang Peng, Xiaodi Wu, Proc. ACM Program. Lang., 2023
+- A Case Study in Assuring AI-Written Software, Lindsey Ferris Sierra Bonilla, unknown venue, 2026
+- A case study in formal verification of a Java program, Dmitry Brizhinev, Rajeev Goré, arXiv, 2018
+- A Case Study on Emergent Cheating and Whistleblowing in Autonomous Research Swarms, A Case Study on Emergent Cheating and, unknown venue, 2026
+- A Case Study on Model Checking and Runtime Verification for Awkernel, Akira Hasegawa; Ryuta Kambe; Toshiaki Aoki; Yuuki Takano, arXiv.org, 2025
+- A Certificate-Producing Cascade for Equational Implication- The SAIR EQT2 Stage 2 Solver, Implication- The SAIR EQT2 Stage 2 Solver, arXiv, 2026
+- A Certified Proof Checker for Deep Neural Network Verification in Imandra, Network Verification in Imandra, arXiv, 2024
+- A Combinatorial Identities Benchmark for Theorem Proving via Automated Theorem Generation, Beibei Xiong1 Hangyu Lv2 Haojia Shan1 Jianlin Wang2 Zhengfeng Yang1 Lihong Zhi3, arXiv, 2025
+- A Comparative Analysis of BGP Anomaly Detection and Robustness Algorithms, Kotikapaludi Sriram, Oliver Borchert, Okhee Kim, Patrick Gleichmann, Doug Montgomery
+- A Comparative Study on IP Prefixes and their Origin ASes in BGP and the IRR, Akmal Khan, Hyun-chul Kim, Ted “Taekyoung” Kwon, Yanghee Choi
+- A Complete Approach to Loop Verification with Invariants and Summaries, Gidon Ernst, arXiv, 2020
+- A Complete, Formal Semantics for Rust Source Code, Daniel Drodt, semantic_scholar, 2026
+- A complex-analytic proof of square-restricted stable phase retrieval in Fock space, stable phase retrieval at the Gaussian in one-dimensional Fock space. The main estimate, arXiv, 2026
+- A Compositional Approach to Verifying Modular Robotic Systems, Verifying Modular Robotic Systems, arXiv, 2022
+- A Concurrent Constraint Programming Interpretation of Access Permissions, A Concurrent Constraint Programming, arXiv, 2018
+- A Constructor-Based Reachability Logic for Rewrite Theories, Rewrite Theories, arXiv, 2017
+- A Contemporary Survey of Large Language Model Assisted Program Analysis, A Contemporary Survey of Large Language Model, unknown venue, 2025
+- A Contract-Grade Verifier for LLM-Generated GPU Kernels, and a Native Blackwell Backward for the Gated-Linear-Recurrence Family, Kernels, and a Native Blackwell Backward for the, arXiv, 2026
+- A cyclic proof system for Guarded Kleene Algebra with Tests (full version), Jan Rooduijn, Dexter Kozen, Alexandra Silva, arXiv, 2024
+- A Cyclic Proof System for HFLN, Mayuko Kori, arXiv, 2020
+- A Datalog Hammer for Supervisor Verification Conditions Modulo Simple Linear Arithmetic, Martin Bromberger, Irina Dragoste, Rasha Faqeh, Christof Fetzer, Markus Krötzsch, Christoph Weidenbach, arXiv, 2021
+- A DbC Inspired Neurosymbolic Layer for Trustworthy Agent Design, Design, unknown venue, 2025
+- A Deductive Verification Framework For Higher Order Programs, Tiago Lopes Soares, arXiv, 2020
+- A Deductive Verification Infrastructure for Probabilistic Programs (Extended Version), Philipp Schröer, Kevin Batz, Benjamin Lucien Kaminski, Joost-Pieter Katoen, Christoph Matheja, arXiv, 2023
+- A Deeper Look at Depth- Stable Generation Accounting for Quantifier Reasoning, Accounting for Quantifier Reasoning, arXiv, 2026
+- A Dependently Typed Library for Static Information-Flow Control in Idris, Simon Gregersen, Søren Eller Thomsen, Aslan Askarov, arXiv, 2019
+- A Design Theory for AI-Assisted Software Development Derived from Christopher Alexander's Theory of Form, Software Development Derived from, unknown venue, 2026
+- A Deterministic Agentic Workflow for HS Tariff Classification- Multi-Dimensional Rule Reasoning with Interpretable Decisions, Classification- Multi-Dimensional Rule Reasoning, unknown venue, 2026
+- A DOM-structural cohesion analysis approach for segmentation of modern web pages, Hieu Huynh, Quoc-Tri Le, Vu Nguyen, Tien Nguyen, Springer World Wide Web, 2025
+- A Domain-Specific Harness for End-to-End Automation of Optimization Research, End-to-End Automation of Optimization Research, arXiv, 2026
+- A Failure-Mode Benchmark for Polymorphic Sybil Poisoning in RAG, Donghyun Lee, Juntae Kim, arXiv, 2026
+- A First Class Boolean Sort in First-Order Theorem Proving and TPTP, Evgenii Kotelnikov, Laura Kovács, Andrei Voronkov, arXiv, 2015
+- A Fixed-point Theorem for Horn Formula Equations, Stefan Hetzl Johannes Kloibhofer-, arXiv, 2021
+- A flexible specification approach for verifying total correctness of fine-grained concurrent modules, Justus Fasse, Bart Jacobs, arXiv (Cornell University), 2023
+- A Formal Model of Algorand Smart Contracts, Massimo Bartoletti, Andrea Bracciali, Cristian Lepore, Alceste Scalas, Roberto Zunino, Lecture notes in computer science, 2021
+- A Formal Semantics for P-Code, Nico Naus; Freek Verbeek; Dale Walker; Binoy Ravindran, Lecture Notes in Computer Science, 2023
+- A Formalization of the Mean-Field Derivation of the Vlasov Equation, of the Vlasov Equation, arXiv, 2026
+- A Formally Verified Compiler Back-end, Xavier Leroy, arXiv, 2009
+- A Formally Verified Library of Mathematical Finance in Lean 4, Lean 4, unknown venue, 2026
+- A framework for assessing the capabilities of code generation of constraint domain-specific languages with large language models, David Delgado, unknown venue, 2026
+- A framework for embedded software portability and verification- from formal models to low-level code, Renata Martins Gomes, Bernhard K. Aichernig, Marcel Carsten Baunach, Software & Systems Modeling, 2024
+- A Framework for Modelling, Verification and Transformation of Concurrent Imperative Programs, A Framework for Modelling, Verification and, arXiv, 2020
+- A Framework for Proof-carrying Logical Transformations, Quentin Garchery, arXiv, 2021
+- A Framework for the Automated Verification of Algebraic Effects and Handlers (extended version), Tiago Soares, Mário Pereira, arXiv, 2023
+- A Framework for the Verification of Certifying Computations, Eyad Alkassar, Sascha Böhme, Kurt Mehlhorn, Christine Rizkallah, arXiv, 2013
+- A fully verified container library, The Author(s) © 2017. This article is an open access publication Formal Aspects, unknown venue, 2015
+- A Generic Methodology for the Modular Verification of Security Protocol Implementations (extended version), Linard Arquint, Malte Schwerhoff, Vaibhav Mehta, Peter Müller, arXiv, 2022
+- A Governance Methodology Layer for AI-Assisted Software Development- Defect Taxonomy, Controlled Ablation, and a Test of Process-Over-Capability, Development- Defect Taxonomy, Controlled Ablation, and a Test, e4ce7f66569f
+- A Grounded Conceptual Model for Ownership Types in Rust, Will Crichton; Gavin Gray; Shriram Krishnamurthi, Proceedings of the ACM on Programming Languages, 2023
+- A HAT Trick- Automatically Verifying Representation Invariants using Symbolic Finite Automata, Invariants Using Symbolic Finite Automata, arXiv, 2024
+- A Human Audit of OpenAIs AI-Generated Mathematical Proofs, AI-Generated Mathematical Proofs, unknown venue, 2026
+- A Human-AI Collaborative Workflow for Mathematical Discovery- A Case Study in Grover-Compatible Riemannian Optimization, tific computing while preserving mathematical rigor. We propose a human-in-the-loop wo, 060133fe327d
+- A Hybrid Approach to Formal Verification of Higher-Order Masked Arithmetic Programs, Pengfei Gao, Hongyi Xie, Fu Song, Taolue Chen, ACM Transactions on Software Engineering and Methodology, 2021
+- A Hybrid Formal Verification System in Coq for Ensuring the Reliability and Security of Ethereum-Based Service Smart Contracts, Zheng Yang, Hang Lei, Weizhong Qian, IEEE Access, 2020
+- A Kernel-Checked Exclusion Certificate for Erdős Problem 647, for Erdős Problem 647, arXiv, 2026
+- A Lean Dataset for International Math Olympiad- Small Steps towards Writing Math Proofs for Hard Problems, A Lean Dataset for International Math Olympiad- Small, unknown venue, 2024
+- A Learning Method for Symbolic Systems Using Large Language Models, Jian Fang; Yixun Yao; Yingfei Xiong, arXiv (Cornell University), 2026
+- A Light-Weight Approach for Verifying Multi-Threaded Programs with CPAchecker, Programs with CPAchecker, arXiv, 2016
+- A Machine-Verified Proof of a Quantum-Optimization Conjecture, Uri Kol, Maor Ben-Shahar, Kfir Sulimany, Dirk Englund, arXiv (Cornell University), 2026
+- A manifesto for applicable formal methods, Mario Gleirscher, Jaco van de Pol, Jim Woodcock, Software & Systems Modeling, 2023
+- A Minimalist Proof Language for Neural Theorem Proving over Isabelle-HOL, over Isabelle-HOL, unknown venue, 2025
+- A Mixed Methods Study on the Implications of Unsafe Rust for Interoperation, Encapsulation, and Tooling, Ian McCormack, Tomas Dougan, Sam Estep, Hanan Hibshi, Jonathan Aldrich, Joshua Sunshine, ACM Transacti, 28eb1ff00ea2
+- A More Pragmatic CDCL for IsaSAT and Targetting LLVM (Short Paper), Mathias Fleury, Peter Lammich, Lecture notes in computer science, 2023
+- A Multi-Agent Generative AI Framework for IC Module-Level Verification Automation, Wenbo Liu, Forbes Hou, Jon Zhang, Hong Liu, Allen Lei, arXiv, 2025
+- A Natural Formalized Proof Language, Lihan Xie, Zhicheng Hui, and Qinxiang Cao(B), unknown venue, 2024
+- A Neuro-Symbolic Approach to Strategy Synthesis for Strategic Logics, Synthesis for Strategic Logics, unknown venue, 2026
+- A Neurosymbolic Approach to Loop Invariant Generation via Weakest Precondition Reasoning, Generation via Weakest Precondition Reasoning, arXiv, 2025
+- A New Approach Towards Autoformalization, Nilay Patel Rahul Saha, arXiv, 2023
+- A New Interaction Concept for Interactive and Autoactive Program Verification, Autoactive Program Verification, arXiv, 2026
+- A Pilot Benchmark for NL-to-FOL Translation in Planetary Exploration, Hayden Moore1 , Suman Saha1 , and Mahfuza Farooque1, unknown venue, 2026
+- A Polymorphic Intermediate Verification Language- Design and Logical Encoding, Design and Logical Encoding, unknown venue, 2010
+- A Practical Analysis of Rust's Concurrency Story, Aditya Saligrama, Andrew Shen, Jon Gjengset, arXiv, 2019
+- A Practical Quantum Hoare Logic with Classical Variables, I, Variables, I, arXiv, 2024
+- A Probabilistic Separation Logic, Probabilistic independence is a useful concept for describing the result of random sampling—a basic operation, arXiv, 2019
+- A Program Instrumentation Framework for Automatic Verification, Jesper Amilon, Zafer Esen, Dilian Gurov, Christian Lidström, Philipp Rümmer, Marten Voorberg, arXiv, 2024
+- A Programmer-Centric Approach to Program Verification in ATS, Zhiqiang Ren, Hongwei Xi, arXiv, 2012
+- A Proof-of-Concept for Explainable Disease Diagnosis Using Large Language Models and Answer Set Programming, Using Large Language Models and, arXiv, 2025
+- A Proof-Producing Compiler for Blockchain Applications, Jeremy Avigad, Lior Goldberg, David Levit, Yoav Seginer, Alon Titelman, arXiv, 2025
+- A Reality Check of Language Models as Formalizers on Constraint Satisfaction Problems, A Reality Check of Language Models as Formalizers, unknown venue, 2025
+- A Rust-to-Lean Verification Pipeline with AI Provers- An Experience Report, Natalia Klaus; Palina Tolmach; J. Conejero, arXiv.org, 2026
+- A Semantic Search Engine for Mathlib4, Guoxiong Gao1 - , Haocheng Ju2 - , Jiedong Jiang2 , Zihan Qin1 , Bin Dong,3,4†, unknown venue, 2024
+- A Sequent Calculus For Trace Formula Implication, Trace Formula Implication, arXiv, 2025
+- A Solver-in-the-Loop Framework for Improving LLMs on Answer Set Programming for Logic Puzzle Solving, on Answer Set Programming for Logic Puzzle Solving, unknown venue, 2025
+- A Specification Logic for Programs in the Probabilistic Guarded Command Language (Extended Version), Raúl Pardo; Einar Broch Johnsen; Ina Schaefer; Andrzej Wąsowski, arXiv (Cornell University), 2022
+- A Spectral Proof of Khachiyan's Ellipsoid Conjecture, Zhou Longfei∗ Haijun Zou† Tianhao Liu‡, arXiv, 2026
+- A Study of the Reliability of Agentic AI-Generated Programs, A Study of the Reliability of Agentic AI-Generated Programs, unknown venue, 2026
+- A Study of Undefined Behavior Across Foreign Function Boundaries in Rust Libraries, Ian McCormack; Joshua Sunshine; Jonathan Aldrich, 2025 IEEE-ACM 47th International Conference on Software Engineering (ICSE), 2025
+- A Summary of Formal Specification and Verification of Autonomous Robotic Systems, Matt Luckcuck, Marie Farrel, Louise A. Dennis, Michael Fisher, arXiv, 2019
+- A Survey of Practical Formal Methods for Security, A Survey of Practical Formal, arXiv, 2021
+- A Survey of Vibe Coding with Large Language Models, Ge, Yuyao, Lingrui Mei, Duan, Zenghao, Tianhao Li, Yujia Zheng, Yiwei Wang, Lexin Wang, Jiayu Yao, Tianyu Liu, Cai, Yujun, Baolong Bi, Fangda Guo, Jiafeng, cc1fd045a190
+- A survey on formal specification and verification of separation kernels, Yongwang Zhao, arXiv, 2015
+- A Survey on LLM-Integrated Hardware Design Verification, Hao Zheng, Jaime Rafael Imperial, Bardia Nadimi, Xiangfei Kong, arXiv, 2026
+- A Tale of 1001 LoC- Potential Runtime Error-Guided Specification Synthesis for Verifying Large-Scale Programs, Specification Synthesis for Verifying Large-Scale Programs, arXiv, 2025
+- A Task-Centric Ontology and Deterministic Domain Rules as a Verifiable Core for AI-Assisted Chemistry Problem Solving, Verifiable Core for AI-Assisted Chemistry Problem Solving, arXiv, 2026
+- A Theory of Formal Synthesis via Inductive Learning, Susmit Jha Sanjit A. Seshia, arXiv, 2015
+- A Tool for the Certification of PLCs based on a Coq Semantics for Sequential Function Charts, based on a Coq Semantics for, arXiv, 2011
+- A Transfer Tactic for Lean, Zhaoxi Chen Daniel Raggi, unknown venue, 2026
+- A Trust Ledger and an Execution Check for CPG-Based C-to-Lean 4 Autoformalization- Separating Declined from Silently Incorrect Translations, Ishan K Singavarapu, Manish Bhatt, arXiv (Cornell University), 2026
+- A Two-Phase Infinite-Finite Low-Level Memory Model- Reconciling Integer–Pointer Casts, Finite Space, and undef at the LLVM IR Level of Abstraction, Reconciling integer–pointer casts, finite space, and undef, 559cba589439
+- A Unit Proofing Framework for Code-level Verification- A Research Agenda, Paschal C. Amusuo, Parth V. Patil, Owen Cochell, Taylor Le Lievre, James C. Davis, IEEE-ACM International Conference on Software Engi, 7f2e8430acf9
+- A user study for evaluation of formal verification results and their explanation at Bosch, Arut Prakash Kaleeswaran, Arne Nordmann, Thomas Vogel, Lars Grunske, arXiv, 2023
+- A verified algebraic representation of cairo program execution, Jeremy Avigad; Lior Goldberg; David Levit; Yoav Seginer; Alon Titelman, Proceedings of the 11th ACM SIGPLAN International Conference on Certifi, 63854f3811ce
+- A Verified Certificate Checker for Finite-Precision Error Bounds in Coq and HOL4, Finite-Precision Error Bounds in Coq and HOL4, unknown venue, 2017
+- A verified implementation of the Misra and Gries edge coloring algorithm, Arohee Bhoja, arXiv, 2025
+- A verified low-level implementation and visualization of the adaptive exterior light and speed control system, Sebastian Krings; Philipp Körner; Jannik Dunkelau; Kristin Rutenkolk, International Journal on S, 96966073acf7
+- A Verifier-Guided Explainable Reasoning Framework with Gold-Anchored QLoRA, Task-Aware Mixture-of-Experts, and Group-Relative RLVR, with Gold-Anchored QLoRA, Task-Aware, unknown venue, 2026
+- A Whole New World- Creating a Parallel-Poisoned Web Only AI-Agents Can See, Shaked Zychlinski, arXiv, 2025
+- A-ProS- Towards Reliable Autonomous Programming Through Multi-Model Feedback, Feedback∗, unknown venue, 2026
+- A2RBench- An Automatic Paradigm for Formally Verifiable Abstract Reasoning Benchmark Generation, Qingchuan Ma, Yuexiao Ma, Yongkang Xie, Tianyu Xie, Xiawu Zheng, Rongrong Ji, arXiv (Cornell University), 2026
+- ABSENTIA- Detecting Broken Access Control Vulnerabilities in Web Applications, Web Applications, unknown venue, 2026
+- Abstract Compilation for Verification of Numerical Accuracy Properties, Maxime Jacquemin, Fonenantsoa Maurica, Nikolai Kosmatov, Julien Signoles, Franck Védrine, arXiv, 2019
+- Abstraction and Learning for Infinite-State Compositional Verification, Dimitra Giannakopoulou, Corina S. Păsăreanu, arXiv, 2013
+- Absynthe- Abstract Interpretation-Guided Synthesis, Synthesis tools have seen significant success in recent times. However, past approaches often require a, arXiv, 2023
+- AccelSync- Verifying Synchronization Coverage in Accelerator Pipeline Programs, Accelerator Pipeline Programs, unknown venue, 2026
+- Accessible Smart Contracts Verification- Synthesizing Formal Models with Tamed LLMs, Jan Corazza, Ivan Gavran, Gabriela Moreira, Daniel Neider, arXiv, 2025
+- ACE- Towards A High-Assurance Isolated Virtualization Environment for RISC-V, Wojciech Ozga, Guerney D. H. Hunt, Michael V. Le, Lennard Gäher, Avraham Shinnar, Elaine R. Palmer, Hani Jamjoom, Silvio Dragone, 5f27a3128c25
+- Actris 2.0- Asynchronous Session-Type Based Reasoning in Separation Logic, Volume 18, Issue 2, 2022, pp. 16-1–16-64 Submitted Oct. 29, 2020, unknown venue, 2020
+- Ad Insertion in LLM-Generated Responses, Xu et al., arXiv, 2026
+- Adaptable Logical Control for Large Language Models, Honghua Zhang∗ Po-Nien Kung∗ Masahiro Yoshida, arXiv, 2024
+- Adaptive Proof Refinement with LLM-Guided Strategy Selection, Minghai Lu Zhe Zhou∗ Danning Xie†, arXiv, 2025
+- AdapTrack- Constrained Decoding without Distorting LLM's Output Intent, without Distorting LLM’s Output Intent, arXiv, 2025
+- Adjoint Natural Deduction (Extended Version), (Extended Version), arXiv, 2024
+- Advancing Natural Language Formalization to First Order Logic with Fine-tuned LLMs, First Order Logic with Fine-tuned LLMs, unknown venue, 2025
+- AdverMCTS- Combating Pseudo-Correctness in Code Generation via Adversarial Monte Carlo Tree Search, Adversarial Monte Carlo Tree Search, unknown venue, 2026
+- Adversarial Agent Collaboration for Correctness Improvements of C to Safe Rust Translation, Tianyu Li, Ruishi Li, Bo Wang, Brandon Paulsen, Umang Mathur, Prateek Saxena, arXiv, 2025
+- AfterVibe- What Remains When the Conversation Ends, Ends, unknown venue, 2026
+- AG-CoT- Verified Algorithmic Traces for LLM Program Synthesis on Clifford Circuits, Lu Wei1 Yufeng Wang2 Chenfeng Cao3 Lu Pang2 Haibin Ling4, unknown venue, 2026
+- Agent Hunt- Bounty Based Collaborative Autoformalization With LLM Agents, Chad E. Brown, C. Kaliszyk, Josef Urban, arXiv.org, 2026
+- Agent-Driven Verification of Memory Safety for liblzma Decoder Components with VST, Prokhor Shlyakhtun, Alexander Gryzlov, Vladimir Kukharenko, et al., arXiv, 2026
+- Agent2World- Learning to Generate Symbolic World Models via Adaptive Multi-Agent Feedback, Meng-Kang Hu, Bowei Xia, Yu-Ran Wu, Ailing Yu, Yude Zou, Qi-Guang Chen, Shi-Jian Wang, Jia-Rui Jin, Ke-Xing Li, Wenx, fc88cbe36c18
+- AgentEval- DAG-Structured Step-Level Evaluation for Agentic Workflows with Error Propagation Tracking, for Agentic Workflows with Error Propagation Tracking, unknown venue, 2026
+- Agentic Agile-V- From Vibe Coding to Verified Engineering in Software and Hardware Development, Engineering in Software and Hardware, unknown venue, 2026
+- Agentic AI for Software- thoughts from Software Engineering community, Abhik Roychoudhury1 -, unknown venue, 2025
+- Agentic AI in the Software Development Lifecycle- Architecture, Empirical Evidence, and the Reshaping of Software Engineering, Agentic AI in the Software Development Lifecycle-, unknown venue, 2026
+- Agentic AI-based Coverage Closure for Formal Verification, Sivaram Pothireddypalli, Ashish Raman, Deepak Narayan Gadde, Aman Kumar, arXiv, 2026
+- Agentic AutoResearch forSpace Autonomy- An Auditable, LLM-Driven Research Agent for Aerospace Control Problems, LLM-Driven Research Agent for Aerospace Control Problems, unknown venue, 2026
+- Agentic Neuro-Symbolic Planning and Commissioning for Human-in-the-Loop Industrial Robotics with Digital Twins, Agentic Neuro–Symbolic Planning and, unknown venue, 2026
+- Agentic Neurosymbolic Collaboration for Mathematical Discovery- A Case Study in Combinatorial Design, Mathematical Discovery-, unknown venue, 2026
+- Agentic Stage-One Stellarator Optimization- Autonomous Multi-Objective Search for Finite-Beta Equilibria, Search for Finite-Beta Equilibria, arXiv, 2026
+- Agentic-IC3- Enabling Semantic Proof Search in IC3 Model Checking, IC3 Model Checking, arXiv, 2026
+- Agentified Assessment of Logical Reasoning Agents, Zhiyu Ni∗ Yifeng Xiao∗, unknown venue, 2026
+- AgentLens- Revealing The Lucky Pass Problem in SWE-Agent Evaluation, A GENT L ENS- Revealing The Lucky Pass Problem in, unknown venue, 2026
+- AgentLTL- A Trace-Verification Framework for Measuring, Enforcing, and Training Procedural Compliance in Tool-Using LLM Agents, Training Procedural Compliance in Tool-Using LLM Agents, arXiv, 2026
+- AgentModernize- Preserving Business Logic in Legacy Modernization with Multi-Agent LLMs and Behavioral Specification Graphs, Legacy Modernization with Multi-Agent LLMs and, unknown venue, 2026
+- Agents Are Systems, Not Models- Rethinking Agentic Evaluation, Luis Wiedmann1,2 , Leander Girrbach1,2 , Cordelia Schmid3 , Zeynep Akata1,2, unknown venue, 2026
+- Agents4PLC- Automating Closed-Loop PLC Code Generation and Verification in Industrial Control Systems Using LLM-Based Agents, Generation and Verification in Industrial Control, unknown venue, 2024
+- AGON- Automated Design Framework for Customizing Processors From ISA Documents, Chongxiao Li, Di Huang, Pengwei Jin, Tianyun Ma, Husheng Han, Shuyao Cheng, Yi-Fan Hao, Yongwei Zhao, Guanglin Xu, Zi-Dong Du, 87e9272ceca8
+- AI Agent Swarms as Researchers- Progress, Challenges, and Open Questions, Questions, arXiv, 2026
+- AI as a Compiler- Compiling Triton kernels without the Triton compiler, Francois Costa∗ Charly Castes Thomas Bourgeat Azalia Mirhoseini, unknown venue, 2026
+- AI Evaluation Should Measure Verification Cost, Not Correctness Alone, Viviana Crescitelli, Generoso Immediato, Fabio Persia, Stefania Costantini, arXiv, 2026
+- AI for Mathematics- Progress, Challenges, and Prospects, Haocheng Ju1 and Bin Dong∗2,3,4,5, unknown venue, 2026
+- AI IDEs or Autonomous Agents- Measuring the Impact of Coding Agents on Software Development, Agents on Software Development, unknown venue, 2026
+- AI with Authority, from Application to Silicon, Jason Hickey (corresponding author), arXiv, 2026
+- AI-Assisted Engineering Should Track the Epistemic Status and Temporal Validity of Architectural Decisions, Sankalp Gilda∗ Shlok Gilda∗, unknown venue, 2026
+- AI-Assisted Hardware Security Verification- A Survey and AI Accelerator Case Study, Khan Thamid Hasan, Md Ajoad Hasan, Nashmin Alam, Md. Touhidul Islam, Upoma Das, Farimah Farahmandi, arXiv, 2026
+- AI-for-Science Low-code Platform with Bayesian Adversarial Multi-Agent Framework, Zihang Zeng1,2# , Jiaquan Zhang1,2# , Pengze Li1 , Yuan Qi1,3 , Xi Chen1,3†, unknown venue, 2026
+- AI4SLT- Empirical Processes in Lean 4 for Formal Statistical Learning Theory, Yuanhe Zhang 1 Jason D. Lee 2 Fanghui Liu 3, unknown venue, 2026
+- AIProver- Agentic Auto-Formalization of Mathematical Research via Certificate-Driven Evolving Harness, Prithwish Jana∗1 , Viet Bach Hoang†1 , Logan Luna†1 , Viresh Pati†2, arXiv, 2026
+- AkiraRust- Re-thinking LLM-aided Rust Repair Using a Feedback-guided Thinking Switch, Ren-Shuang Jiang; Yi-Chia Wang; Pan Dong; Xiaoxiang Fang; Zhen-Ling Duan; Ting Wang; Yuchen Hu; Jie Yu; Zhe Jiang, arXiv.org, 2026
+- Alchemy- Amplifying Theorem-Proving Capability through Symbolic Mutation, Shaonan Wu 1,2, ∗ Shuai Lu 3,† Yeyun Gong 3, Nan Duan 3, Ping Wei 1,2,†, arXiv, 2024
+- Aletheia- What Makes RLVR For Code Verifiers Tick-, Vatsal Venkatkrishna , Indraneil Paul , Iryna Gurevych, unknown venue, 2026
+- Algebraic Principles for Rely-Guarantee Style Concurrency Verification Tools, Alasdair Armstrong, Victor B. F. Gomes, Georg Struth, arXiv, 2013
+- Algorithm Selection for Software Verification using Graph Neural Networks, Will Leeson, Matthew B Dwyer, arXiv, 2022
+- Algorithm-Based Pipeline for Reliable and Intent-Preserving Code Translation with LLMs, Code Translation with LLMs, unknown venue, 2026
+- Algorithmic Unverifiability of Safety for Fixed and Recursively Self-Improving Systems, Recursively Self-Improving Systems, arXiv, 2026
+- Algorithms and Complexity of Difference Logic, Konrad K. Dabrowski† Peter Jonsson‡ Sebastian Ordyniak§ George Osipov¶, arXiv, 2024
+- AlgoSkill- Learning to Design Algorithms by Scheduling Human-Like Skills, Skills, unknown venue, 2026
+- Aligning Requirement for Large Language Model's Code Generation, Generation, unknown venue, 2025
+- All Artificial, Less Intelligence- GenAI through the Lens of Formal Verification, Deepak Narayan Gadde, Aman Kumar, Thomas Nalapat, Evgenii Rezunov, Fabio Cappellini, arXiv (Cornell University), 2024
+- All for One and One for All- Program Logics for Exploiting Internal Determinism in Parallel Programs, Internal Determinism in Parallel Programs, unknown venue, 2025
+- All-Path Reachability Logic, Volume 15, Issue 2, 2019, pp. 5-1–5-23 Submitted Oct. 31, 2018, unknown venue, 2014
+- Alpha-RTL- Test-Time Training for RTL Hardware Optimization, Optimization, unknown venue, 2026
+- ALPS- Measuring Valid Creativity in Large Language Models with Mathematical Construction, Construction, arXiv, 2026
+- AMDKernelVault- Large-Scale Datasets and Agentic Training for AMD GPU Kernel Optimization, AMD GPU Kernel Optimization, unknown venue, 2026
+- Amortised Resource Analysis with Separation Logic, Vol. 7 (2-17) 2011, pp. 1–33 Submitted Jun. 15, 2010, arXiv, 2011
+- An Abstract Contract Theory for Programs with Procedures, Programs with Procedures, arXiv, 2021
+- An Agile Formal Specification Language Design Based on K Framework, Based on K Framework, arXiv, 2024
+- An AI Approach to Verified Production Cryptographic Libraries, Chuyue Sun, Su Fong, Zhiyi Kuang, Yizheng Jiao, Nina Narodytska, Haoze Wu, David L. Dill, Clark Barrett, arXiv, 2026
+- An algebra of alignment for relational verification, Timos Antonopoulos, Eric Koskinen, Ton Chanh Le, Ramana Nagasamudram, David A. Naumann, Minh Ngo, arXiv, 2022
+- An Automatically Verified Prototype of the Tokeneer ID Station Specification, Maximiliano Cristiá; Gianfranco Rossi, Journal of Automated Reasoning, 2021
+- An Efficient Cyclic Entailment Procedure in a Fragment of Separation Logic, of Separation Logic, arXiv, 2022
+- An Efficient VCGen-based Modular Verification of Relational Properties, Lionel Blatter, Nikolai Kosmatov, Virgile Prevosto, Pascale Le Gall, arXiv, 2024
+- An Empirical Security Evaluation of LLM-Generated Cryptographic Rust Code, Mohamed Elsayed, Kenneth Fulton, Jeong Yang, arXiv, 2026
+- An encoding of array verification problems into array-free Horn clauses, array-free Horn clauses∗, arXiv, 2015
+- An Evaluation Benchmark for Autoformalization in Lean4, Aryan Gulati-, Devanshu Ladsaria-, Shubhra Mishra-, Jasdeep Sidhu-, Brando Miranda, arXiv, 2024
+- An Executable Operational Semantics for Rust with the Formalization of Ownership and Borrowing, Shuanglong Kan, Zhe Chen, David Sanan, Shang-Wei Lin, Yang Liu, arXiv, 2018
+- An Exercise in Invariant-based Programming with Interactive and Automatic Theorem Prover Support, Interactive and Automatic Theorem Prover Support, arXiv, 2012
+- An experimental Study using ACSL and Frama-C to formulate and verify Low-Level Requirements from a DO-178C compliant Avionics Project, formulate and verify Low-Level Requirements from a, unknown venue, 2015
+- An Immune System Inspired Approach to Automated Program Verification, Soumya Banerjee, arXiv, 2009
+- An Infinite Needle in a Finite Haystack- Finding Infinite Counter-Models in Deductive Verification, Counter-Models in Deductive Verification, arXiv, 2023
+- An Integrated Development Environment for the Prototype Verification System, Paolo Masci, César A. Muñoz, arXiv, 2019
+- An Interactive Debugger for Rust Trait Errors, Gavin Gray; Will Crichton; Shriram Krishnamurthi, Proceedings of the ACM on Programming Languages, 2025
+- An Iris for Expected Cost Analysis, Technical Report, arXiv, 2024
+- An iterative approach to precondition inference using constrained Horn clauses, An iterative approach to precondition inference, arXiv, 2018
+- An LLM Agentic Approach for Legal-Critical Software- A Case Study for Tax Prep Software, Study for Tax Prep Software, unknown venue, 2025
+- An LLM-Based Assistance System for Intuitive and Flexible Capability-Based Planning, Intuitive and Flexible Capability-Based Planning, unknown venue, 2026
+- An Overview of the HFL Model Checking Project, Naoki Kobayashi, arXiv, 2021
+- An Update on Deductive Synthesis and Repair in the Leon Tool, Tool, arXiv, 2016
+- Analysis and Transformation of Constrained Horn Clauses for Program Verification, Analysis and Transformation of Constrained Horn, arXiv, 2021
+- Analysis of RouteViews BGP data- policy atoms, Andre Broido, KC Claffy
+- Analyzing BGP Policies- Methodology and Tool, Georgos Siganos, Michalis Faloutsos
+- Analyzing the Narration Gap in LLM-Solver Loops, Zunchen Huang1 and Songgaojun Deng2, unknown venue, 2026
+- ANCORA- Learning to Question via Manifold-Anchored Self-Play for Verifiable Reasoning, Chengcao Yang, arXiv, 2026
+- Andy- A Mathematical Agent for Rigorous Proof and Autonomous Research, Research, unknown venue, 2026
+- Annotating and Auditing the Safety Properties of Unsafe Rust, Zihao Rao, Jiping Zhou, Hongliang Tian, Xin Wang, Hui Xu, arXiv, 2025
+- ANPL- Towards Natural Programming with Interactive Decomposition, with Interactive Decomposition, unknown venue, 2023
+- Answer-Conditioned Chains of Thought Degrade Verifiable-Reasoning Distillation in Large Language Models, in Large Language Models, unknown venue, 2026
+- APE-Bench- Evaluating Automated Proof Engineering for Formal Math Libraries, for Formal Math Libraries, unknown venue, 2025
+- Aquarium- Cassiopea and Alewife Languages., David A. Holland, Jingmei Hu, Ming Kawaguchi, Eric Lu, Stephen Chong, Margo I. Seltzer, Semantic Scholar, 2019
+- Architect in the Loop Agentic Hardware Design and Verification, Mubarek Mohammed, arXiv, 2025
+- Are Agents Probabilistic Automata- A Trace-Based, Memory-Constrained Theory of Agentic AI, Memory-Constrained Theory of Agentic AI, unknown venue, 2025
+- Are AI Detectors Good Enough- A Survey on Quality of Datasets With Machine-Generated Texts, Gritsai et al., arXiv, 2024
+- Are Language Models Efficient Reasoners- A Perspective from Logic Programming, A Perspective from Logic Programming, arXiv, 2025
+- Are LLMs reliable code reviewers- systematic overcorrection in requirement conformance judgement, Overcorrection in Requirement Conformance, arXiv, 2026
+- Are LLMs Rigorous Logical Reasoners- Empowering Natural Language Proof Generation by Stepwise Decoding with Contrastive Learning, Su Ying, Mingwen Liu, Zhijiang Guo, arXiv (Cornell University), 2023
+- Aria- An Agent For Retrieval and Iterative Auto-Formalization via Dependency Graph, Hanyu Wang1,7∗ Ruohan Xie1∗ Yutong Wang1,2∗ Guoxiong Gao1,2∗ Xintao Yu2,3, arXiv, 2025
+- ARM-FM- Automated Reward Machines via Foundation Models for Compositional Reinforcement Learning, Roger Creus Castanyer1,2 Faisal Mohamed1,2 Pablo Samuel Castro1,2, unknown venue, 2025
+- Array-Carrying Symbolic Execution for Function Contract Generation, Contract Generation, unknown venue, 2026
+- Artificial Intelligence for Mathematical Reasoning- An Integrated Survey of Language Models, Neuro-symbolic Systems, and Verified Discovery, Syed Rifat Raiyan, Mohsinul Kabir, Hasan Mahmud, Md Kamrul Hasan, 1ee632abd92c
+- Artificial Intelligence in Software Engineering- Integration and Key Challenges, Xiaowei Shao 1, Mariko Shibasaki 2 and Ryosuke Shibasaki1,2, unknown venue, 2025
+- AS Relationships Inference from the Internet Routing Registries, Akmal Khan, Hyun-chul Kim, Ted Kwon
+- Ask Your Advisor- Learning When to Consult Stronger Models in Agentic Systems, Pascal Sowietzki, Steffen Holter, Yannick Metz, Emil Kasper, Raphael Baur, unknown venue, 2026
+- Assay- Claims That Decay With the Code. Content-Addressed Evidence Graphs for Accountable AI-Assisted Software Delivery, Content-Addressed Evidence Graphs for Accountable AI-Assisted Software Delivery, unkno, bbbe40414ed1
+- AssertCoder- LLM-Based Assertion Generation via Multimodal Specification Extraction, Multimodal Specification Extraction, arXiv, 2025
+- AssertGen- Enhancement of LLM-aided Assertion Generation through Cross-Layer Signal Bridging, Generation through Cross-Layer Signal Bridging, arXiv, 2025
+- AssertionForge- Enhancing Formal Verification Assertion Generation with Structured Representation of Specifications and RTL, Yunsheng Bai, Ghaith Bany Hamad, Syed Suhaib, Haoxing Ren, 2025 IEEE International, dedc47290b07
+- Assessing Large Language Models in Comprehending and Verifying Concurrent Programs across Memory Models, Concurrent Programs across Memory Models, unknown venue, 2025
+- Assisted Specification of Code Using Search, S. Reiss, arXiv.org, 2022
+- AssumptionMiner- Extracting, Tracing, and Revising Implicit Assumptions in LLM Code Generation, AssumptionMiner- Extracting, Tracing, and Revising, unknown venue, 2026
+- Assurance Envelopes for Autonomous Coding Agents- Minimum-Cost Evidence for Software Change, Minimum-Cost Evidence for Software Change, arXiv, 2026
+- Assured Automatic Programming via Large Language Models, Мартин Мирчев; Andreea Costea; Abhishek Kr Singh; Abhik Roychoudhury, arXiv (Cornell University), 2024
+- ATA- A Neuro-Symbolic Approach to Implement Autonomous and Trustworthy Agents, Autonomous and Trustworthy Agents, unknown venue, 2025
+- ATLAS- AI-Assisted Threat-to-Assertion Learning for System-on-Chip Security Verification, Ishraq Tashdid, Kimia Tasnia, Alexander Garcia, Jonathan Valamehr, Sazadur Rahman, arXiv, 2026
+- ATLAS- Autoformalizing Theorems through Lifting, Augmentation, and Synthesis of Data, Xiaoyang Liu, Kangjie Bao, Jia-Shu Zhang, Yunqing Liu, Yu Chen, Yuntian Liu, Yang Jiao, Tao Luo, Neural Information Proce, b8cd6aea7d9f
+- ATLAS- Automated Toolkit for Large-Scale Verified Code Synthesis, Mantas Baksys, Stefan Zetzsche, Olivier Bouissou, Rémi Delmas, Soonho Kong, Holden, Sean B., arXiv (Cornell University), 2025
+- Audit-First VAPO- Risk-Certified Selective Updates under Imperfect Verification, Miaobo Hu1,2 , Shuhao Hu2 , Xiaobo Guo2 , Xin Wang2, unknown venue, 2026
+- Auditing and Decomposing Feedback-Driven Evolution in LLM Test Generation under the Oracle Problem, LLM Test Generation under the Oracle Problem, unknown venue, 2026
+- Auto formalisation of Chaitin and of the surprise incompleteness Theorem, Theorem, arXiv, 2026
+- Auto-active Verification of Floating-point Programs via Nonlinear Real Provers, Programs via Nonlinear Real Provers, arXiv, 2022
+- Auto-active Verification of Graph Algorithms, Written in OCaml, Daniel Castanho, Mário Pereira, arXiv, 2022
+- AutoACSL- Synthesizing ACSL Specifications by Integrating LLMs with CPG-Based Static Analysis, Han Zhou, Yu Luo, Dianxiang Xu, arXiv, 2026
+- AutoBaxBuilder- Bootstrapping Code Security Benchmarking, Tobias von Arx 1 Niels Mündler 1 Mark Vero 1 Maximilian Baader 1 2 Martin Vechev 1 3, unknown venue, 2025
+- AutoCedar- An Agentic Framework for Verifier-Guided Access Control Policy Synthesis, Verifier-Guided Access Control Policy Synthesis, unknown venue, 2026
+- AutoCodeSherpa- Symbolic Explanations in AI Coding Agents, Agents have rapidly been adopted by developers, and they are starting to be deployed in industrial workflows, unknown venue, 2025
+- AutoDeduct- A Tool for Automated Deductive Verification of C Code, Jesper Amilon, Dilian Gurov, Christian Lidström, Mattias Nyberg, Gustav Ung, Ola Wingbrant, arXiv, 2025
+- Autoformalization of Agent Instructions into Policy-as-Code, Adam Mondl, Matthew Maisel, John Brock, arXiv.org, 2026
+- Autoformalization of Game Descriptions using Large Language Models, Agnieszka Mensfelt, Kostas Stathis, Vince Trencsenyi, arXiv.org, 2024
+- Autoformalizer with Tool Feedback, Qi Guo1,2∗, Jianing Wang2† , Jianfei Zhang2 , Deyang Kong1,2 , Xiangzhou Huang2, arXiv, 2025
+- Autoformalizing Argumentative Material Inferences, Xin Quan1,3 , Reto Gubelmann2 , André Freitas1,3∗, arXiv, 2026
+- Autoformalizing Natural Language to First-Order Logic- A Case Study in Logical Fallacy Detection, A Case Study in Logical Fallacy Detection, arXiv, 2024
+- AutoGraphForge- Towards Automated Graph Theory Discovery, Discovery, unknown venue, 2026
+- AutoINV- Automated Invariant Generation Framework for Formal Verification on High-Level Synthesis Designs, Xiaofeng Zhou, Linfeng Du, Guangyu Hu, Sharad Sinha, Hongce Zhang, Wei Zhang, arXiv (Cornell University), 2026
+- Automated and Formal Synthesis of Neural Barrier Certificates for Dynamical Models, Andrea Peruffo, Daniele Ahmed, Alessandro Abate, Lecture notes in computer science, 2021
+- Automated and Modular Refinement Reasoning for Concurrent Programs, Reasoning for Concurrent Programs, unknown venue, 2015
+- Automated Catamorphism Synthesis for Solving Constrained Horn Clauses over Algebraic Data Types, Constrained Horn Clauses over Algebraic Data, arXiv, 2025
+- Automated Completion of Statements and Proofs in Synthetic Geometry- an Approach based on Constraint Solving, Geometry- an Approach based on Constraint Solving, unknown venue, 2024
+- Automated Discovery of Tactic Libraries for Interactive Theorem Proving, Theorem Proving, unknown venue, 2025
+- Automated Discovery of Test Oracles for Database Management Systems Using LLMs, Management Systems Using LLMs, unknown venue, 2025
+- Automated Extraction of Protocol State Machines from 3GPP Specifications with Domain-Informed Prompts and LLM Ensembles, from 3GPP Specifications with Domain-Informed, unknown venue, 2025
+- Automated Formal Proofs of Combinatorial Identities via Wilf-Zeilberger Guidance and LLMs, Guidance and LLMs, unknown venue, 2026
+- Automated formalisation of informal specifications by combining LLMs and grammar-based language processing, Automated formalisation of informal specifications by, unknown venue, 2026
+- Automated Invariant Generation for Solidity Smart Contracts, Automated Invariant Generation for Solidity Smart, unknown venue, 2024
+- Automated Multi-Agent Workflows for RTL Design, Amulya Bhattaram∗, Janani Ramamoorthy∗, Ranit Gupta, arXiv, 2025
+- Automated Proving of Shannon-Type Entropy Inequalities via Fine-Tuned Language Models and Guided Tree Search, Inequalities via Fine-Tuned Language Models and, arXiv, 2026
+- Automated Reasoning in Blockchain- Foundations, Applications, and Frontiers, Foundations, Applications, and Frontiers, arXiv, 2025
+- Automated Repair of Declarative Software Specifications in the Era of Large Language Models, Md Rashedul Hasan; Jiawei Li; Iftekhar Ahmed; Hamid Bagheri, arXiv (Cornell University), 2023
+- Automated Repair of Unrealisable LTL Specifications Guided by Model Counting, Matías Brizzio; Maxime Cordy; Mike Papadakis; César Sánchez; Nazareno Aguirre; Renzo Degiovanni, Genetic and Evolutionary Computa, ab9ae25fcbf0
+- Automated Side-Channel Analysis of Cryptographic Protocol Implementations, Implementations, unknown venue, 2025
+- Automated Strategy Invention for Confluence of Term Rewrite Systems, Liao Zhang1,2 , Fabian Mitterwallner1 , Jan Jakubův3 and Cezary Kaliszyk4,1, arXiv, 2024
+- Automated Tactics for Polynomial Reasoning in Lean 4, Lean 4, unknown venue, 2026
+- Automated Test Generation and Verified Software, John Rushby, Lecture notes in computer science, 2008
+- Automated Verification of Consistency in Zero-Knowledge Proof Circuits, Jon Stephens, Shankara Pailoor, Işıl Dillig, Lecture notes in computer science, 2025
+- Automated Verification of CountDownLatch, Wei-Ngan Chin, Ton Chanh Le, Shengchao Qin, arXiv, 2019
+- Automated Verification of Integer Overflow, Asankhaya Sharma, arXiv, 2019
+- Automated Verification of Monotonic Data Structure Traversals in C, Structure Traversals in C, arXiv, 2025
+- Automated verification of practical garbage collectors, Vol. 6 (3-6) 2010, pp. 1–41 Submitted Oct. 13, 2009, unknown venue, 2009
+- Automated Verification of Tree-Manipulating Programs Using Constrained Horn Clauses, Marco Faella, Gennaro Parlato, arXiv (Cornell University), 2024
+- Automatic Assertion Mining in Assertion-Based Verification- Techniques, Challenges, and Future Directions, Mohammad Reza Heidari Iman, Giorgio Di Natale, Katell Morin-Allory, arXiv, 2026
+- Automatic Error Localization for Software using Deductive Verification, Robert Koenighofer, Ronald Toegl, Roderick Bloem, arXiv, 2014
+- Automatic Function Annotations for Hoare Logic, Danielle Matichuk, arXiv, 2012
+- Automatic Generation of Safety-compliant Linear Temporal Logic via Large Language Model- A Self-supervised Framework, Junle Li, Chen, Siqi, Li, Jiakai, Meiqi Tian, Bingzhuo Zhong, arXiv (Cornell University), 2025
+- Automatic Goal Clone Detection in Rocq, Ali Ghanbari # Ñ, unknown venue, 2025
+- Automatic Program Instrumentation for Automatic Verification (Extended Technical Report), Jesper Amilon, Zafer Esen, Dilian Gurov, Christian Lidström, Philipp Rümmer, arXiv, 2023
+- Automatic verification and interactive theorem proving, Andrea Asperti, arXiv, 2017
+- Automatic Verification of Floating-Point Accumulation Networks, Floating-Point Accumulation Networks, arXiv, 2025
+- Automatic Verification of Iterated Separating Conjunctions using Symbolic Execution, Conjunctions using Symbolic Execution, arXiv, 2016
+- Automatically Building Machine-Checked Assurance Cases from C Codebases to Requirements, Haokun Li, Zhongyi Wang, Guanyan Li, Xiao Yi, Shengchao Qin, Jianwei Yin, Mingshuai Chen, arXiv (Cornell University), 2026
+- Automating Bitvector and Finite Field Equivalence Proofs in Lean, Equivalence Proofs in Lean, arXiv, 2026
+- Automating deductive verification for weak-memory programs (extended version), for Weak-Memory Programs, unknown venue, 2017
+- AutoMegaKernel- A Statically-Checked Agent Harness for Self-Retargeting Megakernel Synthesis, Harness for Self-Retargeting Megakernel Synthesis, unknown venue, 2026
+- Autonomous Mathematical Discovery in an Open-World Multi-Agent Environment, Open-World Multi-Agent Environment, unknown venue, 2026
+- AutoSOUP- Safety-Oriented Unit Proof Generation for Component-level Memory-Safety Verification, Paschal C. Amusuo, Ricardo Calvo, Dharun Anandayuvaraj, Taylor Le Lievre, Kevin Kolyakov, Elijah Jorgensen, Ara, 16e1eb31f351
+- AutoSpec- Safety Rule Evolution for LLM Agents via Inductive Logic Programming, Logic Programming, unknown venue, 2026
+- AutoTam- Specifying Secure Protocol Implementations with Tamarin Model Generation, Johannes Wilson, Mikael Asplund, Niklas Johansson, arXiv (Cornell University), 2026
+- Ave- Guiding Agentic GPU Optimization Using Data-Flow Invariants, Data-Flow Invariants, unknown venue, 2026
+- AXLE- A Cloud Infrastructure for Lean 4 Theorem Proving Utilities, Jimmy Xin 1 Alex Schneidman 2 † Chris Cummins 3 † Karun Ram 1 Srihari Ganesh 1 Jannis Limperg 1, arXiv, 2026
+- AxQM- A Textbook-Scale Benchmark for Formal Proof Synthesis in a Library of Finite-Dimensional Quantum Mechanics, in a Library of Finite-Dimensional Quantum Mechanics, arXiv, 2026
+- B-Coder- Value-Based Deep Reinforcement Learning for Program Synthesis, Zishun Yu, Yun-Zhe Tao, Li-Yu Chen, Tao Sun, Hong-Xia Yang, International Conference on Learning Representations, 2023
+- Banach lattices and phase retrieval- A case study for the use of AI in mathematics, progressing rapidly. Earlier this year, a group of researchers in Banach lattice theory and phase, unknown venue, 2026
+- BARReL- a modern backend for Atelier B in Lean, Ghilain Bergeron, unknown venue, 2026
+- BarrierBench- Evaluating Large Language Models for Safety Verification in Dynamical Systems, Ali Taheri, Alireza Taban, Sadegh Soudjani, Ashutosh Trivedi, arXiv (Cornell University), 2025
+- Barriers in Concurrent Separation Logic- Now With Tool Support!, Vol. 8 (2-02) 2012, pp. 1–36 Submitted Nov. 15, 2009, arXiv, 2012
+- BeePL- Correct-by-compilation kernel extensions, SWARN PRIYA, Virginia Tech, USA, unknown venue, 2025
+- Benchmarking Agents for Proving Theorems in Quantum Algorithms and Quantum Information, Theorems in Quantum Algorithms, unknown venue, 2026
+- Benchmarking energy calculations using formal proofs, Benchmarking Energy Calculations Using Formal Proofs, arXiv, 2025
+- Benchmarking of Java Verification Tools at the Software Verification Competition (SV-COMP), Lucas Cordeiro, Daniel Kroening, Peter Schrammel, arXiv, 2018
+- Benchmarking Software Model Checkers on Automotive Code, on Automotive Code, arXiv, 2020
+- Benchmarking Testing in Automated Theorem Proving, Jongyoon Kim1 - Hojae Han2- Seung-won Hwang1†, unknown venue, 2026
+- Benefits of Applying Software Design Patterns to Backend Rust Applications, Leon Heuer, arXiv, 2026
+- BEval- A Plug-in to Extend Atelier B with Current Verification Technologies, Valério Medeiros, David Déharbe, arXiv, 2014
+- Beyond Code Generation- Reliability, Verification, and Cost Economics in the Agentic Software Development Lifecycle, Beyond Code Generation- Reliability, Verification, and Cost, unknown venue, 2026
+- Beyond Correctness- Exposing LLM-generated Logical Flaws in Reasoning via Multi-step Automated Theorem Proving, Reasoning via Multi-step Automated Theorem Proving, unknown venue, 2025
+- Beyond Fail-to-Pass- Iterative Hardening of Co-Generated Bug Reproduction Tests and Fixes, Co-Generated Bug Reproduction Tests and Fixes, unknown venue, 2026
+- Beyond Gold Standards- Epistemic Ensemble of LLM Judges for Formal Mathematical Reasoning, LLM Judges for Formal Mathematical Reasoning, arXiv, 2025
+- Beyond k-induction- Learning from Counterexamples to Bidirectionally Explore the State Space, Bidirectionally Explore the State Space, arXiv, 2019
+- Beyond Objective Equivalence- Constraint Injection for LLM-Based Optimization Modeling on Vehicle Routing Problems, Optimization Modeling on Vehicle Routing Problems, unknown venue, 2026
+- Beyond Outcome Verification- Verifiable Process Reward Models for Structured Reasoning, Structured Reasoning, unknown venue, 2026
+- Beyond Pass@k- Measuring Reliability and Security of Agentic Code Generation, Code Generation, unknown venue, 2026
+- Beyond Resolution Rates- Behavioral Drivers of Coding Agent Success and Failure, Success and Failure, unknown venue, 2026
+- Beyond SEO- A Transformer-Based Approach for Reinventing Web Content Optimisation, Lüttgenau, Colic, Ramirez, arXiv, 2025
+- Beyond Solver Verdicts- Generative Reward Models for Autoformalization, Autoformalization, arXiv, 2026
+- Beyond Theorem Proving- Formulation, Framework and Benchmark for Formal Problem-Solving, and Benchmark for Formal Problem-Solving, unknown venue, 2025
+- Bi-Abduction for Shapes with Ordered Data, Christopher Currya,∗, Quang Loc Leb, arXiv, 2020
+- Bilateral Proofs of Safety and Progress Properties of Concurrent Programs, of Concurrent Programs, arXiv, 2017
+- Binsec-Rel- Efficient Relational Symbolic Execution for Constant-Time at Binary-Level, Execution for Constant-Time at Binary-Level, unknown venue, 2019
+- Bit-Precise CHC Satisfiability Using Theory-Modular Reasoning, Theory-Modular Reasoning, arXiv, 2026
+- Blocking JavaScript Without Breaking the Web - An Empirical Investigation, Abdul Haddi Amjad et al., PETS, 2023
+- Blu-WERP- Web Extraction and Refinement Pipeline, Gowtham et al., arXiv, 2025
+- BlueprintRepair- Typed Local Edits for Failed Lean Proof Blueprints, Failed Lean Proof Blueprints, unknown venue, 2026
+- Bolzano- From Expert-Guided Proof Search to Automated Open-Problem Solving, to Automated Open-Problem Solving, arXiv, 2026
+- Boost the Impact of Continuous Formal Verification in Industry, Felipe R. Monteiro, Mikhail R. Gadelha, Lucas C. Cordeiro, arXiv, 2019
+- Boosting k-Induction with Continuously-Refined Invariants, with Continuously-Refined Invariants, unknown venue, 2015
+- Bootstrapping LCF Declarative Proofs, Phil Scott, Steven Obua, Jacques Fleuriot, arXiv, 2017
+- Borrowable Fractional Ownership Types for Verification, Takashi Nakayama, Yusuke Matsushita, Ken Sakayori, Ryosuke Sato, Naoki Kobayashi, arXiv, 2023
+- Borrowing Safe Pointers from Rust in SPARK, Georges-Axel Jaloyan; Yannick Moy; A. Paskevich, arXiv.org, 2018
+- Bottoms Up for CHCs- Novel Transformation of Linear Constrained Horn Clauses to Software Verification, Márk Somorjai, Mihály Dobos-Kovács, Zsófia Ádám, Levente Bajczi, András Vörös, arXiv, 2024
+- Bounded Rewriting Induction for LCSTRSs, from equational reasoning. By using Logically Constrained Simply-typed Term Rewriting, arXiv, 2026
+- Bounded Synthesis of Reactive Programs, Carsten Gerstacker, F. Klein, B. Finkbeiner, Automated Technology for Verification and Analysis, 2018
+- Bourbaki- Self-Generated and Goal-Conditioned MDPs for Theorem Proving, Matthieu Zimmer∗ Xiaotong Ji ∗ Rasul Tutunov †, unknown venue, 2025
+- Box clustering segmentation- A new method for vision-based web page preprocessing, Jan Zeleny, Radek Burget, Jaroslav Zendulka, Information Processing Management, Elsevier, 2017
+- Brains vs. Bytes- Evaluating LLM Proficiency in Olympiad Mathematics, Mathematics, arXiv, 2025
+- Bridging Syntax and Semantics of Lean Expressions in E-Graphs, E-Graphs, arXiv, 2024
+- Bringing Foundational Verification to Real-World Rust Code, Lennard Gaher et al., OOPSLA, 2026
+- Broken by Default- A Formal Verification Study of Security Vulnerabilities in AI-Generated Code, Dominik Blain, Maxime Noiseux, arXiv (Cornell University), 2026
+- BrokenMath- A Benchmark for Sycophancy in Theorem Proving with LLMs, Ivo Petrov1 , Jasper Dekoninck2 , Martin Vechev1,2, arXiv, 2025
+- BTOR2-Based C Program Verification via Hardware Model Checking, Xinyu Zhang, Runxuan Fang, Ziqun Bao, Yechuan Xia, Jianwen Li, Geguang Pu, arXiv, 2026
+- Building Shor's Algorithm in Lean- An Agentic Formalization of Quantum Attacks on RSA-2048 and P-256, An Agentic Formalization of Quantum, arXiv, 2026
+- Bulkhead- Automated Semantic Detection and Remediation of Container Escape Vulnerabilities, Remediation of Container Escape Vulnerabilities, arXiv, 2026
+- BUST- Benchmark for the Evaluation of Detectors of LLM-Generated Text, Cornelius et al., NAACL, 2024
+- C- Unifying Programming and Verification in C, Yiyuan Cao, Jiayi Zhuang, Houjin Chen, Jinkai Fan, Wenbo Xu, Zhiyi Wang, Di Wang, Qinxiang Cao, Yingfei Xiong, Haiyan Zhao, Zhenjiang Hu, arXiv, 2025
+- C-rusted- The Advantages of Rust, in C, without the Disadvantages, Roberto Bagnara, Abramo Bagnara, Federico Serafini, arXiv, 2023
+- Caesar- A Deductive Verifier for Probabilistic Programs, Philipp Schröer, Kevin Batz, Umut Yiğit Dural, Darion Haase, Benjamin Lucien Kaminski, Joost-Pieter Katoen, Christoph Matheja, Lecture notes in comput, 8caca18c5dbe
+- CAM-Bench- A Benchmark for Computational and Applied Mathematics in Lean, Applied Mathematics in Lean, arXiv, 2026
+- Cameleer- a Deductive Verification Tool for OCaml (extended version), Mário Pereira, António Ravara, arXiv, 2021
+- CaMeLoT- CaMeL orchestrated with Temporal logic for static verification and liveness, Elia Nikolaou, Magnus Wiik Eckhoff, Robert Flood, Gudmund Grov, Vasileios Mavroeidis, David Aspinall, arXiv, 2026
+- Can ChatGPT Pass a Theory of Computing Course-, Matei A. Golesteanu∗ Garrett B. Vowinkel Ryan E. Dougherty, arXiv, 2024
+- Can ChatGPT support software verification-, Christian Janßen1 , Cedric Richter1 , and Heike Wehrheim1, unknown venue, 2023
+- Can Formal Specifications Be Synthesized from Tests Alone-, Tianhai Liu Maximilian Müller Tobias Hey, unknown venue, 2026
+- Can Large Language Models Autoformalize Kinematics-, Aditi Kabra∗ , Jonathan Laurent† , Sagar Bharadwaj∗, arXiv, 2025
+- Can Large Language Models Learn Formal Logic- A Data-Driven Training and Evaluation Framework, A Data-Driven Training and Evaluation Framework, arXiv, 2025
+- Can Large Language Models Model Programs Formally-, Zhiyong Chen, Jialun Cao, Jiarong Wu, Chang Xu, Shing-Chi Cheung, arXiv (Cornell University), 2026
+- Can Large Language Models Write Good Property-Based Tests-, Vasudev Vikram Caroline Lemieux, unknown venue, 2023
+- Can LLM Aid in Solving Constraints with Inductive Definitions-, Weizhi Feng1,2[0000−0003−0710−223X] , Shidong Shen1,2[0009−0000−0369−021X], arXiv, 2026
+- Can LLMs be Effective Code Contributors- A Study on Open-source Projects, Projects, unknown venue, 2026
+- Can LLMs help find Ambiguities in Protocol Specifications-, Ziyue Dang- 1 , Sixu Tan- 2 , Atharva Nevasekar2 , Zhaowei Tan2 , George Varghese1 , and Songwu Lu1, unknown venue, 2026
+- Can LLMs Prove Robotic Path Planning Optimality- A Benchmark for Research-Level Algorithm Verification, Research-Level Algorithm Verification, arXiv, 2026
+- Can Open-Weight LLMs Produce Kernel-Verified Coq Proofs- A Pilot Study, Ahmed Ryan, Md Erfan, Akond Rahman, Md Sadman Sakib Rahman, arXiv (Cornell University), 2026
+- Canonical Byte-String Encoding for Finite-Ring Cryptosystems, Kyrylo Riabov∗1 and Serhii Kryvyi†1, unknown venue, 2026
+- Canonical for Automated Theorem Proving in Lean, Chase Norman # Ñ, unknown venue, 2025
+- CAPRI- Contract-Aware Proof Repair for Isabelle, Jim Woodcock1 , Gabriel Leite2 , Augusto Sampaio2 , and Ran Wei3, arXiv, 2026
+- Capturing System Designs with Formal Executable Specifications, José Meseguer, Lecture notes in computer science, 2025
+- Case study- solving P-99 with LPTP and an LLM, Fred Mesnard Thierry Marianne Étienne Payet Wim Vanhoof, arXiv, 2026
+- CatCoder- Repository-Level Code Generation with Relevant Code and Type Context, Code and Type Context, unknown venue, 2024
+- CausalSmith- A Formally Grounded, Self-Improving Agentic Framework for Automated Research in Causal Inference, Framework for Automated Research in Causal Inference, arXiv, 2026
+- CBCL- Safe Self-Extending Agent Communication, Hugo O'Connor, 2026 IEEE Symposium on Security and Privacy Workshops (SPW), 2026
+- CDCL-inspired Word-level Learning for Bit-vector Constraint Solving, for Bit-vector Constraint Solving∗, arXiv, 2017
+- Certificate-Aware Property-Directed Reachability, Certificate-Aware Property-Directed Reachability, arXiv, 2026
+- Certificate-Carrying Transformation of Event-Driven Block Programs, Block Programs, unknown venue, 2026
+- Certified Verification of Relational Properties, Lionel Blatter, Nikolai Kosmatov, Virgile Prevosto, Pascale Le Gall, arXiv, 2022
+- Certifying optimal MEV strategies with Lean, Massimo Bartoletti Riccardo Marchesin Roberto Zunino, unknown venue, 2025
+- Challenges in Decomposing Encodings of Verification Problems, Encodings of Verification Problems, arXiv, 2016
+- Change2Task- From Repository Changes to Executable Coding Agent Tasks and Environments, Environments, unknown venue, 2026
+- Characterizing Paraphrase-Induced Failures in Lean 4 Autoformalization, W. Feng, Ethan Lou, Aryan Sharma, Semantic Scholar, 2026
+- Characterizing Unsafe Code Encapsulation In Real-world Rust Systems, Zi-Hao Rao; Yi-Ran Yang; Hui Xu, arXiv.org, 2024
+- CHC-COMP 2022- Competition Report, Emanuele De Angelis- Hari Govind V K, arXiv, 2022
+- CheckDP- An Automated and Integrated Approach for Proving Differential Privacy or Finding Precise Counterexamples, Differential Privacy or Finding Precise Counterexamples, unknown venue, 2020
+- Checking Data-Race Freedom of GPU Kernels, Compositionally, Kernels, Compositionally, unknown venue, 2021
+- Checking Robustness Against Snapshot Isolation, Sidi Mohamed Beillahi, Ahmed Bouajjani, Constantin Enea, arXiv, 2019
+- Checking Zenon Modulo Proofs in Dedukti, Raphaël Cauderlier Pierre Halmagrand, arXiv, 2015
+- ChipMEM- Verification-Grounded Memory for EDA Agents, Agents, unknown venue, 2026
+- Choir- An Open Protocol for Distributed Multi-Agent Autoformalization, Autoformalization, arXiv, 2026
+- Circuit-Based Program Verification- Sequential Circuits as an Intermediate Representation for Verifying C Programs, Po-Chun Chien, Nian-Ze Lee, Armin Biere, Dirk Beyer, arXiv, 2026
+- CircuitProver- Agentic Lean 4 Theorem Proving with Reusable Circuit Proof Library for Hardware Verification, Ziyi Yang, Wenji Fang, Chen Chen, Zhiyao Xie, Hongce Zhang, arXiv, 2026
+- CISE3- Verificação de aplicações com consistência fraca em Why3, consistência fraca em Why3, arXiv, 2019
+- CiteShade - Citation Laundering in Multi-Source Retrieval-Augmented Generation and Its Counterfactual Defense, Fuzheng Guo, arXiv, 2026
+- CktFormalizer- Autoformalization of Natural Language into Circuit Representations, Jing Xiong∗, Qi Han, Chenchen Ding, He Xiao, Zunhai Su, Xiachong Feng, Chaofan Tao, Ngai Wong, arXiv, 2026
+- Clarifying Before Reasoning- A Coq Prover with Structural Context, A Coq Prover with Structural Context, arXiv, 2025
+- CleanQ- a lightweight, uniform, formally specified interface for intra-machine data transfer, Roni Haecki, Lukas Humbel, Reto Achermann, David Cock, Daniel Schwyn, Timothy Roscoe, unknown venue, 2019
+- Closing the Loop on LLM-Generated RTL Assertions with Quality-Aware Formal Verification, Ramesh Krishnamurthy, Danial Chitnis, Themis Prodromakis, OpenAlex, 2026
+- Closing the Loop- Formally Verified Law as a Reward Signal for Self-Improving Legal AI, Armin Heydari, Torben Leowald, arXiv (Cornell University), 2026
+- CM-DPO- Constraint-Margin Direct Preference Optimization for LLM Planning, Optimization for LLM Planning, unknown venue, 2026
+- Co-evolution of Types and Dependencies- Towards Repository-Level Type Inference for Python Code, Repository-Level Type Inference for Python Code, unknown venue, 2025
+- COBALT-TLA- A Neuro-Symbolic Verification Loop for Cross-Chain Bridge Vulnerability Discovery, Loop, unknown venue, 2026
+- Cocktail- A Comprehensive Information Retrieval Benchmark with LLM-Generated Documents Integration, Dai et al., Findings of ACL, 2024
+- CoCon- A Conference Management System with Formally Verified Document Confidentiality, Andrei Popescu; Peter Lammich; Ping Hou, Journal of Automated Reasoning, 2020
+- Cocoon- Static Information Flow Control in Rust, Ada Lamba; Max Taylor; Vincent Beardsley; Jacob Bambeck; Michael D. Bond; Zhiqiang Lin, Proceedings of the ACM on Programming Languages, 2024
+- Code Mutation in Verification and Automatic Code Correction, Gal Katz, D. Peled, International Conference on Tools and Algorithms for Construction and Analysis of Systems, 2010
+- Code Quality Analysis of Translations from C to Rust, Biruk Tadesse, Vikram Nitin, Mazin Salah, Baishakhi Ray, Marcelo d'Amorim, Wesley Assunção, arXiv, 2026
+- Code-Augur- Agentic Vulnerability Detection via Specification Inference, Zhengxiong Luo† , Mehtab Zafar† , Dylan Wolff, Abhik Roychoudhury, unknown venue, 2026
+- CodeCircuit- Toward Inferring LLM-Generated Code Correctness via Attribution Graphs, Attribution Graphs, unknown venue, 2026
+- CodeGrad- Integrating Multi-Step Verification with Gradient-Based LLM Refinement, Gradient-Based LLM Refinement, unknown venue, 2025
+- CodeSpec- Dual Executable Specifications for Agentic Long-Horizon Feature Development, Development, unknown venue, 2026
+- CodeTS- Verifiable Text-to-Time Series Generation via Executable Code, Executable Code, unknown venue, 2026
+- Cogentic- Multi-Agent Orchestration for Automated Proof Discovery, Cogentic- Multi-Agent Orchestration for, unknown venue, 2026
+- Cognitive Admission Control- Risk-Conditioned Assurance for Consequential Actions in Agentic Distributed Systems, Risk-Conditioned Assurance for Consequential Actions, unknown venue, 2026
+- Coinductive Proofs for Temporal Hyperliveness, ARTHUR CORRENSON, CISPA Helmholtz Center for Information Security, Germany, arXiv, 2025
+- Collapsing Threads Safely with Soft Invariants, David Friggens1 and Lindsay Groves2, arXiv, 2015
+- CombiBench- Benchmarking LLM Capability for Combinatorial Mathematics, Combinatorial Mathematics, arXiv, 2025
+- Combining Axiomatic Models for Refinement Proofs, Süha Orhun Mutluergil; Alperen Dogan, arXiv (Cornell University), 2026
+- Combining LLM Code Generation with Formal Specifications and Reactive Program Synthesis, William Murphy, Nikolaus Holzer, Fei-Tong Qiao, Leyi Cui, Raven Rothkopf, Nathan Koenig, Mark Santolucito, arXiv.org, 2024
+- Combining rule- and SMT-based reasoning for verifying floating-point Java programs in KeY, Rosa Abbasi, Jonas Schiffl, Eva Darulová, Mattias Ulbrich, Wolfgang Ahrendt, International Journal on Software Tools, 6df83131aa07
+- Combining Textual and Structural Information for Premise Selection in Lean, Premise Selection in Lean, unknown venue, 2025
+- Combining Type Checking and Formal Verification for Lightweight OS Correctness, Ramla Ijaz; Kevin Boos; Lin Zhong, arXiv.org, 2024
+- Combining Type Checking and Set Constraint Solving to Improve Automated Software Verification, Combining Type Checking and Set Constraint, arXiv, 2022
+- Coming to Terms with Quantified Reasoning, Laura Kovács Simon Robillard Andrei Voronkov, arXiv, 2016
+- Communicating State Transition Systems for Fine-Grained Concurrent Resources, for Fine-Grained Concurrent Resources, unknown venue, 2014
+- Compaction as Epistemic Failure- How Agentic LLM Tools Fabricate Confirmed Results from Killed Processes, Fabricate Confirmed Results from Killed Processes, unknown venue, 2026
+- Comparison between CPBPV, ESC-Java, CBMC, Blast, EUREKA and Why for Bounded Program Verification, Hélène Collavizza, Michel Rueher, Pascal Van Hentenryck, arXiv, 2008
+- CompassPlay- Rewarding the Proposer for Where It Moves the Solver, Sophia Xiao Pu1 Ximeng Sun2 Jiang Liu2 Jialian Wu2, unknown venue, 2026
+- Compilation as Multi-Language Semantics, William J. Bowman, arXiv, 2025
+- Compile to Compress- Boosting Formal Theorem Provers by Compiler Outputs, G. Li, Rui Tian, Hongning Wang, arXiv (Cornell University), 2026
+- Compiler-Guided Adaptive Proof Search with Cross-Model Synergy on Context-Dependent Theorem Proving, Context-Dependent Theorem Proving, unknown venue, 2026
+- Complete Local Reasoning About Parameterized Programs Over Topologies (Extended Version), Over Topologies, arXiv, 2026
+- Completeness for a First-order Abstract Separation Logic, Separation Logic, arXiv, 2016
+- Completeness of Cyclic Proofs for Symbolic Heaps, for Symbolic Heaps, arXiv, 2018
+- Completeness of Synthesis under Realizability Assumptions using Superposition, Realizability Assumptions using Superposition, arXiv, 2026
+- Completeness Thresholds for Memory Safety of Array Traversing Programs- Early Technical Report, of Array Traversing Programs-, arXiv, 2022
+- Complexity and Scale in AI-Assisted Workflow Management- A Federated Learning Case Study, Management- A Federated Learning Case Study, unknown venue, 2026
+- Composable Building Blocks for Resilient Asynchronous Code, Frank Tip, arXiv, 2026
+- Compositional Inductive Invariant Based Verification of Neural Network Controlled Systems, Yuhao Zhou, Stavros Tripakis, arXiv, 2023
+- Compositional Invariant Generation via Linear Recurrence Analysis, Recurrence Analysis, arXiv, 2015
+- Compositional Program Verification with Polynomial Functors in Dependent Type Theory, C. B. Aberlé, arXiv, 2026
+- Compositional Reasoning for Side-effectful Iterators and Iterator Adapters, Aurel Bílý; Jonas Hansen; P. Müller; Alexander J. Summers, arXiv.org, 2022
+- Compositional Safety Verification with Max-SMT, Marc Brockschmidt, Daniel Larraz, Albert Oliveras, Enric Rodriguez-Carbonell, Albert Rubio, arXiv, 2015
+- Compositional Test Generation of Industrial Synchronous Systems, Industrial Synchronous Systems, arXiv, 2021
+- Compositional Verification in Concurrent Separation Logic with Permissions Regions, Separation Logic with Permissions Regions, arXiv, 2025
+- Compositional Verification in Rewriting Logic, Óscar Martín, Alberto Verdejo, Narciso Martí-Oliet, arXiv, 2023
+- Compositional Verification of Concurrency Using Past-Time Temporal Epistemic Logic, Using Past-Time Temporal Epistemic Logic, arXiv, 2025
+- Compositional Verification of Procedural Programs using Horn Clauses over Integers and Arrays, using Horn Clauses over Integers and Arrays, arXiv, 2015
+- Computer-Assisted Verification of Four Interval Arithmetic Operators, Daisuke Ishiia , Tomohito Yabua, arXiv, 2020
+- Concise Read-Only Specifications for Better Synthesis of Programs with Pointers, Andreea Costea, Amy Zhu, Nadia Polikarpova, Ilya Sergey, Lecture notes in computer science, 2020
+- Confidence-Guided Protocol IR for LLM-Aided Security Protocol Modeling, Siqi Li, Yufan Cai, Hongshu Wang, Xinyue Zuo, Zhe Hou, Jin Song Dong, arXiv (Cornell University), 2026
+- Confident and Wrong- Silent Semantic Failures in Coding Agents, in Coding Agents, unknown venue, 2026
+- Confidently Wrong- Exception Chain Collapse in Frontier LLM Rule Evaluation, Evaluation, unknown venue, 2026
+- Conflict-Aware Fusion- Mitigating Logic Inertia in Large Language Models via Structured Cognitive Priors, Large Language Models via Structured Cognitive, unknown venue, 2025
+- Conformal Certification of Reasoning Trace Prefixes, Matt Y. Cheung1 , Ashok Veeraraghavan1 , Hanjie Chen2 , and Guha Balakrishnan1, unknown venue, 2026
+- Conformal Language Modeling via Posterior Sampling, Nicolas Emmenegger∗ Theo X. Olausson∗ Armando Solar-Lezama Chara Podimata, unknown venue, 2026
+- ConformalNL2LTL- Translating Natural Language Instructions into Temporal Logic Formulas with Conformal Correctness Guarantees, ConformalNL2LTL- Translating Natural Language Instructions into, unknown venue, 2025
+- Congruence Closure in Intensional Type Theory, Daniel Selsam1 and Leonardo de Moura2, arXiv, 2017
+- Conjecturing- An Overlooked Step in Formal Mathematical Reasoning, Jasivan Alex Sivakumar∗1 , Philipp Borchert2 , Ronald Cardenas2 , Gerasimos Lampouras2, arXiv, 2025
+- Consistency Meets Verification- Enhancing Test Generation Quality in Large Language Models Without Ground-Truth Solutions, Generation Quality in Large Language Models, unknown venue, 2026
+- ConSORT- Context- and Flow-Sensitive Ownership Refinement Types for Imperative Programs, Ownership Refinement Types for Imperative, unknown venue, 2020
+- Constrained Path Reasoning- Measuring When Committed Stages Earn Their Cost, Constrained Path Reasoning-, unknown venue, 2026
+- Constraint Solving for Finite Model Finding in SMT Solvers, Constraint Solving for Finite Model Finding in SMT, arXiv, 2017
+- Constraint-based Relational Verification, Hiroshi Unno, Tachio Terauchi, Eric Koskinen, arXiv, 2021
+- Construction-Verification- A Benchmark for Applied Mathematics in Lean 4, Applied Mathematics in Lean 4, arXiv, 2026
+- Context-Aware Distillation and Ablation for Text2DSL, Text2DSL, unknown venue, 2026
+- ContextBudget- Budget-Aware Context Management for Long-Horizon Search Agents, Yong Wu, YanZhao Zheng, TianZe Xu, et al., arXiv, 2026
+- Contextual Drag- How Errors in the Context Affect LLM Reasoning, Yun Cheng 1 Xingyu Zhu 1 Haoyu Zhao 1 Sanjeev Arora 1, unknown venue, 2026
+- Contextual Linear Types for Differential Privacy, DAVID DARAIS† , Galois, Inc., USA, arXiv, 2023
+- Continual Graph Memory for Mathematical Research Agents, Continual Graph Memory for Mathematical Research Agents, unknown venue, 2026
+- Continuous Verification of Large Embedded Software using SMT-Based Bounded Model Checking, Lucas Cordeiro, Bernd Fischer, Joao Marques-Silva, arXiv, 2009
+- Contract Based Verification of Non-functional Requirements for Embedded Automotive C Code, Requirements for Embedded Automotive C Code, unknown venue, 2026
+- Contract Strengthening through Constrained Horn Clause Verification, through Constrained Horn Clause Verification, arXiv, 2022
+- Contract-Aware Rescue of a Drifted Isabelle Development- The Double-Tank Case Study, The Double-Tank Case Study, arXiv, 2026
+- Controlled Owicki-Gries Concurrency- Reasoning about the Preemptible eChronos Embedded Operating System, Preemptible eChronos Embedded Operating System, arXiv, 2015
+- ConVer- Using Contracts and Loop Invariant Synthesis for Scalable Formal Software Verification, Muhammad A. A. Pirzada, Weiqi Wang, Yiannis Charalambous, Konstantin Korovin, Lucas C. Cordeiro, arXiv (Cornell, e66c4281765c
+- Converted, Not Equivalent- Benchmarking Codebase Conversion via Observational Equivalence, Converted, Not Equivalent- Benchmarking Codebase, unknown venue, 2026
+- Cooperative Verification via Collective Invariant Generation, Jan Haltermann, Heike Wehrheim, arXiv, 2020
+- CoProver- A Recommender System for Proof Construction, Construction, arXiv, 2023
+- CoqCryptoLine- A Verified Model Checker with Certified Results, Ming-Hsien Tsai; Yu-Fu Fu; Jiaxiang Liu; Xiaomu Shi; Bow-Yaw Wang; Bo-Yin Yang, Lecture Notes in Computer Science, 2023
+- CoqPyt- Proof Navigation in Python in the Era of LLMs, Pedro Carrott∗ Nuno Saavedra∗ Kyle Thompson, arXiv, 2024
+- CORE- Conflict-Oriented Reasoning Elimination for Verifiable Language-Model Search, Verifiable Language-Model Search, unknown venue, 2026
+- Correct Tests Are Not Enough- Measuring and Training Oracle Conversion in Specification-Based Test Generation, Oracle Conversion in Specification-Based Test Generation, unknown venue, 2026
+- Correct Verdicts, Flawed Reasoning- Structured Auditing of LLM-based Vulnerability Reasoning, LLM-based Vulnerability Reasoning, unknown venue, 2026
+- Cost-Efficient Theorem Proving via Agent Orchestration in Program Verification, Cost-Efficient Theorem Proving via Agent, arXiv, 2026
+- CoTu at EXACT 2026- Neuro-Symbolic Reasoning for Transparent Educational QA, Reasoning for Transparent Educational QA, unknown venue, 2026
+- Counterexample Generation via Per-Theorem Symbolic Verifiers- When Imitation Hurts and Reinforcement Repairs, When Imitation Hurts and Reinforcement Repairs, unknown venue, 2026
+- Counterexample Guided Learning in the Large using Reasoning Agents, Agents, unknown venue, 2026
+- CounterExample Guided Neural Synthesis, Elizabeth Polgreen1 , Ralph Abboud2 , and Daniel Kroening2, arXiv, 2020
+- Counterexample-Guided Prophecy for Model Checking Modulo the Theory of Arrays, Volume 18, Issue 3, 2022, pp. 26-1–26-28 Submitted Sep. 02, 2021, unknown venue, 2021
+- Counting immutable beans- reference counting optimized for purely functional programming, Reference Counting Optimized for Purely Functional Programming, unknown venue, 2019
+- Crabtree - Rust API Test Synthesis Guided by Coverage and Type, Yoshiki Takashima et al., OOPSLA, 2024
+- Craig Interpolation in Program Verification, Philipp Rümmer, arXiv, 2026
+- CrediBench - Web-Scale Network Data for Credibility Prediction, Kondrup et al., KDD, 2026
+- CriticLean- Critic-Guided Reinforcement Learning for Mathematical Formalization, CriticLean- Critic-Guided Reinforcement Learning for, unknown venue, 2025
+- Cross-Context Review- Improving LLM Output Quality by Separating Production and Review Sessions, by Separating Production and Review Sessions, unknown venue, 2026
+- Cross-Provider Review as a Runtime Contract for Coding Agents- A Controlled Pilot and Fault-Injection Study, Agents- A Controlled Pilot and Fault-Injection Study, unknown venue, 2026
+- Cross-Validation for Correlated Data, Assaf Rabinowicz, Saharon Rosset, JASA, 2022
+- Crowbar- Behavioral Symbolic Execution for Deductive Verification of Active Objects, Eduard Kamburjan, Marco Scaletta, Nils Rollshausen, arXiv, 2021
+- CRUST-Bench- A Comprehensive Benchmark for C-to-safe-Rust Transpilation, Anirudh Khatry et al., arXiv, 2025
+- Crux- a Precise Verifier for Rust and Other Languages, Stuart Pernsteiner et al., arXiv, 2024
+- CrypFormBench- Benchmarking Formal Analysis Capability of Large Language Models for Cryptographic Schemes, Zhaoxuan Li, Qionglu Zhang, Hengyuan Liu, Xiaoyan Gu, Xianhui Lu, H Liu, Bingzheng Wang, Haihui Fan, 8c935c8412f6
+- CryptoFormalEval- Integrating LLMs and Formal Verification for Automated Cryptographic Protocol Vulnerability Detection, Cristian Curaba, Denis D'Ambrosi, Alessandro Minisini, Natalia Pérez-Campanero Antolín, arXiv, 2024
+- CSLib- The Lean Computer Science Library, Clark Barrett, Swarat Chaudhuri, Fabrizio Montesi, Jim Grundy, Pushmeet Kohli, Leonardo Mendonça de Moura, Alexandre Rademaker, Sorrachai Yingchareonthawornchai, arX, 8c932068ad83
+- CSLibPremiseBench- Structure-Guided Premise Retrieval and Label Robustness for Lean 4 Computer-Science Theorems, Structure-Guided Premise Retrieval, arXiv, 2026
+- CTL+FO Verification as Constraint Solving, Tewodros A. Beyene Marc Brockschmidt Andrey Rybalchenko, arXiv, 2014
+- CTL- Verification and Synthesis using Existential Horn Clauses, Mishel Carelli, Orna Grumberg, arXiv, 2024
+- CuBridge- An LLM-Based Framework for Understanding and Reconstructing High-Performance Attention Kernels, Reconstructing High-Performance Attention Kernels, unknown venue, 2026
+- CUDA-Harness- Harnessing Agentic CUDA Kernel Generation and Optimization from Natural Language, Qi Fan & An Zou & Yehan Ma∗, unknown venue, 2026
+- CuDIP- Enhancing Theorem Proving in LLMs via Curriculum Learning-based Direct Preference Optimization, Curriculum Learning-based Direct Preference, arXiv, 2025
+- Cumulative Reasoning with Large Language Models, Cumulative Reasoning with Large Language Models, unknown venue, 2023
+- Cuvée- Blending SMT-LIB with Programs and Weakest Preconditions, Programs and Weakest Preconditions, arXiv, 2020
+- CV-Rules- Serializability Verification of Concurrency Control Protocols via Explicit Transaction Ordering, Concurrency Control Protocols via Explicit, arXiv, 2026
+- Data for Mathematical Copilots- Better Ways of Presenting Proofs for Machine Learning, Better Ways of Presenting Proofs for Machine Learning, arXiv, 2024
+- Data Verification is the Future of Quantum Computing Copilots, Junhao Song, Ziqian Bi, Xinliang Chia, William Knottenbelt, Yudong Cao, arXiv, 2026
+- Data-Efficient Learning of Natural Language to Linear Temporal Logic Translators for Robot Task Specification, Translators for Robot Task Specification, unknown venue, 2023
+- daVinci-Env- Open SWE Environment Synthesis at Scale, daVinci-Env- Open SWE Environment Synthesis at Scale, unknown venue, 2026
+- Dear CAV, We Need to Talk About Reproducibility, Reproducibility, arXiv, 2015
+- Debugging Program Verification Proof Scripts (Tool Paper), Bernhard Beckert, Sarah Grebing, and Alexander Weigl, arXiv, 2018
+- Decidability and Synthesis of Abstract Inductive Invariants, Francesco Ranzato, arXiv, 2020
+- Decidable By Construction- Design-Time Verification for Truly Fearless Systems, Houston Haynes, arXiv, 2026
+- Decidable Verification of Uninterpreted Programs, Umang Mathur, P. Madhusudan, Mahesh Viswanathan, arXiv, 2018
+- Deciding and Interpolating Algebraic Data Types by Reduction (Technical Report), Hossein Hojjat Philipp Rümmer, arXiv, 2018
+- Deciding Entailments in Inductive Separation Logic with Tree Automata, with Tree Automata, arXiv, 2014
+- Deciding Separation Logic with Pointer Arithmetic and Inductive Definitions, Arithmetic and Inductive Definitions, arXiv, 2024
+- Decision Tree Learning in CEGIS-Based Termination Analysis, in CEGIS-Based Termination Analysis, arXiv, 2021
+- Decode-Time Grammars- Constrained LLM Generation over a Refinement Order of Grammar Fragments, Constrained LLM Generation over a Refinement Order of Grammar Fragments, unknown venue, 2026
+- Decoding the divide- Analyzing disparities in broadband plans offered by major US ISPs, Udit Paul, Vinothini Gunasekaran, Jiamo Liu, Tejas N. Narechania, Arpit Gupta, Elizabeth Belding
+- Decompose, Structure, and Repair- A Neuro-Symbolic Framework for Autoformalization via Operator Trees, Xiaoyang Liu, Zineng Dong, Yi Bai, Yantao Li, Yuntian Liu, Tao Luo, arXiv.org, 2026
+- Decompose-and-Formalise- Recursively Verifiable Natural Language Inference, Recursively Verifiable Natural Language Inference, arXiv, 2026
+- Decomposing the Enigma- Subgoal-based Demonstration Learning for Formal Theorem Proving, Demonstration Learning for Formal Theorem Proving, arXiv, 2023
+- Decomposition by tree dimension in Horn clause verification, Bishoksan Kafle, John P. Gallagher, Pierre Ganty, arXiv, 2015
+- Deductive Verification of Floating-Point Java Programs in KeY, Rosa Abbasi Boroujeni, Jonas Schiffl, Eva Darulova, Mattias Ulbrich, Wolfgang Ahrendt, arXiv, 2021
+- Deductive Verification of Smart Contracts with Dafny, Franck Cassez ( )1, , Joanne Fuller1 , and Horacio Mijail Antón Quiles1, arXiv, 2022
+- Deductive Verification of Unmodified Linux Kernel Library Functions, Denis Efremov, Mikhail Mandrykin, Alexey Khoroshilov, arXiv, 2018
+- Deductive Verification of Weak Memory Programs with View-based Protocols (extended version), Programs with View-based Protocols, arXiv, 2026
+- Deductive Verification via the Debug Adapter Protocol, Gidon Ernst, Johannes Blau, Toby Murray, arXiv, 2021
+- DeepTheorem- Advancing LLM Reasoning for Theorem Proving Through Natural Language and Reinforcement Learning, D EEP T HEOREM- Advancing LLM Reasoning for Theorem Proving, arXiv, 2025
+- DeFAb- A Verifiable Benchmark for Defeasible Abduction in Foundation Models, Abduction in Foundation Models, arXiv, 2026
+- Defense-in-Depth Runtime Safety in Move, Victor Gao, Wolfgang Grieskamp , Vineeth Kashyap , George Mitenkov, unknown venue, 2026
+- Delay, Plateau, or Collapse- Evaluating the Impact of Systematic Verification Error on RLVR, Delay, Plateau, or Collapse- Evaluating the Impact of, unknown venue, 2026
+- Denotation-based Compositional Compiler Verification, Zhang Cheng, Jiyang Wu, Di Wang, Qinxiang Cao, arXiv, 2024
+- Detecting critical bugs in SMT solvers using blackbox mutational fuzzing, Using Blackbox Mutational Fuzzing, unknown venue, 2020
+- Developing a Numerical Algorithm with CIVL Model Checking in the Loop, Developing a Numerical Algorithm with CIVL, arXiv, 2026
+- Developing a Practical Reactive Synthesis Tool- Experience and Lessons Learned, L. Ryzhyk, Adam Walker, SYNT@CAV, 2016
+- Development and Verification of a Flight Stack for a High-Altitude Glider in Ada-SPARK 2014, Martin Becker, Emanuel Regnath, Samarjit Chakraborty, arXiv, 2017
+- Developments in Formal Proofs, Thomas Hales, arXiv (Cornell University), 2014
+- Diagnosing with Insights- Structured Analysis of Agent Failures via Behavioral Abstractions, Jiayi Bi1 , Yanjie Gao2,† , Yuanmin Xie1 , Liqun Li3 , Tianyin Xu4 , Fan Yang2 , Mao Yang2, unknown venue, 2026
+- Different Maps for Different Uses. A Program Transformation for Intermediate Verification Languages, Daniel Dietsch, Matthias Heizmann, Jochen Hoenicke, Alexander Nutz, Andreas Podelski, arXiv, 2019
+- Diffusion-Proof- Recipe for Formal Theorem Proving Beyond Auto-Regressive Generation, Ruida Wang, Rui Pan, Pengcheng Wang, Shizhe Diao, Tong Zhang, arXiv (Cornell University), 2026
+- Diffy- Inductive Reasoning of Array Programs using Difference Invariants, using Difference Invariants, unknown venue, 2021
+- Direct Optimization of Generators for Search in Automated Theorem Proving, Adam Ousherovitch Ambuj Tewari, unknown venue, 2026
+- Directed Neuro-Symbolic Stochastic Execution for Verification of Distributed Parallel AI Programs, Distributed Parallel AI Programs, unknown venue, 2026
+- Discover and Prove- An Open-source Agentic Framework for Hard Mode Automated Theorem Proving in Lean 4, for Hard Mode Automated Theorem Proving in Lean 4, unknown venue, 2026
+- Discovering Expert-Level Nash Equilibrium Algorithms with Large Language Models, Large Language Models, arXiv, 2025
+- Discovering New Theorems via LLMs with In-Context Proof Learning in Lean, Kazumi Kasaura Naoto Onda Yuta Oriike, arXiv, 2025
+- Distilling LLM Feedback for Lean Theorem Proving, Gaëtan Narozniak Gérard Biau Rémi Munos, unknown venue, 2026
+- Distributional Energy-Based Models for Uncertainty-Aware Structured LLM Reasoning, Uncertainty-Aware Structured LLM Reasoning, arXiv, 2026
+- Diversifying to Verify- When Task-Equivalent Programs Differ in Verifiability, Programs Differ in Verifiability, arXiv, 2026
+- Djinnlang- Higher-Level Programming by Unambiguous Specification with an LLM in the Compiler, Unambiguous Specification with an LLM in the, unknown venue, 2026
+- Do AI models help produce verified bug fixes-, Li Huang, Ilgiz Mustaﬁn, Marco Piccioni, Alessandro Schena, Reto Weber, Bertrand Meyer, arXiv, 2025
+- Do Language Models Need Music Supervision- Verifiable Rewards for Multi-Constraint Symbolic Music Generation, Verifiable Rewards for Multi-Constraint Symbolic Music Generation, unknown venue, 2026
+- Do LLMs Game Formalization- Evaluating Faithfulness in Logical Reasoning, Kyuhee Kim Auguste Poiroux, unknown venue, 2026
+- DocVAL- Validated Chain-of-Thought Distillation for Grounded Document VQA, Pinaki Prasad Guha Neogi - 1 Ahmad Mohammadshirazi - 1 Ser-Nam Lim 2 Rajiv Ramnath 1, unknown venue, 2025
+- Does CoT-Pass@k Really Check the CoT- A Multilingual Mathematical Audit, A Multilingual Mathematical Audit, unknown venue, 2026
+- Does the Proof Prove It That Way- Faithful Formalization of Elements Proofs, Tadd Mao1 , Tianjun Zhong2 , Dhruva Arekar2 , Yuming Feng2 , One An3, arXiv, 2026
+- Don't Make Models Guess Security and Safety- Symbolic Guardrails for Domain-Specific AI Agents, Symbolic Guardrails for Domain-Specific AI Agents, unknown venue, 2026
+- Don't Trust the Code, Check Its Effects- Runtime Refinement for Regenerated Systems Code Under an Adversarial Generator, Runtime Refinement for Regenerated Systems Code Under an Adversarial Generator, arXiv, 2026
+- Doubly Saturated Ramsey Graphs- A Case Study in Computer-Assisted Mathematical Discovery, in Computer-Assisted Mathematical Discovery, arXiv, 2026
+- DPrivBench- Benchmarking LLMs' Reasoning for Differential Privacy, Erchi Wang1† Pengrun Huang2† Eli Chien3 Om Thakkar4 Kamalika Chaudhuri2 Yu-Xiang Wang1, unknown venue, 2026
+- DRIFT- Decompose, Retrieve, Illustrate, then Formalize Theorems, Meiru Zhang∗1 , Philipp Borchert2 , Milan Gritta2 , Gerasimos Lampouras2, arXiv, 2025
+- DSLean- A Framework for Type-Correct Interoperability Between Lean 4 and External DSLs, Tate Rowney, Riyaz Ahuja, Jeremy Avigad, Sean Welleck, arXiv (Cornell University), 2026
+- DSpec2Test- Specification-Driven Test Generation in Dafny, Sofia Vieira Pinto Álvaro F. Silva, unknown venue, 2026
+- DSValidator- An Automated Counterexample Reproducibility Tool for Digital Systems (Tool Demonstration), Tool for Digital Systems, arXiv, 2016
+- DualityCert- Verifier-Gated Language-Model Repair of Broken Duality Claims in Quantum Field Theory, Repair of Broken Duality Claims in Quantum Field, arXiv, 2026
+- DUET- Agentic Design Understanding via Experimentation and Testing, Experimentation and Testing, unknown venue, 2025
+- Duet- an expressive higher-order language and linear type system for statically enforcing differential privacy, Type System for Statically Enforcing Differential Privacy, arXiv, 2019
+- Dynamic Bidirectional Pattern Memory- A Production-Scale Empirical Characterisation of Inference-Time Gating in Clinical NLP, Empirical Characterisation of Inference-Time Gating in Clinical, unknown venue, 2026
+- Early Evidence of Vibe-Proving with Consumer LLMs- A Case Study on Spectral Region Characterization with ChatGPT-5.2 (Thinking), Brecht Verbeken1,2, Brando Vagenende1 Marie-Anne Guerry1, arXiv, 2026
+- EconCSLib- AI-Assisted Lean Formalization for Economics & Computation research, Nikhil Garg, arXiv, 2026
+- EconProver- Towards More Economical Test-Time Scaling for Automated Theorem Proving, mated Theorem Proving, unknown venue, 2025
+- Efficient Branch-and-Bound Testing and Verification of zkVMs, Hideaki Takahashi, Suman Jana, Junfeng Yang, arXiv, 2026
+- Efficient Implementation of an Abstract Domain of Quantified First-Order Formulas, of Quantified First-Order Formulas, unknown venue, 2024
+- Efficient Neural Theorem Proving via Fine-grained Proof Structure Analysis, Fine-grained Proof Structure Analysis, unknown venue, 2025
+- Efficient PRM Training Data Synthesis via Formal Verification, Ryo Kamoi, Yusen Zhang, Nan Zhang, Sarkar Snigdha Sarathi Das, Ranran Haoran Zhang, Wenpeng Yin, Rui Zhang, OpenAlex, 2026
+- Efficient Test-Time Optimization for Multi-Agent Proof Autoformalization, Tian-Shuo Liu1,2,- , Shiyuan Zhang1,- , Zijie Geng3 , Haoyu Liu1 , Runjie Xu1 , Pengyuan Wang1 , Lei Yuan1 , Yang Yu1,2,⋄, arXiv, 2026
+- Efficient verification of imperative programs using auto2, Bohua Zhan, arXiv, 2016
+- Efficient Verification of Optimized Code- Correct High-speed X25519, Marc Schoolderman, Jonathan Moerman, Sjaak Smetsers, Marko van Eekelen, arXiv, 2020
+- Elaboration in Dependent Type Theory, Leonardo de Moura, Jeremy Avigad, Soonho Kong, arXiv, 2015
+- Enabling Memory Safety of C Programs using LLMs, NAUSHEEN MOHAMMED, Microsoft Research, India, arXiv, 2024
+- enclawed- A Configurable, Sector-Neutral Hardening Framework for Single-User AI Assistant Gateways, Framework for Single-User AI Assistant Gateways, unknown venue, 2026
+- End-to-end Compositional Verification of Program Safety through Verified and Verifying Compilation, Jinhua Wu; Yuting Wang; Liukun Yu; Linglong Meng, arXiv.org, 2025
+- End-to-End Formal Methods Integrated Development with SysMLv2 Using HAMR, Springer FMICS, 2025
+- End-to-End Formal Verification of Ethereum 2.0 Deposit Smart Contract, Daejun Park; Yi Zhang; Grigore Roşu, Lecture notes in computer science, 2020
+- End-to-End Formalization of Quantum Error Correction, Mattias Ehatamm , Yi Lee , Xiaodi Wu , and Runzhou Tao, unknown venue, 2026
+- Endorsements on Social Media - Affiliate Marketing Disclosures, Mathur et al., CSCW, 2018
+- Engineering a Formally Verified Automated Bug Finder, Arthur Correnson; Dominic Steinhöfel, Proceedings of the 31st ACM Joint European Software Engineering Conference and Symposium on the Foundations of Soft, 6f52f911a429
+- Engineering as Code- Bringing Software Engineering Methodology to Engineering Design, Methodology to Engineering Design, unknown venue, 2026
+- Engineering Trustworthy Agentic AI for Critical Systems, Omar Al-Refai , Student Member, IEEE, Ibrahim Shahbaz , Student Member, IEEE, unknown venue, 2026
+- Enhancing Automated Loop Invariant Generation for Complex Programs with Large Language Models, Complex Programs with Large Language Models, arXiv, 2024
+- Enhancing Ethical Explanations of Large Language Models through Iterative Symbolic Refinement, through Iterative Symbolic Refinement, arXiv, 2024
+- Enhancing Formal Theorem Proving- A Comprehensive Dataset for Training AI Models on Coq Code, Andreas Florath, arXiv (Cornell University), 2024
+- Enhancing Inductive Entailment Proofs in Separation Logic with Lemma Synthesis, Logic with Lemma Synthesis, arXiv, 2017
+- Enhancing Large Language Models in Coding Through Multi-Perspective Self-Consistency, Through Multi-Perspective Self-Consistency, unknown venue, 2023
+- Enhancing Neural Theorem Proving through Data Augmentation and Dynamic Sampling Method, and Dynamic Sampling Method, arXiv, 2023
+- Enhancing Predicate Pairing with Abstraction for Relational Verification, Emanuele De Angelis, Fabio Fioravanti, Alberto Pettorossi, Maurizio Proietti, arXiv, 2017
+- Enhancing Program Repair with Specification Guidance and Intermediate Behavioral Signals, Guidance and Intermediate Behavioral Signals, unknown venue, 2026
+- Enhancing Reliability in LLM-Based Secure Code Generation, Enhancing Reliability in LLM-Based Secure Code Generation, unknown venue, 2026
+- Enhancing Word-Level Property Directed Reachability with LLM-Driven Semantic Guidance, Enhancing Word-Level Property Directed, arXiv, 2026
+- Entropy Regularization- A Free Correction to Cross-Entropy for Verified Demonstrations, Verified Demonstrations, unknown venue, 2026
+- Enumerating Choice Terms in Model-Based Quantifier Instantiation, Model-Based Quantifier Instantiation, unknown venue, 2026
+- Equational and Inductive Reasoning for Maude in Athena, Mateo Sanabria1[0000−0003−3407−9792] , Carlos Varela2[0000−0003−4708−3109] , Camilo, unknown venue, 2026
+- EquivSVA- A Formally Verified Dataset of Behavioral Assertions Across Equivalent RTL Implementations, Fnu Aditi, arXiv (Cornell University), 2026
+- Error Localization, Certificates, and Hints for Probabilistic Program Verification via Slicing (Extended Version), Philipp Schröer, Darion Haase, Joost-Pieter Katoen, arXiv (Cornell University), 2025
+- Errors are Useful Prompts- Instruction Guided Task Programming with Verifier-Assisted Iterative Prompting, with Verifier-Assisted Iterative Prompting, unknown venue, 2023
+- ESAA-Security- An Event-Sourced, Verifiable Architecture for Agent-Assisted Security Audits of AI-Generated Code, Agent-Assisted Security Audits of AI-Generated Code, unknown venue, 2026
+- ESBMC v7.6- Enhanced Model Checking of C++ Programs with Clang AST, Programs with Clang AST, arXiv, 2024
+- ESBMC- A Survey of Its Evolution, Integration, and Future Directions in Formal Software Verification, Pierre Dantas, Lucas Cordeiro, Waldir Junior, arXiv, 2026
+- ESBMC-Arduino- Closing the Deployment Gap for Formal Verification of Open-Hardware PLCs, Pierre V. Dantas, Lucas C. Cordeiro, Waldir Junior, arXiv (Cornell University), 2026
+- ESBMC-PLC- Formal Verification of IEC 61131-3 Ladder Diagram Programs Using SMT-Based Model Checking, Pierre V. Dantas, Lucas C. Cordeiro, Waldir Junior, arXiv (Cornell University), 2026
+- ESBMC-Solidity- An SMT-Based Model Checker for Solidity Smart Contracts, Solidity Smart Contracts, arXiv, 2021
+- Escaping the Cognitive Well- Efficient Competition Math with Off-the-Shelf Models, Math with Off-the-Shelf Models, unknown venue, 2026
+- Escaping the Quicksand- A Call to Arms, Peter Sewell, Jean Pichon-Pharabod, arXiv (Cornell University), 2026
+- Euclid-MCP- A Model Context Protocol Server for Deterministic Logical Reasoning via Prolog, Deterministic Logical Reasoning via Prolog, arXiv, 2026
+- Evaluating and Guarding Citation Faithfulness in Agentic Scientific Synthesis, TAEWAN GOO∗ , BioNexus, Republic of Korea, unknown venue, 2026
+- Evaluating and Improving Automated Repository-Level Rust Issue Resolution with LLM-based Agents, Jiahong Xiang, Wenxiao He, Xihua Wang, Hongliang Tian, Yuqun Zhang, arXiv, 2026
+- Evaluating and Pricing Advertisements in AI-Generated Responses, Turner-Smith et al., arXiv, 2026
+- Evaluating Frontier LLMs on PhD-Level Mathematical Reasoning- A Benchmark on a Textbook in Theoretical Computer Science about Randomized Algorithms, A Benchmark on a Textbook in Theoretical Computer Science, arXiv, 2025
+- Evaluating Large Language Models for Symbolic Security Protocol Analysis, Protocol Analysis, arXiv, 2026
+- Evaluating LLM-Generated ACSL Annotations for Formal Verification, Arshad Beg, Diarmuid ODonoghue, Rosemary Monahan, FTfJP, 2026
+- Evaluating Research-Level Math Proofs via Strict Step-Level Verification, Yifeng Sun, arXiv, 2026
+- Evaluating the Ability of Large Language Models to Generate Verifiable Specifications in VeriFast, Fan, Wen; Marilyn Rego; Xin Hu; Sanya Dod; Zhaorui Ni; Danning Xie; Jenna DiVincenzo; Tan, Lin, arXiv (Corne, 51b67c5a313f
+- Evaluating the Architectural Reasoning Capabilities of LLM Provers via the Obfuscated Natural Number Game, Obfuscated Natural Number Game, arXiv, 2026
+- Evaluating the Robustness of Proof Autoformalization in Lean 4, Zhengtao Gui, Sheng-Yuan Yang, Zhouxing Shi, arXiv.org, 2026
+- Evaluation of LLMs for Mathematical Formalization in Lean, Tyson Klingner - 1 Drew Bladek - 1 Escher Crawford - 1 Bohao Chen 1 Ariel Fu 1 Kaira Nair 1 Jarod Alper 1, arXiv, 2026
+- Evidence-Driven LLM Agent for C-to-Synthesizable-C Conversion and Verification, Evidence-Driven LLM Agent for C-to-Synthesizable-C Conversion, unknown venue, 2026
+- Evidence-Grounded Verified Agentic Reasoning- A Path Toward Eliminating LLM Hallucination in Empirical Inference via Tool-Attested Kernel Proofs, A Path Toward Eliminating LLM Hallucination in Empirical Infe, add510e7aada
+- EvilGenie- A Reward Hacking Benchmark, Jonathan Gabor Jayson Lynch, arXiv, 2025
+- EvoC2Rust- A Skeleton-guided Framework for Project-Level C-to-Rust Translation, Chaofan Wang, Tingrui Yu, Beijun Shen, Jie Wang, Dong Chen, Wenrui Zhang, Yuling Shi, Chen Xie, Xiaodong Gu, arXiv, 2025
+- EvolProver- Advancing Automated Theorem Proving by Evolving Formalized Problems via Symmetry and Difficulty, Yuchen Tian2,1∗ † Ruiyuan Huang3,2∗ ‡ Xuanwu Wang1 Jing Ma1, unknown venue, 2025
+- EvoSpex- An Evolutionary Algorithm for Learning Postconditions, Postconditions, unknown venue, 2021
+- Examining the Accessibility of Generative AI Website Builder Tools for Blind and Low Vision Users- 21 Best Practices for Designers and Developers, Sushil K. Oswal, Hitender K. Oswal, ProComm, 2024
+- ExecCritic- Learn to Test, Test to Improve for Coding Agents, Leitian Tao1,2∗ Baolin Peng2 Haorui Wang1,3 Hang Wang2 Hao Cheng2, unknown venue, 2026
+- Execution-State-Aware LLM Reasoning for Automated Proof-of-Vulnerability Generation, Proof-of-Vulnerability Generation, unknown venue, 2026
+- Execution-Verified Reinforcement Learning for Optimization Modeling, Runda Guan 1 Xiangqing Shen 2 Jiajun Zhang 3 Yifan Zhang 3 Jian Cheng 3 Rui Xia 2, unknown venue, 2026
+- Exo-GPU- Safe, Imperative, User-schedulable Programming for Tensor Cores, for Tensor Cores, unknown venue, 2026
+- Explaining Counterexamples with Giant-Step Assertion Checking, with Giant-Step Assertion Checking-, arXiv, 2021
+- Explaining Textual Entailment with Lexical Entailments- Using LLMs to Supply Lexical Relations for Formal Proofs, Using LLMs to Supply Lexical Relations for Formal Proofs, arXiv, 2026
+- Exploiting Hierarchy in the Abstraction-Based Verification of Statecharts Using SMT Solvers, Bence Czipó, Ákos Hajdu, Tamás Tóth, István Majzik, arXiv, 2017
+- Exploiting Pointer Analysis in Memory Models for Deductive Verification, Bouillaguet Quentin, Bobot François, Sighireanu Mihaela, Yakobowski Boris, arXiv, 2018
+- Explorable Theorems- Making Written Theorems Explorable by Grounding Them in Formal Representations, Grounding Them in Formal Representations, unknown venue, 2026
+- Exploring Structures in Physics Problems- Can AI Agents Discover Statistical Mechanical Mappings-, Wanyu Zhao∗ Wanbing Zhao∗, unknown venue, 2026
+- Exponential Sample Complexity Separation between Flat and Hierarchical Agentic Theorem Provers, Flat and Hierarchical Agentic Theorem Provers, unknown venue, 2026
+- Exposure to (AI-Generated) Untrustworthy Websites in the 2024 U.S. Presidential Election, Dahlke et al., OSF, 2026
+- Extending ACL2 with SMT Solvers, Yan Peng Mark Greenstreet, arXiv, 2015
+- Extract, model, refine- improved modelling of program verification tools through data enrichment, Extract, model, refine- improved modelling of program verification, unknown venue, 2025
+- F-IDEs with Features and VCs Designed to Assist Human Reasoning When Verification Fails, Yu-Shan Sun, Daniel Welch, Murali Sitaraman, arXiv, 2021
+- Failure Modes of Large Language Models on Research-Level Mathematics- A Taxonomy and an Empirical Characterisation, A Taxonomy and an Empirical Characterisation, unknown venue, 2026
+- FaithformBench- Benchmarking Faithfulness of Mathematical Chain-of-Thought Autoformalisation, Autoformalisation, unknown venue, 2026
+- Faithful and Robust LLM-Driven Theorem Proving for NLI Explanations, Xin Quan1 , Marco Valentino2,3 , Louise A. Dennis1 , André Freitas1,2,4, arXiv, 2025
+- FaithSieve- Fine-Grained Evaluation of Math Proofs with Faithful Formal Evidence, Ziyu Wang, Qiming Dai, Yishan Wu, Zaiwen Wen, arXiv (Cornell University), 2026
+- FANS- Formal Answer Selection for LLM Natural Language Math Reasoning Using Lean4, Association for Computational Linguistics 2025, Wang, Ruida, Yao, Jiarui, Zhang, Tong, Underline Science Inc., 2025
+- Fast and Verified UNSAT Certificate Checking, Peter Lammich, Lecture Notes in Computer Science, 2024
+- Fast Collection Operations from Indexed Stream Fusion, Indexed Iterators for Everyone, unknown venue, 2025
+- FATE- A Formal Benchmark Series for Frontier Algebra of Multiple Difficulty Levels, FATE- A Formal Benchmark Series for Fron-, unknown venue, 2025
+- Fearless Asynchronous Communications with Timed Multiparty Session Protocols, Ping Hou et al., ECOOP, 2024
+- Fearless Concurrency on the GPU, Melih Elibol Jared Roesch Isaac Gelado, unknown venue, 2026
+- Fearless Unsafe. A More User-friendly Document for Unsafe Rust Programming Base on Refined Safety Properties, Mohan Cui, Penglei Mao, Shuran Sun, Yangfan Zhou, Hui Xu, arXiv, 2024
+- FGeo-TP- A Language Model-Enhanced Solver for Geometry Problems, for Geometry Problems, arXiv, 2024
+- Fidelity Probes for Specification-Code Alignment, Ferhat Erata∗ Hao Zhou Jun Huan, arXiv, 2026
+- FIMO- A Challenge Formal Dataset for Automated Theorem Proving, Chengwu Liu1 , Jianhao Shen2 , Huajian Xin3 , Zhengying Liu4 , Ye Yuan1 , Haiming Wang3, unknown venue, 2023
+- Finding a Crab in the C- Assured Translation via Comparative Symbolic Execution, Caleb Helbling; Graham Leach-Krouse; M. Crystal, arXiv.org, 2026
+- Finding and Analyzing Crash-Consistency Bugs in Persistent-Memory File Systems, in Persistent-Memory File Systems, unknown venue, 2022
+- Finding Memory Leaks in C-C++ Programs via Neuro-Symbolic Augmented Static Analysis, Static Analysis, unknown venue, 2026
+- Finding Model-Checkable Needles in Large Source Code Haystacks- Modular Bug-Finding via Static Analysis and Dynamic Invariant Discovery, Source Code Haystacks- Modular Bug-Finding, arXiv, 2016
+- Finding polynomial loop invariants for probabilistic programs, for Probabilistic Programs, arXiv, 2017
+- Fine-Tuning Language Models Using Formal Methods Feedback, Yunhao Yang, Neel Pratik Bhatt, Ingebrand, Tyler, Ward, William, Steven Carr, Wang, Zhangyang, Ufuk Topcu, arXiv (Cornell University), 2023
+- Fine-Tuning Qwen3-27B for C-to-Rust Code Translation- A Three-Stage Curriculum of Pretraining, Debugging-Aware SFT, and Task-Specific SFT, Pu Zhao; Chang-Di Yang; Yi-Xiao Chen; Ying-Chuan Gao; Yi-Fan Cao; Ha, 49c8f5b56f2b
+- FINER-SQL- Boosting Small Language Models for Text-to-SQL, Text-to-SQL, unknown venue, 2026
+- Fingerprinting-based Minimal Perfect Hashing Revisited
+- Finite countermodels for safety verification of parameterized tree systems, Alexei Lisitsa, arXiv, 2011
+- Finite Model Finding for Parameterized Verification, Alexei Lisitsa, arXiv, 2010
+- First Experiments with Neural Translation of Informal to Formal Mathematics, Informal to Formal Mathematics, unknown venue, 2018
+- First Neural Conjecturing Datasets and Experiments, Josef Urban1 and Jan Jakubův1, arXiv, 2020
+- First-Class Refinement Types for Scala, Matt Bovel, Viktor Kunčak, Martin Odersky, Proceedings of the ACM on Programming Languages, 2026
+- First-order Hybrid Separation Logic, First-order Hybrid Separation Logic, unknown venue, 2025
+- Fixed-Point Scaffolding in the Clef Programming Language, Our Theoretical Grounding for Type-Preserving Compilation and Proof Inference, arXiv, 2026
+- Fixing Large Language Models' Specification Misunderstanding for Better Code Generation, Misunderstanding for Better Code Generation, unknown venue, 2025
+- Fixing Rust Compilation Errors using LLMs, Pantazis Deligiannis, Akash Lal, Nikita Mehrotra, Aseem Rastogi, arXiv, 2023
+- Fixing the Fixpoint- A Formal Theory of Convergence Detection for Incremental Recursive Computation, Detection for Incremental Recursive Computation, unknown venue, 2026
+- FLAMES- Fine-tuning LLMs to Synthesize Invariants for Smart Contract Security, Invariants for Smart Contract Security, unknown venue, 2025
+- FLARE- Verifying MILP Reformulations with LLM-Based Theorem Proving, Henry Robbins Connor Lawless Madeleine Udell Ellen Vitercik, arXiv, 2026
+- Flexible Proof Production in an Industrial-Strength SMT Solver, in an Industrial-Strength SMT Solver, unknown venue, 2022
+- Floating-Point Neural Network Verification at the Software Level, Edoardo Manino, Bruno Farias, Rafael Sá Menezes, Fedor Shmarov, Lucas C. Cordeiro, arXiv, 2025
+- FloatLib- Verified Floating-Point Arithmetic in Lean, Robert Joseph George1, unknown venue, 2026
+- Flood and Harvest- The Provable Necessity of Trivia for Generating Valuable Mathematics via the Lens of Language Generation in the Limit, Xiaoyu Li, Andi Han, Dai Shi, Zheng Gao, Jiaojiao Jiang, Gao, arXiv (, f5fef5469fe2
+- FlowCheck- Helping End-Users Specify and Verify Intent in Vibe-Coded Web Apps, Intent in Vibe-Coded Web Apps, unknown venue, 2026
+- FMC- Formalization of Natural Language Mathematical Competition Problems, Jiaxuan Xie 1 Chengwu Liu 1 Ye Yuan 1 Siqi Li 1 Zhiping Xiao 2 Ming Zhang 1, arXiv, 2025
+- FO-Complete Program Verification for Heap Logics, Adithya Murali, Hrishikesh Balakrishnan, Aaron Councilman, P. Madhusudan, arXiv, 2026
+- For a Few Dollars More, Maximilian P. L. Haslbeck; Peter Lammich, Lecture Notes in Computer Science, 2021
+- Forall-Exists Relational Verification by Filtering to Forall-Forall, Ramana Nagasamudram, Anindya Banerjee, David A. Naumann, arXiv, 2025
+- FORALL-LEAN-AGENT for Auditable Reasoning in Formal Mathematics and Software Verification, Formal Mathematics and Software Verification, arXiv, 2026
+- Forbidden Sidon subsets of perfect difference sets, featuring a human-assisted proof, Boris Alexeev ∗ Dustin G. Mixon†‡, arXiv, 2025
+- ForEx- A Formal Verification Framework for Explainable Reasoning in Logical Fallacy Detection and Annotation, Pei-Cing Huang, Chienyu Liu, Chan Hsu, Ci-Siang Chen, Pei-Ju Lee, Yihuang Kang, arXiv, 2026
+- Formal Modelling, Testing and Verification of HSA Memory Models using Event-B, Ashish Darbari, Iain Singleton, Michael J. Butler, Colley, John, ePrints Soton (University of Southampton), 2016
+- Formal Proof of SCHUR Conjugate Function, Franck Butelle, Florent Hivert, Micaela Mayero, Frédéric Toumazet, arXiv (Cornell University), 2010
+- Formal Semantics and Formally Verified Validation for Temporal Planning, Mohammad Abdulaziz; Lukas Koller, Proceedings of the AAAI Conference on Artificial Intelligence, 2022
+- Formal Semantics for Agentic Tool Protocols- A Process Calculus Approach, Calculus Approach, unknown venue, 2026
+- Formal Specification and Verification of Smart Contracts for Azure Blockchain, Yuepeng Wang, Shuvendu K. Lahiri, Shuo Chen, Rong Pan, Işıl Dillig, Cody Born, Immad Naseer, arXiv (Cornell University), 2018
+- Formal Theorem Proving by Rewarding LLMs to Decompose Proofs Hierarchically, Kefan Dong, Arvind V. Mahankali, Tengyu Ma, arXiv (Cornell University), 2024
+- Formal verification and validation of run-to-completion style state charts using Event-B, Karla Morris, Colin Snook, Thai Son Hoang, Geoffrey C. Hulette, R. Armstrong, Michael J. Butler, Innovations in Syste, 5e3b68b3c7b5
+- Formal Verification of a Token Sale Launchpad- A Compositional Approach in Dafny, Evgeny Ukhanov, arXiv, 2025
+- Formal Verification of Chase-Lev Deque in Concurrent Separation Logic, Jaemin Choi, arXiv, 2023
+- Formal Verification of Control Systems Properties with Theorem Proving, Dejanira Araiza-Illan, Kerstin Eder, Arthur Richards, arXiv, 2014
+- Formal Verification of Legal Contracts- A Translation-based Approach (Extended Version), Reiner Hähnle, Cosimo Laneve, Adele Veschetti, arXiv, 2025
+- Formal Verification of Minimax Algorithms, Wieger Wesselink, Kees Huizing, Huub van de Wetering, arXiv, 2025
+- Formal Verification of Parameterized Systems based on Induction, Jiaqi Xiu, Yongjian Li, arXiv, 2025
+- Formal Verification of PLCs as a Service- A CERN-GSI Safety-Critical Case Study (extended version), Ignacio D. Lopez-Miguel, Borja Fernández Adiego, Matias Salinas, Christine Betz, arXiv, 2025
+- Formal Verification of Probing Security via Conditional Independence, Satoshi Kura, Katsuyuki Takashima, arXiv, 2026
+- Formal Verification of Spacecraft Control Programs Using a Metalanguage for State Transformers, Andrey Mokhov, Georgy Lukyanov, Jakob Lechner, arXiv, 2018
+- Formal Verification of Station Keeping Maneuvers for a Planar Autonomous Hybrid System, Benjamin Martin, Khalil Ghorbal, Éric Goubault, Sylvie Putot, Electronic Proceedings in Theoretical Computer Science, 2017
+- Formal verification of the S-two AIR, Jeremy Avigad1 , Anat Ganor2 , Lior Goldberg2 , David Levit2 , Ohad Nir2 , Yoav Seginer, and, unknown venue, 2026
+- Formal Verification, Engineering and Business Value, Ralf Huuck, arXiv, 2013
+- Formal-Method-Guided Vibe Coding- Closing the Verification Loop on AI-Generated Safety-Critical Software Through Model-Driven Engineering, R Wei , L Zhu, H Wang, J Woodcock , F Yan... - arXiv preprint arXiv, 45c6f75a8e9c
+- FormalEvolve- Neuro-Symbolic Evolutionary Search for Diverse Autoformalization, Autoformalization, arXiv, 2026
+- Formalising Filesystems in the ACL2 Theorem Prover- an Application to FAT32, an Application to FAT32, arXiv, 2018
+- Formalize Once, Edit the Rest- Efficient Lean-Based Answer Selection for Math Reasoning, Ji Feng, Zhouxing Shi, arXiv.org, 2026
+- Formalize, Don't Optimize- The Heuristic Trap in LLM-Generated Combinatorial Solvers, LLM-Generated Combinatorial Solvers, unknown venue, 2026
+- Formalizing and validating properties in Asmeta with Large Language Models (Extended Abstract), with Large Language Models (Extended, arXiv, 2026
+- Formalizing Memory Accesses and Interrupts, Reto Achermann Lukas Humbel David Cock Timothy Roscoe, unknown venue, 2017
+- FormalJudge- A Neuro-Symbolic Paradigm for Agentic Oversight, Jiayi Zhou - 1 2 3 Yang Sheng - 4 5 Hantao Lou - 1 Yaodong Yang 1 2 Jie Fu 3 5, unknown venue, 2026
+- Formally Solving Answer-Construction Problems in Lean, Jialiang Sun1 , Yuzhi Tang1 , Ao Li1 , Chris Maddison1 , and Kuldeep Meel1,2, arXiv, 2025
+- Formally Specifying the High-Level Behavior of LLM-Based Agents, Maxwell Crouse, Ibrahim Abdelaziz, Ramon Astudillo, Kinjal Basu, Soham Dan, unknown venue, 2023
+- Formally Validating a Practical Verification Condition Generator (extended version), Gaurav Parthasarathy, Peter Müller, Alexander J. Summers, arXiv, 2021
+- Formally verified asymptotic consensus in robust networks, Mohit Tekriwal; Avi Tachna-Fram; Jean-Baptiste Jeannin; Manos Kapritsos; Dimitra Panagou, Lecture Notes in Computer Science, 2024
+- Formally Verified Binary-Level Pointer Analysis, Freek Verbeek; Ali Shokri; Daniel Engel; Binoy Ravindran, 2025 IEEE-ACM 47th International Conference on Software Engineering (ICSE), 2025
+- Formally Verified Code Synthesis for Structured Data Translation in a Medical Internet of Things, Medical Internet of Things, arXiv, 2026
+- Formally Verified EVM Block-Optimizations, Elvira Albert; Samir Genaim; Daniel Kirchner; Enrique Martin-Martin, Lecture Notes in Computer Science, 2023
+- Formally Verified SAT-Based AI Planning, Mohammad Abdulaziz; Friedrich Kurz, Proceedings of the AAAI Conference on Artificial Intelligence, 2023
+- Formally Verified Synthesizable Floating-Point Data Types in ARCH HDL, Shuqing Zhao, arXiv, 2026
+- Formally Verifying Noir Zero Knowledge Programs with NAVe, Pedro Antonino, Namrata Jain, arXiv (Cornell University), 2026
+- FormalMATH- Benchmarking Formal Mathematical Reasoning of Large Language Models, Zhouliang Yu, Ruotian Peng, Keyi Ding, Yizhe Li, Zhongyuan Peng, Minghao Liu, Y. M. Zhang, Zheng Yuan, Huajian Xin, Wenhao Hua, eee89674f98a
+- FormalML- A Benchmark for Evaluating Formal Subgoal Completion in Machine Learning Theory, FormalML- A Benchmark for Evaluating Formal Subgoal Com-, arXiv, 2025
+- FormalProofBench- Can Models Write Graduate Level Math Proofs That Are Formally Verified-, Nikil Ravi, Kexing Ying, Vasilii Nesterov, Rayan Krishnan, Elif Üsküplü, Bingyu Xia, Janitha Aswedige, Langston Nash, 62bfd93e5307
+- FormalRewardBench- A Benchmark for Formal Theorem Proving Reward Models, FormalRewardBench- A Benchmark for Formal Theorem Prov-, unknown venue, 2026
+- FormalRTL- Verified RTL Synthesis at Scale, Kezhi Li, Min Li, Xiang-Yu Wen, Shibo Zhao, J. Wu, Junhua Huang, Qiang Xu, arXiv.org, 2026
+- FormalScience- Scalable Human-in-the-Loop Autoformalisation of Science with Agentic Code Generation in Lean, with Agentic Code Generation in Lean, arXiv, 2026
+- FormalSpecCpp- A Dataset of C++ Formal Specifications created using LLMs, Specifications created using LLMs, unknown venue, 2025
+- FormalTCS- Benchmarking End-to-End Frontier Formal Theoretical Computer Science Research of Large Language Models, Dingzirui Wang, Xuanliang Zhang, Keyan Xu, Qingfu Zhu, Wanxiang Che, arXiv (Cornell University), 2026
+- FormaTheoria- Constructing Large-Scale Lean Theories from Mathematical Literature $-$ Toward the Formalization of the Classification of Finite Simple Groups, Mathematical Literature, arXiv, 2026
+- Formula Slicing- Inductive Invariants from Preconditions, Egor George Karpenkov and David Monniaux, arXiv, 2016
+- Forward Invariant Cuts to Simplify Proofs of Safety, Nikos Aréchiga James Kapinski, arXiv, 2015
+- Forward Symbolic Execution for Trustworthy Automation of Binary Code Verification, Andreas Lindner, Karl Palmskog, Scott Constable, Mads Dam, Roberto Guanciale, Hamed Nemati, arXiv, 2023
+- Foundational VeriFast- Pragmatic Certification of Verification Tool Results through Hinted Mirroring, Bart Jacobs, arXiv, 2026
+- Foundational Verification of Smart Contracts through Verified Compilation, Vilhelm Sjöberg, Kinnari Dave, Daniel Britten, Maria A Schett, Xinyuan Sun, Qinshi Wang, Sean Noble Anderson, Steve Reeves, Zhong Sh, 2315ddb288f4
+- Foundations for Entailment Checking in Quantitative Separation Logic (extended version), in Quantitative Separation Logic, arXiv, 2022
+- FregeLogic at SemEval 2026 Task 11- A Hybrid Neuro-Symbolic Architecture for Content-Robust Syllogistic Validity Prediction, Architecture for Content-Robust Syllogistic Validity Prediction, arXiv, 2026
+- Fresh Masking Makes NTT Pipelines Composable- Machine-Checked Proofs for Arithmetic Masking in PQC Hardware, Machine-Checked Proofs for Arithmetic Masking in, unknown venue, 2026
+- From Authorial Mathematics to Studio Mathematics-Ecobiontic Forms of Proof after Large Language Models, Oliver López-Corona, arXiv (Cornell University), 2026
+- From Business Requirements to Test Assertions- Evaluating LLM-Generated Oracles on Real Bugs, Evaluating LLM-Generated Oracles on Real Bugs, arXiv, 2026
+- From C to Idiomatic Rust- A Ship-of-Theseus Agentic Translation, Vasily A. Sartakov, arXiv, 2026
+- From Capability to Assurance in Autonomous Penetration-Testing Harnesses- A Framework and Reference Implementation, Penetration-Testing Harnesses-, arXiv, 2026
+- From Dead Code and Static Requirements to Working Engines- Software Revival with Coding Agents, Working Engines-, unknown venue, 2026
+- From Dependency to Compositionality- A Neurosymbolic Lifting of LLM Outputs via Combinatory Categorial Grammar, A Neurosymbolic Lifting of LLM Outputs via Combinatory, arXiv, 2026
+- From Errors to Proofs- Minimal-Core-Guided Repair for Neuro-Symbolic Constraint Solving, for Neuro-Symbolic Constraint Solving, arXiv, 2026
+- From Evaluation to Enhancement- Large Language Models for Zero-Knowledge Proof Code Generation, for Zero-Knowledge Proof Code Generation, unknown venue, 2025
+- From Finite Enumeration to Universal Proof- Ring-Theoretic Foundations for PQC Hardware Masking Verification, Theoretic Foundations for PQC Hardware Masking, unknown venue, 2026
+- From Helpful to Trustworthy- LLM Agents for Pair Programming, Ragib Shahariar Ayon∗, unknown venue, 2026
+- From I-O to Code with Discovery Agent, Yihong Dong, Jia-Ru Qian, Haoran Zhang, Peixu Wang, Bin-Hua Li, Zhi Jin, Yong-Bin Li, Ge Li, Xiao-Kang Yang, Xue Jiang, arXiv.org, 2026
+- From Intents to Algorithms- Verified Algorithm Discovery for Transport Networks, From Intents to Algorithms- Verified Algorithm, unknown venue, 2026
+- From Language to Logic- Bridging LLMs & Formal Representations for RTL Assertion Generation, Nowfel Mashnoor, Hadi Kamali, Kimia Zamiri Azar, Proceedings - IEEE VLSI Test Symposium-Proceedings of the ... IEE, 20f1047a2305
+- From Lecture Notes to Lean- Formalizing a Textbook on Probability Theory, Textbook on Probability Theory, arXiv, 2026
+- From LLM-Generated Conjectures to Lean Formalizations- Automated Polynomial Inequality Proving via Sum-of-Squares Certificates, Polynomial Inequality Proving via Sum-of-Squares Certificates, unknown venue, 2026
+- From Matching Logic To Parallel Imperative Language Verification, ShangBei Wang, arXiv, 2021
+- From Model Checking to Runtime Verification and Back, Katarína Kejstová, Petr Ročkai, Jiří Barnat, arXiv, 2018
+- From Natural Language to Certified H-infinity Controllers- Integrating LLM Agents with LMI-Based Synthesis, Shi-Hao Li, Jia-Chen Li, Jia-Min Xu, Dong-Mei Chen, arXiv.org, 2025
+- From Noisy Traces to Root Causes- Structural Trajectory Analysis and Causal Extraction for Agent Optimization, Causal Extraction for Agent Optimization, unknown venue, 2026
+- From Provable Correctness to Probabilistic Generation- A Comparative Review of Program Synthesis Paradigms, Zurabi Kobaladze, Anna Arnania, T. Sanikidze, arXiv.org, 2025
+- From Reasoning Strings to Partial Orders- Verifier-Certified Rule Transport through Quotient Policy Optimization, through Quotient Policy Optimization, unknown venue, 2026
+- From Resource Flow to Executable Tests- Petri-Net-Guided LLM Test Generation for Concurrent Stateful Rust APIs, Kaiwen Zhang, Guanjun Liu, arXiv, 2026
+- From Rocq to Metal- A Pipeline for Formally Verified Microcontroller Firmware, Valentin Bergeron; Karolina Gorna, arXiv.org, 2026
+- From Scientific Texts to Verifiable Code- Automating the Process with Transformers, Automating the Process with Transformers, arXiv, 2025
+- From Solver Feedback to Faithful Plans- Multi-Role Reinforcement Learning for Symbolic Planning, Reinforcement Learning for Symbolic Planning, unknown venue, 2026
+- From Solvers to Research- Large Language Model-Driven Formal Mathematics at the Research Frontier, Eric Jiang; Xiao Liang; Yikai Zhang; Yingjia Wan; Mengting Li; Haikang Deng; Alexander K. Taylor; Justin Bak, 74d3d3b0cf3b
+- Functionally Equivalent or Not- Graph-Grounded Differential Surrogate Execution for Code Equivalence, Graph-Grounded Differential Surrogate Execution for, arXiv, 2026
+- Future-based Static Analysis of Message Passing Programs, Wytse Oortwijn Stefan Blom Marieke Huisman, arXiv, 2016
+- Fuzz Driver Synthesis for Rust Generic APIs, Yehong Zhang, Jun Wu, Hui Xu, arXiv, 2023
+- FVDebug- An LLM-Driven Debugging Assistant for Automated Root Cause Analysis of Formal Verification Failures, Yunsheng Bai, Ghaith Bany Hamad, Chia-Tung Ho, Syed Suhaib, Haoxing Ren, arXiv.org, 2025
+- FVEval- Understanding Language Model Capabilities in Formal Verification of Digital Hardware, Minwoo Kang, Mingjie Liu, Ghaith Bany Hamad, Syed M. Suhaib, Haoxing Mark Ren, OpenAlex, 2025
+- FVSpec- Real-World Property-Based Tests as Lean Challenges, Challenges, arXiv, 2026
+- Fyan- A Human--AI Harness with Semantic Auditing for Document-Level Formalization, Wei Zhao1∗ Yangshuo Zou7∗ Chengxiang Ding3 Yifan Wu3, arXiv, 2026
+- Gaming the Judge- Unfaithful Chain-of-Thought Can Undermine Agent Evaluation, Muhammad Khalifa1,2 Lajanugen Logeswaran2 Jaekyeom Kim2 Sungryull Sohn2, unknown venue, 2026
+- GAR- Generative Adversarial Reinforcement Learning for Formal Theorem Proving, Ruida Wang1 , Jiarui Yao1 , Rui Pan1 , Shizhe Diao2 , Tong Zhang1, unknown venue, 2025
+- Garbage Collection Makes Rust Easier to Use- A Randomized Controlled Trial of the Bronze Garbage Collector, Michael Coblenz, Michelle Mazurek, Michael Hicks, arXiv, 2021
+- GDEPO- Group Dual-dynamic and Equal-right Advantage Policy Optimization with Enhanced Training Data Utilization for Sample-Constrained Reinforcement Learning, GDEPO- Group Dual-dynamic and Equal-right Advant, 63a30f3eb4d5
+- GDPR Auto-Formalization with AI Agents and Human Verification, Ha Thanh Nguyen, Wachara Fungwacharakorn, Sabine Wehnert, May Myo Zin, Yuntao Kong, Jieying Xue, Michał Araszkiewicz, Randy Goebel, Ken Satoh, arXiv, 2026
+- GDPR-Bench-Android- A Benchmark for Evaluating Automated GDPR Compliance Detection in Android, Automated GDPR Compliance Detection in Android, unknown venue, 2025
+- General Interpolation and Strong Amalgamation for Contiguous Arrays, for Contiguous Arrays, arXiv, 2022
+- Generalization or Memorization- Brittleness Testing for Chess-Trained Language Models, for Chess-Trained Language Models, unknown venue, 2026
+- Generating correctness proofs with neural networks, Networks, unknown venue, 2019
+- Generating Logical Specifications from Requirements Models for Deduction-based Formal Verification, Radoslaw Klimek, arXiv, 2014
+- Generating Loop Invariants for Program Verification by Transformation, G. W. Hamilton, arXiv, 2017
+- Generating Millions Of Lean Theorems With Proofs By Exploring State Transition Graphs, Proofs By Exploring State Transition Graphs, arXiv, 2025
+- Generating Proof-of-Vulnerability Tests to Help Enhance the Security of Complex Software, Security of Complex Software, arXiv, 2026
+- Generating Symbolic World Models via Test-time Scaling of Large Language Models, Generating Symbolic World Models, unknown venue, 2025
+- Generative AI Augmented Induction-based Formal Verification, Aman Kumar, Deepak Narayan Gadde, arXiv, 2024
+- Generative Compilation- On-the-Fly Compiler Feedback as AI Generates Code, Niels Mündler, Hristo Venev, Dawn Song, Martin Vechev, Jingxuan He, arXiv (Cornell University), 2026
+- Generative transformations and patterns in LLM-native approaches for software verification and falsification, Vı́ctor A. Brabermana,b,∗, Flavia Bonomo-Brabermana,b , Yiannis Charalambousc , Juan G. Colonnad, 864dcabb074a
+- Generically Automating Separation Logic by Functors, Homomorphisms, and Modules, Qiyuan Xu, David Sanán, Zhé Hóu, Xiaokun Luan, Conrad Watt, Yang Liu, Proceedings of the ACM on Programming Languages, 2025
+- Genetic Algorithm for Program Synthesis, Yutaka Nagashima1[0000−0001−6693−5325], arXiv, 2022
+- GenOS- Compositional Certificates for Semantic Robustness in AI Code Generation, Code Generation, unknown venue, 2026
+- Geometric Measurements of the Axiom of Choice in Neural Proof Embeddings, Rodrigo Mendoza-Smith 1, unknown venue, 2026
+- Geometry of Reason- Spectral Signatures of Valid Mathematical Reasoning, Valentin Noël 1, arXiv, 2026
+- Getting More out of Large Language Models for Proofs, Shizhuo Dylan Zhang; Talia Ringer; Emily First, arXiv (Cornell University), 2023
+- GFLean- An Autoformalisation Framework for Lean via GF, Shashank Pathak, unknown venue, 2024
+- GIF- Locally Sound Geometric Information Flow Control for LLMs, Adam Štorek, Nikolaus Holzer, Zhuo Zhang, Suman Jana, arXiv, 2026
+- Gillian- Compositional Symbolic Execution for All, JOSÉ FRAGOSO SANTOS, Imperial College London, UK and INESC-ID-IST, Univ. of Lisbon, Portugal, arXiv, 2020
+- Goal-Autopilot- A Verifiable Anti-Fabrication Firewall for Unattended Long-Horizon Agents, Firewall for Unattended Long-Horizon Agents, arXiv, 2026
+- Gobra- Modular Specification and Verification of Go Programs, Felix A. Wolf, Linard Arquint, Martin Clochard, Wytse Oortwijn, João C. Pereira, Péter Müller, Lecture notes in computer science, 2021
+- Going over Fine Web with a Fine-Tooth Comb, Altemir Marinas, Kucherenko, Kucharavy, arXiv, 2025
+- Governance Records as Supervision- Verifier-Selected Self-Training for Structured Workflow Repair, Verifier-Selected Self-Training for Structured Workflow Repair, unknown venue, 2026
+- GPT-who- An Information Density-based Machine-Generated Text Detector, Venkatraman, Uchendu, Lee, Findings of NAACL, 2024
+- Graded Hoare Logic and its Categorical Semantics, Semantics, arXiv, 2020
+- GradeSQL- Outcome reward models for intelligent Text-to-SQL generation from LLMs, GradeSQL- Outcome reward models for intelligent Text-to-, unknown venue, 2026
+- Gradual C0- Symbolic Execution for Gradual Verification, Jenna DiVincenzo, Ian McCormack, Hemant Gouni, Jacob Gorenburg, Jan-Paul Ramos-Dávila, Mona Zhang, Conrad Zimmerman, Joshua Sunshine, Éric Tanter, Jon, 0a16c49a351e
+- Gradual Exact Logic- Unifying Hoare Logic and Incorrectness Logic via Gradual Verification, Conrad Zimmerman, Jenna DiVincenzo, arXiv, 2024
+- Gradual Verification for Smart Contracts, Haojia Sun, Kunal Singh, Jan-Paul Ramos-Dávila, Jonathan Aldrich, Jenna DiVincenzo, arXiv, 2023
+- Gradually Verifying Unfolding Expressions & Pure Functions, Hazel Torek, Long Tien Nguyen, Priyam Gupta, Jenna DiVincenzo, Jonathan Aldrich, arXiv (Cornell University), 2026
+- Grammars of Formal Uncertainty- When to Trust LLMs in Automated Reasoning Tasks, LLMs in Automated Reasoning Tasks, arXiv, 2025
+- Graph Based Reduction of Program Verification Conditions, Jean-François Couchot, Alain Giorgetti, Nicolas Stouls, arXiv, 2009
+- Graph Sequence Learning for Premise Selection, Edvard K. Holden and Konstantin Korovin, arXiv, 2023
+- GraphAlignCoder- Aligning Program and Proof Graphs for Code Generation, Yueke Zhang, Zihan Fang, Kevin Leach, Yu Huang, arXiv (Cornell University), 2026
+- GRID- Grammar-Railed Decoding for Enterprise SQL Generation, Generation∗, unknown venue, 2026
+- Grounded AI for Code Review- Resource-Efficient Large-Model Serving in Enterprise Pipelines, Sayan Mandal 1 Hua Jiang 1, unknown venue, 2025
+- Grounded Continuation- A Linear-Time Runtime Verifier for LLM Conversations, Qisong He, Jinwei Hu, Xinmiao Huang, Changshun Wu, Yi Dong, Xiaowei Huang, unknown venue, 2026
+- Grounding AI Agents in Contracts- An Empirical Evaluation of Spec-Driven Test Generation, Spec-Driven Test Generation, unknown venue, 2026
+- Growing an Agent-Prover Interface- Evolutionary Tool Design for Cost-Efficient Theorem Proving in Rocq and Lean, Jules Viennot Guillaume Baudart, unknown venue, 2026
+- Growing Mathlib- maintenance of a large scale mathematical library, Anne Baanen1[0000−0001−8497−3683] , Matthew Robert, unknown venue, 2025
+- Guiding Enumerative Program Synthesis with Large Language Models, Yixuan Li; Julian Parsert; Elizabeth Polgreen, Lecture notes in computer science, 2024
+- Guiding LLM Temporal Logic Generation with Explicit Separation of Data and Control, Explicit Separation of Data and Control, arXiv, 2024
+- Gödel Test- Can Large Language Models Solve Easy Conjectures-, Moran Feldman Amin Karbasi, arXiv, 2025
+- HaliVer- Deductive Verification and Scheduling Languages Join Forces, Languages Join Forces, arXiv, 2024
+- Hammer for Coq- Automation for Dependent Type Theory, Hammer for Coq- Automation for Dependent Type, unknown venue, 2018
+- Hard2Verify- A Step-Level Verification Benchmark for Open-Ended Frontier Math, Shrey Pandit, Austin Xu, Xuan-Phi Nguyen, Yifei Ming, Caiming Xiong, Shafiq Joty, unknown venue, 2025
+- Hardware-Software Co-Assurance using the Rust Programming Language and ACL2, D. Hardin, International Workshop on the ACL2 Theorem Prover and Its Applications, 2022
+- Harness as an Asset- Enforcing Determinism via the Convergent AI Agent Framework (CAAF), the Convergent AI Agent Framework (CAAF), unknown venue, 2026
+- Have a thing- Reasoning around recursion with dynamic typing in grounded arithmetic, ELLIOT BOBROW, Harvey Mudd College, USA, unknown venue, 2025
+- Herald- A Natural Language Annotated Lean 4 Dataset, Guoxiong Gao1∗ Yutong Wang2∗ Jiedong Jiang1∗ Qi Gao3∗ Zihan Qin1, arXiv, 2024
+- Herding Cats - Modelling, simulation, testing, and data-mining for weak memory, Modelling, simulation, testing, and data-mining for weak memory, arXiv, 2013
+- HERMES- Towards Efficient and Verifiable Mathematical Reasoning in LLMs, Azim Ospanov - 1 2 Zijin Feng † 1 Jiacheng Sun 1 Haoli Bai 1 Shen Xin 3 Farzan Farnia 2, arXiv, 2025
+- Heterogeneous Dynamic Logic- Provability Modulo Program Theories, Provability Modulo Program Theories, unknown venue, 2025
+- Heterogeneous Verification of an Autonomous Curiosity Rover, Rafael C. Cardoso, Marie Farrell, Matt Luckcuck, Angelo Ferrando, Michael Fisher, arXiv, 2020
+- HHLPy- Practical Verification of Hybrid Systems using Hoare Logic, Huanhuan Sheng, Alexander Bentkamp, Bohua Zhan, arXiv, 2022
+- Hiding in Plain Site- Detecting JavaScript Obfuscation through Concealed Browser API Usage, Shaown Sarker et al., IMC, 2020
+- Hiding in Plain Site- Detecting JavaScript Obfuscation through Concealed Browser API Usage, Shaown Sarker, Jordan Jueckstock, Alexandros Kapravelos
+- Hierarchical Attention Generates Better Proofs, Jianlong Chen1,2 , Chao Li2 , Yang Yuan2,3† , Andrew C Yao2,3†, unknown venue, 2025
+- Higher-Order Asynchronous Effects, Danel Ahman and Matija Pretnar, LMCS, 2024
+- Higher-Order Constrained Horn Clauses and Refinement Types, Toby Cathcart Burn C.-H. Luke Ong Steven J. Ramsay, arXiv, 2017
+- Higher-order Program Verification as Satisfiability Modulo Theories with Algebraic Data-types, Theories with Algebraic Data-types, arXiv, 2013
+- Higher-Order Specifications for Deductive Synthesis of Programs with Pointers (Extended Version), David Young, Zi-Yi Yang, Ilya Sergey, Alex Potanin, European Conference on Object-Oriented Programming, 2024
+- HITrees- Higher-Order Interaction Trees, Amir Mohammad Fadaei Ayyam Michael Sammler, unknown venue, 2025
+- HoarePrompt- Structural Reasoning About Program Correctness in Natural Language, in Natural Language, unknown venue, 2025
+- HolStep- A Machine Learning Dataset for Higher-order Logic Theorem Proving, Cezary Kaliszyk François Chollet, Christian Szegedy, unknown venue, 2017
+- Horn-ICE Learning for Synthesizing Invariants and Contracts, Deepak D’Souza1 , P. Ezudheen1 , Pranav Garg2 , P. Madhusudan3 , and Daniel Neider4, arXiv, 2017
+- How Strongly Should Task State Influence an LLM Agent-, Chenyu Zhang1 Wonbin Kweon2 Jiawei Han3, unknown venue, 2026
+- How the Analyzer can Help the User Help the Analyzer, Yannick Moy, arXiv, 2021
+- How to Extract BGP Peering Information from the Internet Routing Registry, Giuseppe Di Battista, Tiziana Refice, Massimo Rimondini
+- Human-LLM Deliberation as Interactive Proof- Conditions for Verifiability Without Transparency, for Verifiability Without Transparency, unknown venue, 2026
+- Humanize Olympiad Agents- A Multi-Session Workflow for Olympiad Problem Solving with Solve, Review, Wiki, Verify, Zhengyang Zhang1 , Jing Xiong3 , Hongzhou Lin6 , Juihui Chung5, arXiv, 2026
+- Humanize- Judgement Engineering for Agentic Coding, Sihao Liu1,2∗, Ligeng Zhu1 , Zijian Zhang1,4 , Dongyun Zou3,4 , Zhengyang Zhang4, unknown venue, 2026
+- HunyuanProver- A Scalable Data Synthesis Framework and Guided Tree Search for Automated Theorem Proving, H UNYUAN P ROVER- A Scalable Data Synthesis Framework and, arXiv, 2024
+- Hybrid Systems Verification with Isabelle-HOL- Simpler Syntax, Better Models, Faster Proofs, Simon Foster, Jonathan Julián Huerta y Munive, Mario Gleirscher, Georg Struth, Lecture notes in computer science, 2021
+- HybridProver- Augmenting Theorem Proving with LLM-Driven Proof Synthesis and Refinement, Jilin Hu, Jianyu Zhang, Yongwang Zhao, Talia Ringer, arXiv (Cornell University), 2025
+- HydroAgent- Closing the Gap Between Frontier LLMs and Human Experts in Hydrologic Model Calibration via Simulator-Grounded RL, Experts in Hydrologic Model Calibration via Simulator-Grounded RL, unknown venue, 2026
+- Hydrozoan- Latency-Adaptive DAG Consensus under Mixed Byzantine and Crash Faults, Mixed Byzantine and Crash Faults, unknown venue, 2026
+- HyperLogic- A Hard, Forward-Authored Chinese Logical Reasoning Benchmark with Execution-Derived Answers, HyperLogic- A Hard, Forward-Authored Chinese Logical, unknown venue, 2026
+- Hypothesis-Disciplined Multi-Agent Automated Formalization of Asymptotic Statistical Theory, Asymptotic Statistical Theory, unknown venue, 2026
+- IaC-Guard-V- A Verification Framework for LLM-Generated Infrastructure-as-Code Repairs, Lokesh Chauhan, arXiv, 2026
+- IC3-Evolve- Proof--Witness-Gated Offline LLM-Driven Heuristic Evolution for IC3 Hardware Model Checking, IC3 Hardware Model Checking, unknown venue, 2026
+- Identification of Web Spam through Clustering of Website Structures, Filippo Geraci, ACM WWW, 2015
+- Ilinva- Using Abduction to Generate Loop Invariants, Invariants, arXiv, 2019
+- Imandra CodeLogician- Neuro-Symbolic Reasoning for Precise Analysis of Software Logic, Analysis of Software Logic, arXiv, 2026
+- Imbuing Large Language Models with Bidirectional Logic for Robust Chain Repair, Bidirectional Logic for Robust Chain Repair, unknown venue, 2026
+- Impact of AI Search Summaries on Website Traffic- Evidence from Google AI Overviews and Wikipedia, Khosravi, Yoganarasimhan, arXiv, 2026
+- Impact of AI Search Summaries on Website Traffic- Evidence from Google AI Overviews and Wikipedia, Mehrzad Khosravi, Hema Yoganarasimhan, arXiv, 2026
+- Imperative Quantum Programming with Ownership and Borrowing in Guppy, Mark E. Koch, Agustín Borgna, Craig Roy, Alan J. Lawrence, Kartik Singhal, Seyon Sivarajah, Ross Duncan, arXiv (Cornell University), 2025
+- Imperfect Visual Verification for Code Edition - A Case Study on TikZ, A case study on TikZ, unknown venue, 2026
+- Implementing Dependent Type Theory Inhabitation and Unification, Inhabitation and Unification, arXiv, 2026
+- Improved bounds for the smallest 4-chromatic graph of girth six, Glauco Rampone, arXiv, 2026
+- ImProver 2- Iteratively Self-Improving LMs for Neurosymbolic Proof Optimization, Neurosymbolic Proof Optimization, unknown venue, 2026
+- ImProver- Agent-Based Automated Proof Optimization, Riyaz Ahuja Jeremy Avigad Prasad Tetali Sean Welleck, arXiv, 2024
+- Improving Debugging in Verification-Aware Languages Through Automated Fault Localization- A Case Study in Dafny, Languages Through Automated Fault Localization-, unknown venue, 2026
+- Improving Dynamic Specification Inference with LLM-Generated Counterexamples, LLM-Generated Counterexamples, unknown venue, 2026
+- Improving Lean4 Autoformalization via Cycle Consistency Fine-tuning, Consistency Fine-tuning, arXiv, 2026
+- Improving LLM Code Reasoning via Semantic Equivalence Self-Play with Formal Verification, Poon Tsz Nok, Antonio Valerio Miceli Barone, OpenAlex, 2026
+- Improving NLSAT for Nonlinear Real Arithmetic, Zhonghan Wang∗†, arXiv, 2024
+- Improving Small Language Models for Code Generation with Reinforcement Learning from Verification Feedback, E. Skopin, E. Kotelnikov, unknown venue, 2026
+- Improving Symbolic Translation of Language Models for Logical Reasoning, Ramya Thatikonda, Jiuzhou Han, Wray Buntine, Ehsan Shareghi, arXiv (Cornell University), 2026
+- Incomplete SMT Techniques for Solving Non-Linear Formulas over the Integers, Incomplete SMT Techniques for Solving Non-Linear Formulas, arXiv, 2020
+- Incompleteness of AI Safety Verification via Kolmogorov Complexity, Munawar Hasan, arXiv, 2026
+- Incorporating Data Dependencies and Properties in Difference Verification with Conditions (Technical Report), Marie-Christine Jakobs, Tim Pollandt, arXiv, 2023
+- Incorrectness Separation Logic with Arrays and Pointer Arithmetic, Pointer Arithmetic, arXiv, 2025
+- Incremental Forward Reasoning for White-Box Proof Search, Xavier Généreux, Jannis Limperg, Lecture notes in computer science, 2026
+- Incremental Symbolic Bounded Model Checking of Software Using Interval Methods via Contractors, Software Using Interval Methods via Contractors, arXiv, 2020
+- Incremental units-of-measure verification, Matthew Danish, Dominic Orchard, Andrew Rice, arXiv, 2024
+- Inducing Emergent Misalignment from Reward Hacks with Iterative DPO, Oliver Daniels- ,1,2 , Perusha Moodley2 , Benjamin M. Marlin1 , David Lindner3, unknown venue, 2026
+- INDUCTION- Finite-Structure Concept Synthesis in First-Order Logic, Serafim Batzoglou 1, unknown venue, 2026
+- Inductive Synthesis of Inductive Heap Predicates, We present an approach to automatically synthesise recursive predicates in Separation Logic (SL) from concrete, arXiv, 2025
+- Industrial-Strength Verification of Solid State Interlocking Programs, Alexei Iliasov, Dominic Taylor, Linas Laibinis, Alexander Romanovsky, arXiv, 2021
+- Ineq-Comp- Benchmarking Human-Intuitive Compositional Reasoning in Automated Theorem Proving on Inequalities, Compositional Reasoning in Automated Theorem, arXiv, 2025
+- Inference-Time Amplification of Weak Reasoning Models, Varun Sunkaraneni∗ Pierfrancesco Beneventano∗ Riccardo Neumarker, unknown venue, 2026
+- Inference-Time Code Selection via Symbolic Equivalence Partitioning, David Cho Yifan Wang, unknown venue, 2026
+- Inference-Time Diversity in RL-Trained Lean Theorem Provers- A Diagnostic Study, RL-Trained Lean Theorem Provers-, unknown venue, 2026
+- InfoSynth- Information-Guided Benchmark Synthesis for LLMs, Ishir Garg Neel Kolhe, unknown venue, 2026
+- INPROVF- Leveraging Large Language Models to Repair High-level Robot Controllers from Assumption Violations, High-level Robot Controllers from Assumption Violations, arXiv, 2025
+- Insider threats and auctions- formalization, mechanized proof, and code generation, Florian Kammueller, Manfred Kerber, Christian W. Probst, Middlesex University Research Repository (Middlesex University Of London), 2017
+- Instantiation-based Formalization of Logical Reasoning Tasks using Language Models and Logical Solvers, Language Models and Logical Solvers, unknown venue, 2025
+- Instruct, Not Answer- Using Instruction Privileges in On-Policy Context Distillation, Hantao Yu1 ∗, Xiaoxue Han2 , Udaya Ghai2 , Ferhat Erata2 , Joseph Lilien2, arXiv, 2026
+- INT- An Inequality Benchmark for Evaluating Generalization in Theorem Proving, Yuhuai Wu∗, Albert Qiaochu Jiang∗, Jimmy Ba & Roger Grosse, unknown venue, 2020
+- Integrating Owicki-Gries for C11-Style Memory Models into Isabelle-HOL, Sadegh Dalvandi, Brijesh Dongol, Simon Doherty, arXiv, 2020
+- Integrating Rules and Semantics for LLM-Based C-to-Rust Translation, Feng Luo; Kexing Ji; Cuiyun Gao; Shuzheng Gao; Jia Feng; Kui Liu; Xin Xia; Michael R. Lyu, 2025 IEEE International Conference on Software, 5343aaf41ddd
+- Integrating Symbolic Execution with LLMs for Automated Generation of Program Specifications, Program Specifications, unknown venue, 2025
+- Interactive Code Generation via Test-Driven User-Intent Formalization, User-Intent Formalization, unknown venue, 2022
+- Interface Generation and Compositional Verification in JavaPathfinder, Dimitra Giannakopoulou, Corina S. Păsăreanu, Lecture notes in computer science, 2009
+- InternLM2.5-StepProver- Advancing Automated Theorem Proving via Critic-Guided Search, Critic-Guided Search, arXiv, 2024
+- Interpolant Tree Automata and their Application in Horn Clause Verification, Bishoksan Kafle, John P. Gallagher, arXiv, 2016
+- Interpolation and SAT-Based Model Checking Revisited- Adoption to Software Verification, Dirk Beyer, Nian-Ze Lee, Philipp Wendler, arXiv, 2022
+- Interpolation in local theory extensions, Vol. 4 (4-1) 2008, pp. 1–31 Submitted Feb. 11, 2007, arXiv, 2008
+- Interpolation synthesis for quadratic polynomial inequalities and combination with EUF, Ting Gan1 , Liyun Dai1 , Bican Xia1 , Naijun Zhan2 , Deepak Kapur3 , and Mingshuai Chen2, arXiv, 2016
+- interwhen- A Generalizable Framework for Steering Reasoning Models with Test-time Verification, Models with Test-time Verification, arXiv, 2026
+- Introducing Certified Compilation in Education by a Functional Language Approach, Per Lindgren, Marcus Lindner, Nils Fitinghoff, Electronic Proceedings in Theoretical Computer Science, 2019
+- Introducing H, an Institution-Based Formal Specification and Verification Language, Răzvan Diaconescu, Logica Universalis, 2020
+- Invariant Detection with Program Verification Tools, Wei He, arXiv, 2019
+- Invariant Synthesis for Incomplete Verification Engines, Daniel Neider, Pranav Garg, P. Madhusudan, Shambwaditya Saha, Daejun Park, arXiv, 2017
+- IRRegularities in the Internet Routing Registry, Ben Du, Katherine Izhikevich, Sumanth Rao, Gautam Akiwate, Cecilia Testart, Alex C. Snoeren, kc claffy
+- Is unsafe an Achilles' Heel- A Comprehensive Study of Safety Requirements in Unsafe Rust Programming, Mohan Cui; Shuran Sun; Hui Xu; Yangfan Zhou, Proceedings of the IEEE-ACM 46th International Conference on, e55de69223e9
+- Is “Knowing It’s Malicious” Enough- Evaluating LLMs for Fine-Grained Malware Behavior Auditing, Fine-Grained Malware Behavior Auditing, unknown venue, 2025
+- IsarStep- a Benchmark for High-level Mathematical Reasoning, Wenda Li Lei Yu Yuhuai Wu, unknown venue, 2021
+- Isomorphic Data Type Transformations, Alessandro Coglio Stephen Westfold, arXiv, 2020
+- Iterative Circuit Repair Against Formal Specifications, Matthias Cosler Frederik Schmitt, arXiv, 2023
+- ITPEval- Benchmarking Formal Translation Across Interactive Theorem Provers, Interactive Theorem Provers, arXiv, 2026
+- Joint Verification and Refinement of Language Models for Safety-Constrained Planning, for Safety-Constrained Planning, unknown venue, 2024
+- JSFlow- Tracking Information Flow in JavaScript and its APIs, Daniel Hedin, Arnar Birgisson, Luciano Bello, Andrei Sabelfeld
+- Judging Is Not Enumerating- Silent Omissions in LLM-Authored Acceptable Sets, Silent Omissions in LLM-Authored Acceptable Sets, arXiv, 2026
+- JURY-RL- Votes Propose, Proofs Dispose for Label-Free RLVR, Xinjie Chen 1 2 Biao Fu 1 Jing Wu 1 Guoxin Chen 1 Xinggao Liu 2 Dayiheng Liu 1 Minpeng Liao 1, arXiv, 2026
+- Katara- synthesizing CRDTs with verified lifting, Shadaj Laddad; Conor Power; Mae Milano; Alvin Cheung; Joseph M. Hellerstein, Proceedings of the ACM on Programming Languages, 2022
+- Keep the Proof State Live- Snapshotting for Efficient Tactic Search in Lean 4, Search in Lean 4, unknown venue, 2026
+- KELPS- A Framework for Verified Multi-Language Autoformalization via Semantic-Syntactic Alignment, Jiyao Zhang, Chengli Zhong, Hui Xu, Qige Li, Yi Zhou, arXiv.org, 2025
+- Kernel Contracts- A Specification Language for ML Kernel Correctness Across Heterogeneous Silicon, Language for ML Kernel Correctness, unknown venue, 2026
+- KernelOPT- Dispatch-Aware Agentic Search for GPU Kernel Optimization, Aheli Poddar- †‡ Sanskar Prasad- ‡ Arindam Samanta‡, unknown venue, 2026
+- KestRel- Relational Verification Using E-Graphs for Program Alignment, Robert Dickerson, Prasita Mukherjee, Benjamin Delaware, arXiv, 2024
+- KForge- Program Synthesis for Diverse AI Hardware Accelerators, Taras Sereda 1 Tom St. John 1 Burak Bartan 1 Natalie Serrino 1 Sachin Katti 1 2 Zain Asgar 1 3, arXiv, 2025
+- Kimina Lean Server- A High-Performance Lean Server for Large-Scale Verification, Server for Large-Scale Verification, arXiv, 2025
+- Kleene Algebra with Tests and Coq Tools for While Programs, and Coq Tools for While Programs, arXiv, 2013
+- Klever- Verification Framework for Critical Industrial C Programs, Ilja Zakharov, Evgeny Novikov, Ilya Shchepetkov, arXiv, 2023
+- Know Your Limits - On the Faithfulness of LLMs as Solvers and Autoformalizers in Legal Reasoning, Olivia Peiyu Wang, Sanna Wong-Toropainen, Daneshvar Amrollahi, Ryan Bai, Tashvi Bansal, A. Garg, Leilani H. G, e50c50a75e60
+- Knowledge Graphs, the Missing Link in Agentic AI-based Formal Verification, Vaisakh Naduvodi Viswambharan, Keerthan Kopparam Radhakrishna, Deepak Narayan Gadde, Aman Kumar, International Conference on IC Des, 271591ba309d
+- KRust- A Formal Executable Semantics of Rust, Feng Wang; Fu Song; Min Zhang; Xiaoran Zhu; Jun Zhang, Theoretical Aspects of Software Engineering, 2018
+- L-Mosaics and Bounded Join-Semilattices in Isabelle-HOL, Isabelle-HOL, arXiv, 2025
+- LACUNA- Safe Agents as Recursive Program Holes, Yaoyu Zhao- Yichen Xu- Oliver Bračevac, unknown venue, 2026
+- LADDER- Self-Improving LLMs Through Recursive Problem Decomposition, Toby Simonds Akira Yoshiyama, unknown venue, 2025
+- LAGC Semantics of Concurrent Programming Languages, Crystal Chang Din; Reiner Hähnle; Ludovic Henrio; Einar Broch Johnsen; Ka I Pun; Silvia Lizeth Tapia Tarifa, arXiv (Cornell University), 2022
+- Lagrangian-Based Duality for Quantified SMT Algorithms, SMT Algorithms, unknown venue, 2026
+- LAMP- Lean-based Agentic framework with MCP and Proof Repair, MCP and Proof Repair, arXiv, 2026
+- LangProp- A code optimization framework using Large Language Models applied to driving, Shu Ishida1,2∗, Gianluca Corrado1 , George Fedoseev1 , Hudson Yeo1, unknown venue, 2024
+- Language Models as Higher-Order Planning Formalizers, Owen Jiang Cassie Huang Ashish Sabharwal Li Zhang, unknown venue, 2026
+- Language Models For Generalised PDDL Planning- Synthesising Sound and Programmatic Policies, Synthesising Sound and Programmatic Policies, unknown venue, 2025
+- Language-Based Security for Low-Level MPC, Christian Skalka Joseph P. Near, arXiv, 2024
+- Large Language Model for OWL Proofs, Hui Yang Jiaoyan Chen Uli Sattler, unknown venue, 2026
+- Large Language Models and Language Server Protocol- a match made in context, Alessandro Schena, Ilgiz Mustafin, Julia Kotovich, arXiv (Cornell University), 2026
+- Large Language Models for Validating Network Protocol Parsers, Mingwei Zheng Danning Xie Xiangyu Zhang, unknown venue, 2025
+- Large Language Models in the Loop- A Stability- and Network-Aware Survey in Networked Control, Cyber-Physical, and Multi-Agent Systems, Network-Aware Survey in Networked Control, Cyber-, arXiv, 2026
+- Large Language Models' Understanding of Math- Source Criticism and Extrapolation, Roozbeh Yousefzadeh Xuenan Cao, arXiv, 2023
+- Large Lemma Miners- Can LLMs do Induction Proofs for Hardware-, (Accepted to IJCAI’26), arXiv, 2025
+- Large-Scale Formal Proof for the Working Mathematician - Lessons Learnt from the ALEXANDRIA Project, Mathematician — Lessons learnt from the, arXiv, 2023
+- LASA- Enhancing SoC Security Verification with LLM-Aided Property Generation, Dinesh Reddy Ankireddy, Sudipta Paria, Aritra Dasgupta, Sandip Ray, Swarup Bhunia, arXiv, 2025
+- Latte- Lightweight Aliasing Tracking for Java, Conrad Zimmerman, Catarina Gamboa, Alcides Fonseca, Jonathan Aldrich, arXiv (Cornell University), 2023
+- Law And Order- Tax Law Autoformalization, Sophia S. Han1,2 ∗ Yoshiki Takashima3 † Anjiang Wei1, arXiv, 2026
+- Layered and Staged Monte Carlo Tree Search for SMT Strategy Synthesis, SMT Strategy Synthesis (extended version)∗, unknown venue, 2024
+- Le chameau et le serpent rentrent dans un bar - vérification quasi-automatique de code OCaml en logique de séparation, Charlène Gros, Mário Pereira, arXiv (Cornell University), 2024
+- Lean Finder- Semantic Search for Mathlib That Understands User Intents, Jialin Lu1 , Kye Emond2 , Kaiyu Yang3 Swarat Chaudhuri4 , Weiran Sun1 , Wuyang Chen1, unknown venue, 2025
+- Lean Meets Theoretical Computer Science- Scalable Synthesis of Theorem Proving Challenges in Formal-Informal Pairs, Scalable Synthesis of Theorem Proving Challenges in Formal-Informal Pairs, arXiv, 2025
+- Lean Refactor- Multi-Objective Controllable Proof Optimization via Agentic Strategy Search, Proof Optimization via Agentic Strategy Search, unknown venue, 2026
+- Lean-GAP- A Dataset of Formalized Graduate Algebra Problems, Algebra Problems, arXiv, 2026
+- LEAN-GitHub- Compiling GitHub LEAN repositories for a versatile LEAN prover, Zijian Wu12∗, Jiayu Wang1 , Dahua Lin1 , Kai Chen1, unknown venue, 2024
+- Lean-ing on Quality- How High-Quality Data Beats Diverse Multilingual Data in AutoFormalization, Willy Chan, Michael Souliman, Jakob Nordhagen, Brando Miranda, Elyas Obbad, arXiv, 2025
+- Lean-SMT- An SMT tactic for discharging proof goals in Lean, goals in Lean, unknown venue, 2025
+- Lean4Physics- Comprehensive Reasoning Framework for College-level Physics in Lean4, Yuxin Li1∗, Minghao Liu1∗, Ruida Wang2∗, Wenzhao Ji1 , Zhitao He1 , Rui Pan2, unknown venue, 2025
+- Leanabell-Prover- Posttraining Scaling in Formal Reasoning, Jingyuan Zhang♥ , Qi Wang♥† , Xingguang Ji♥ , Yahui Liu♥ , Yang Yue, unknown venue, 2025
+- Leanabell-Prover-V2- Verifier-integrated Reasoning for Formal Theorem Proving via Reinforcement Learning, Theorem Proving via Reinforcement Learning, arXiv, 2025
+- LeanAgent- Lifelong Learning for Formal Theorem Proving, Adarsh Kumarappan∗,1 , Mo Tiwari∗,2 , Peiyang Song1 , Robert Joseph George1, arXiv, 2024
+- LeanArchitect- Automating Blueprint Generation for Humans and AI, LeanArchitect, unknown venue, 2026
+- LeanBET- Formally-verified surface area calculations in Lean, Ejike D. Ugwuanyi1 , Colin T. Jones1 , John Velkey1 , and Tyler R. Josephson1,2,-, unknown venue, 2026
+- LeanCat- A Benchmark Suite for Formal Category Theory in Lean (Part I- 1-Categories), Rongge Xu1∗ Hui Dai2 Yiming Fu3 Jiedong Jiang4 Tianjiao Nie5 Junkai Wang1, unknown venue, 2025
+- LeanCSP- A Framework for Certifying Constraint Reformulation and Solving in Lean, Reformulation and Solving in Lean, arXiv, 2026
+- LeanExplore- A search engine for Lean 4 declarations, Justin Asher, unknown venue, 2025
+- LeanFlow- A Case Study in Workflow-Driven Lean Autoformalization, Lazar Milikić 1 Simon Guilloud 1 Khanh Nguyen 1 Viktor Kunčak 1, arXiv, 2026
+- LeanGeo- Formalizing Competitional Geometry problems in Lean, Chendong Song∗1 Zihan Wang∗13 Frederick Pu24 Haiming Wang1 Xiaohan Lin1, arXiv, 2025
+- LeanPlan- Optimal Planning with LLM-Generated Heuristics and Admissibility Proofs, André G. Pereira Augusto B. Corrêa Felipe Meneguzzi Jendrik Seipp, arXiv, 2026
+- LeanPolish- Verified Supervision for Lean Proof Compression, Pauline Bourigault, arXiv (Cornell University), 2026
+- LeanProgress- Guiding Search for Neural Theorem Proving via Proof Progress Prediction, LeanProgress- Guiding Search for Neural Theorem Proving, arXiv, 2025
+- LeanReasoner- Boosting Complex Logical Reasoning with Lean, Dongwei Jiang♡ Marcio Fonseca♢ Shay B. Cohen♢, arXiv, 2024
+- LeanSearch v2- Global Premise Retrieval for Lean 4 Theorem Proving, Theorem Proving, unknown venue, 2026
+- LeanSide- A Formally Verified Co-Reasoning System for Natural-language Proofs, Natural-language Proofs, arXiv, 2026
+- LeanTree- Accelerating White-Box Proof Search with Factorized States in Lean 4, Factorized States in Lean 4, arXiv, 2025
+- LEAP- Supercharging LLMs for Formal Mathematics with Agentic Frameworks, LEAP- Supercharging LLMs for Formal, arXiv, 2026
+- Learn from Failure- Fine-Tuning LLMs with Trial-and-Error Data for Intuitionistic Propositional Logic Proving, Intuitionistic Propositional Logic Proving, arXiv, 2024
+- Learning an Effective Premise Retrieval Model for Efficient Mathematical Formalization, Mathematical Formalization, unknown venue, 2025
+- Learning from Failures- Correction-Oriented Policy Optimization with Verifiable Rewards, Mengjie Ren1,2 , Jie Lou3 , Boxi Cao1 , Xueru Wen1,2 , Hongyu Lin1 , Xianpei Han1 , Le Sun1 , Xing Yu3 , Yaojie Lu1, u, 8a634c9c5437
+- Learning from the Gap Between Pass@K and Pass@1, Xuan Liu Jingbin Qian, unknown venue, 2026
+- Learning Guided Automated Reasoning- A Brief Survey, A Brief Survey, arXiv, 2024
+- Learning Invariants using Decision Trees, Siddharth Krishna, Christian Puhrsch, and Thomas Wies, arXiv, 2015
+- Learning nonlinear loop invariants with gated continuous logic networks, Continuous Logic Networks (Extended Version), unknown venue, 2020
+- Learning Structure-Aware Representations of Dependent Types, Dependent Types, unknown venue, 2024
+- Learning the Error Patterns of Language Models, Jinwoo Kim; Taylor Berg-Kirkpatrick; Loris D’Antoni, arXiv (Cornell University), 2026
+- Learning to Coordinate Symbolic Tools- LLM Agents for Verified Sum-of-Squares Certificates, Certificates, unknown venue, 2026
+- Learning to Correct- Calibrated Reinforcement Learning for Multi-Attempt Chain-of-Thought, Chain-of-Thought, unknown venue, 2026
+- Learning to Discover Interesting Mathematics, Niket Patel1,2∗ , Ahmad Rammal1,3 , Amaury Hayat3 , Remi Munos1 , Julia Kempe1,2, arXiv, 2026
+- Learning to Disprove- Formal Counterexample Generation with Large Language Models, Zenan Li, Zhaoyu Li, Kaiyu Yang, Xiaoxing Ma, Zhendong Su, arXiv (Cornell University), 2026
+- Learning to Evaluate Before Improving- Automatic Rubric Induction for Automatic Research Agents, Automatic Research Agents, unknown venue, 2026
+- Learning to Generate Formally Verifiable Step-by-Step Logic Reasoning via Structured Formal Intermediaries, via Structured Formal Intermediaries, arXiv, 2026
+- Learning to Plan by Looking Back- Hindsight Hierarchies for Training Reasoning Models, Lars Simon Holger Eble Manuel Radons, unknown venue, 2026
+- Learning to Prove Theorems by Learning to Generate Theorems, Theorems, unknown venue, 2020
+- Learning to Prove, Not Just to Answer- Reinforcement Learning from Formal Verification for Natural-Language Logical Reasoning, Qili Zhang, Qianren Mao, Hanze Cai, Kaiming Zhao, Yuening He, Xihan Lei, Yashuo, a33a638b3137
+- Learning to Reason in Large Theories without Imitation, without Imitation, unknown venue, 2019
+- Learning to Refine- An Agentic RL Approach for Iterative SPARQL Query Construction, SPARQL Query Construction, unknown venue, 2025
+- Learning to Repair Lean Proofs from Compiler Feedback, Learning to Repair Lean Proofs from Com-, arXiv, 2026
+- Learning to Solve and Optimize by Evolving Code, Veronika Semmelrock∗1 , Benedetta Strizzolo∗2 , Francesco Zuccato∗1, unknown venue, 2026
+- Learning-Infused Formal Reasoning- From Contract Synthesis to Artifact Reuse and Formal Semantics, Arshad Beg, Diarmuid O'Donoghue, Rosemary Monahan, arXiv (Cornell University), 2026
+- LEGO-Compiler- Enhancing Neural Compilation Through Translation Composability, Through Translation Composability, arXiv, 2025
+- Lemma Functions for Frama-C- C Programs as Proofs, C Programs as Proofs, arXiv, 2018
+- Lemma Generation for Horn Clause Satisfiability- A Preliminary Study, A Preliminary Study, arXiv, 2019
+- LemmaHead- RAG Assisted Proof Generation Using Large Language Models, Tianbo Yang, Mingqi Yang, Hongyi Zhao, Tianshuo Yang, Qeios, 2025
+- Lemmanaid- Neuro-Symbolic Lemma Conjecturing, Yousef Alhessi1 , Emily First & Sorin Lerner, unknown venue, 2025
+- Leroy and Blazy Were Right- Their Memory Model Soundness Proof is Automatable, Pedro Barroso; Mário Pereira; António Ravara, Lecture Notes in Computer Science, 2023
+- Less Effort, Shorter Proofs- Reinforcement Learning for Security Protocol Analysis in Tamarin, for Security Protocol Analysis in Tamarin, unknown venue, 2026
+- Lessons Learned From Microkernel Verification -- Specification is the New Bottleneck, Christoph Baumann, Bernhard Beckert, Holger Blasum, Thorsten Bormer, arXiv, 2012
+- Lessons Learned So Far From a Community Effort to Verify the Rust Standard Library (work-in-progress), Alex Le Blanc; Patrick Lam, arXiv.org, 2025
+- Let the Library Speak- Self-Advertised Method Selection for Formal Proving, Xiaopeng Yuan1 , Suijin Wang2 , Yanli Wang3 , Haibo Jin1, unknown venue, 2026
+- Let's Reason Formally- Natural-Formal Hybrid Reasoning Enhances LLM's Math Capability, LLM’s Math Capability, unknown venue, 2025
+- LEVER- Adaptive Cost-Aware Proof Search Over AND-OR Graphs, Nihal Jain Shuangjie Yao Begum Cicekdag Zhuo Zhang Suman Jana, unknown venue, 2026
+- Leveraging Compositional Methods for Modeling and Verification of an Autonomous Taxi System, Alessandro Pinto, Anthony Corso, Edward Schmerling, OpenAlex, 2023
+- Leveraging Large Language Models for Automated Proof Synthesis in Rust, arXiv, 2023
+- Leveraging Large Language Models to Boost Dafny's Developers Productivity, Productivity, arXiv, 2024
+- Leveraging LLMs for Formal Software Requirements - Challenges and Prospects, Challenges and Prospects, unknown venue, 2025
+- Leveraging Rust for Lightweight OS Correctness, Ramla Ijaz; Kevin Boos; Lin Zhong, KISV@SOSP, 2023
+- Leveraging Test Driven Development with Large Language Models for Reliable and Verifiable Spreadsheet Code Generation- A Research Framework, Language Models for Reliable and Verifiable, arXiv, 2025
+- Lifting the Reasoning Level in Generic Weak Memory Verification (Extended Version), Lara Bargmann, Heike Wehrheim, arXiv, 2023
+- LIGHTYEAR- Using Modularity to Scale BGP Control Plane Verification, Alan Tang, Ryan Beckett, Steven Benaloh, Karthick Jayaraman, Tejas Patil, Todd Millstein, George Varghese, arXiv, 2022
+- Limits to Verification and Validation of Agentic Behavior, David J. Jilk, arXiv, 2016
+- Linear effects, exceptions, and resource safety- a Curry-Howard correspondence for destructors, Sidney Congard, Guillaume Munch-Maccagnoni, Rémi Douence, unknown venue, 2025
+- Linear Haskell- practical linearity in a higher-order polymorphic language, Practical Linearity in a Higher-Order Polymorphic Language, arXiv, 2017
+- Linear Integer Arithmetic Revisited, Martin Bromberger, Thomas Sturm, and Christoph Weidenbach, arXiv, 2015
+- Linear Reasoning vs. Proof by Cases- Obstacles for Large Language Models in FOL Problem Solving, Yuliang Ji, Fuchen Shen, Jian Wu, Qiujie Xie, Yue Zhang, arXiv (Cornell University), 2026
+- Liquid information flow control, Liquid Information Flow Control, arXiv, 2016
+- LLM Library Learning Fails- A LEGO-Prover Case Study, LLM Library Learning Fails- A LEGO-Prover Case Study, unknown venue, 2025
+- LLM Priors for ERM over Programs, Shivam Singhal - 1 Priyadarsi Mishra - 1 Eran Malach 2 Tomer Galanti 1, unknown venue, 2025
+- LLM-as-an-Improver- Turning Verification into Better Candidates, Akiyoshi Tomihari, Yuma Ichikawa, arXiv, 2026
+- LLM-Assisted Automatic Security Proofs for Cryptographic Protocols- How Far Are We-, Tianjian Liu∗∥ , Shicheng Feng† , Jin’ao Shang∗ , Xiaoting Lyu∗ , Bin Wang‡ , Zonghua Zhang§ , Lei Xue¶∥ -, Wei Wang∗ -, arXiv, 2026
+- LLM-Assisted Formalization Enables Deterministic Detection of Statutory Inconsistency in the Internal Revenue Code, the Internal Revenue Code, unknown venue, 2025
+- LLM-based Automated Theorem Proving Hinges on Scalable Synthetic Data Generation, Scalable Synthetic Data Generation, unknown venue, 2025
+- LLM-Based FORM Code Generation with Verification-Driven Fine-Tuning, LLM-Based Form Code Generation with, arXiv, 2026
+- LLM-based Framework for Generating and Verifying Parallel DEVS Statecharts, LLM-based Framework for Generating and Verifying Parallel DEVS Statecharts, arXiv, 2026
+- LLM-Based Invariant Testing for Software Functional Bugs, Functional Bugs, unknown venue, 2026
+- LLM-Based Repair of Static Nullability Errors, PASCAL JOOS, CISPA Helmholtz Center for Information Security, Germany, unknown venue, 2025
+- LLM-based Satisfiability Checking of String Requirements by Consistent Data and Checker Generation, String Requirements by Consistent Data and, unknown venue, 2025
+- LLM-Based Test Oracles- Source-of-Authority Taxonomy—A Systematic Literature Review, LLM-Based Test Oracles- Source-of-Authority, unknown venue, 2026
+- LLM-Driven Heuristic Synthesis for Industrial Process Control- Lessons from Hot Steel Rolling, Lessons from Hot Steel Rolling, unknown venue, 2026
+- LLM-enabled Behavior Driven Development Workflow for Formally Verified Hardware Designs, Luca Müller, Qian Liu, Rolf Drechsler, arXiv (Cornell University), 2026
+- LLM-Guided Program Evolution for Circle Packing- Breaking 10 Packomania Records for $28, Breaking 10 Packomania Records for $28, unknown venue, 2026
+- LLM2SMT- Building an SMT Solver with Zero Human-Written Code, Zero Human-Written Code, arXiv, 2026
+- LLM4C2Rust- Large Language Models for Automated Memory-Safe Code Transpilation, Sarah Bedell, Nazanin Siavash, Armin Moin, arXiv (Cornell University), 2026
+- LLMs and Fuzzing in Tandem- A New Approach to Automatically Generating Weakest Preconditions, Automatically Generating Weakest Preconditions, arXiv, 2025
+- LLMS FOR FORMAL THEOREM PROVING – HUMAN–MACHINE COLLABORATION ON PROOFS, Elavarasi Kesavan, INTERNATIONAL JOURNAL OF INFORMATION TECHNOLOGY AND MANAGEMENT INFORMATION SYSTEMS, 2026
+- LLMs Know When They Know, but Do Not Act on It- A Metacognitive Harness for Test-time Scaling, A Metacognitive Harness for Test-time Scaling, unknown venue, 2026
+- LLMs Lean on Priors, Not Programming Language Semantics, Aditya Thimmaiah 1 Jiyang Zhang 1 Jayanth Srinivasa 2 Junyi Jessy Li 1 Milos Gligoric 1, unknown venue, 2025
+- LLMSTEP- LLM proofstep suggestions in Lean, Sean Welleck Rahul Saha, arXiv, 2023
+- LLVM Translation Validation Automated with Large Language Models and Lean, Chunhao Liao; Hongxu Xu; X. Zhou; Yizhou Zhang; C. P. Sun, arXiv (Cornell University), 2026
+- Local Coherence or Global Validity- Investigating RLVR Traces in Math Domains, Soumya Rani Samineni Durgesh Kalwar Vardaan Gangal, arXiv, 2025
+- Local Look-Ahead Guidance via Verifier-in-the-Loop for Automated Theorem Proving, Theorem Proving, arXiv, 2025
+- LogicTrack- Auditing Reasoning Trajectories of Large Language Models with Formal Logic Solvers, Jingyu Hu, Shu Yang, Weiru Liu, Di Wang, arXiv (Cornell University), 2026
+- Logos- Certified Order-Sensitive SQL Rewrites with Mechanized Semantics and LLM Guidance, Semantics and LLM Guidance, unknown venue, 2026
+- LongCat-Flash-Prover- Advancing Native Formal Reasoning via Agentic Tool-Integrated Reinforcement Learning, Agentic Tool-Integrated Reinforcement Learning, unknown venue, 2026
+- Looping Is Not Reliability- State-Bound Evidence and Typed Revision Contracts for Agentic Code Repair, Revision Contracts for Agentic Code Repair, unknown venue, 2026
+- Lord of the Links- A Framework for Discovering Missing Links in the Internet Topology, Yihua He, Georgos Siganos, Michalis Faloutsos, Srikanth Krishnamurthy
+- LSPRAG- LSP-Guided RAG for Language-Agnostic Real-Time Unit Test Generation, Unit Test Generation, unknown venue, 2025
+- LTLDiff- Finite Linear Temporal Logic-Guided Data Generation and Diffusion Policies for Multi-agent Robotic Manipulation, Data Generation and Diffusion Policies for, unknown venue, 2026
+- Lyra- Orchestrating Dual Correction in Automated Theorem Proving, Chuanyang Zheng1 , Haiming Wang2 , Enze Xie3 , Zhengying Liu3, unknown venue, 2023
+- M2K- Making the Model-Kernel Interface Explicit for Reliable CUDA Kernel Verification, Reliable CUDA Kernel Verification, unknown venue, 2026
+- M4GT-Bench- Evaluation Benchmark for Black-Box Machine-Generated Text Detection, Wang et al., ACL, 2024
+- MA-LoT- Model-Collaboration Lean-based Long Chain-of-Thought Reasoning enhances Formal Theorem Proving, Ruida Wang, Pan, Rui, Yuxin Li, Jipeng Zhang, Yizhen Jia, Shizhe Diao, Renjie Pi, Junjie Hu, Tong Zhang, 29d80cec0115
+- MA-ProofBench- A Two-Tiered Evaluation of LLMs for Theorem Proving in Mathematical Analysis, MA-ProofBench- A Two-Tiered Evaluation of LLMs for, arXiv, 2026
+- Macaw- A Machine Code Toolbox for the Busy Binary Analyst, Analyst, arXiv, 2024
+- Machine-Checked Certificates for the Geometric Half of the Minimum Kochen-Specker Bound, of the Minimum Kochen–Specker Bound, unknown venue, 2026
+- Machine-Checked Dual-Write Recovery from a Commit Log, a Commit Log, unknown venue, 2026
+- Machine-Generated Text Localization, Zhang, Qin, Plummer, Findings of ACL, 2024
+- Machine-Generated, Machine-Checked Proofs for a Verified Compiler (Experience Report), Compiler (Experience Report), arXiv, 2026
+- Machine-Learned Premise Selection for Lean, Bartosz Piotrowski1 , Ramon Fernández Mir2 , and Edward Ayers3, unknown venue, 2023
+- Maestro Order- A Model-Agnostic Orchestration Harness, On Organizing Intelligence for Reliable Problem Solving, arXiv, 2026
+- Mage- Multi-Axis Evaluation of LLM-Generated Executable Game Scenes Beyond Compile-Pass Rate, Executable Game Scenes Beyond Compile-Pass Rate, arXiv, 2026
+- Magenta- Closing the Loop Between Mathematical Reasoning and Lean Verification, Joshua Ong Jun Leang1,2 , Haonan Li1 , Zheng Zhao3 , Xinyi Shang4, arXiv, 2026
+- Magnushammer- A Transformer-Based Approach to Premise Selection, Maciej Mikuła∗ Szymon Tworkowski∗ Szymon Antoniak∗, arXiv, 2023
+- MAGS- Multi-agent Auto-formalization Guarantees Safety for Agentic Outputs, Safety for Agentic Outputs, unknown venue, 2026
+- Maintaining a Library of Formal Mathematics, Floris van Doorn1[0000−0003−2899−8565], unknown venue, 2020
+- Manthan- A Data Driven Approach for Boolean Function Synthesis, Priyanka Golia1,2 , Subhajit Roy1 , and Kuldeep S. Meel2, arXiv, 2020
+- Matching Multiplications in Bit-Vector Formulas, Supratik Chakraborty1 , Ashutosh Gupta2 , and Rahul Jain2, arXiv, 2016
+- math-PVS- A Large Language Model Framework to Map Scientific Publications to PVS Theories, Map Scientific Publications to PVS Theories, unknown venue, 2023
+- MathAdv- What Theorem Provers Know, Reason, Formalize, and Generalize, Generalize, unknown venue, 2026
+- MathAtlas- A Benchmark for Autoformalization in the Wild, in the Wild, arXiv, 2026
+- MathConstraint- Automated Generation of Verified Combinatorial Reasoning Instances for LLMs, Combinatorial Reasoning Instances for LLMs, arXiv, 2026
+- MathCoPilot- An Interactive System for Human-AI Symbiotic Paradigm of Mathematical Research, Symbiotic Paradigm of Mathematical Research, arXiv, 2026
+- Mathematical Discovery in the Wild- AI-Guided Proofs in Banach Space Theory, contribute to mathematical research. In Banach space theory, AI sys-, arXiv, 2026
+- Mathematics with large language models as provers and verifiers, Hieu Le Duc, Leo Liberti, arXiv (Cornell University), 2025
+- Mathesis- Towards Formal Theorem Proving from Natural Languages, Natural Languages, arXiv, 2025
+- MathForm- Scaling Mathematical Autoformalization with Knowledge Retrieval and Verification-Guided Refinement, MathForm- Scaling Mathematical Autoformalization with, arXiv, 2026
+- MathlibLemma- Folklore Lemma Generation and Benchmark for Formal Mathematics, Xinyu Liu, Zixuan Xie, Amir Moeini, Claire Chen, Shuze Liu, Yu Meng, Aidong Zhang, Shangtong Zhang, arXiv (Cornell University), 2026
+- MathlibPR- Pull Request Merge-Readiness Benchmark for Formal Mathematical Libraries, Benchmark for Formal Mathematical Libraries, unknown venue, 2026
+- MATP-BENCH- Can MLLM Be a Good Automated Theorem Prover for Multimodal Problems-, Zhitao He♠ Zongwei Lyu♠ Dazhong Chen♣ Dadi Guo♠ Yi R. (May) Fung♠, arXiv, 2025
+- Measuring AI Slop in Text, Shaib et al., arXiv, 2025
+- Measuring the Privacy vs. Compatibility Trade-off in Preventing Third-Party Stateful Tracking, Jordan Jueckstock et al., WWW, 2022
+- Measuring What the Crawler Sees- Discovery Curves, Core Persistence, and Shell Dynamics in Longitudinal Web Crawls, Paris, Celikkanat, Foppiano, arXiv, 2026
+- Mechanism-level routing failure in LLMs over Lean-verified algebraic structures, over Lean-verified algebraic structures, arXiv, 2026
+- MechMath Agent Team- LLM Driven Agents for Mathematical Research, MechMath Agent Team- LLM Driven Agents for Mathemat-, arXiv, 2026
+- MechMath- Sorrifier-Driven Formal Decomposition Workflow for Automated Theorem Proving, MechMath- Sorrifier-Driven Formal Decomposition Workflow, arXiv, 2026
+- Memory-Safety Challenge Considered Solved- An In-Depth Study with All Rust CVEs, Hui Xu; Zhuangbin Chen; Mingshen Sun; Yangfan Zhou; Michael R. Lyu, ACM Transactions on Software Engineering and Methodology, 2021
+- MerLean-Prover- A Recursive Looping Harness for Lean 4 Theorem Proving, Jinzheng Li - 1 Zeru Zhu - 2 Yuanjie Ren - 3, unknown venue, 2026
+- Meta-Ctrl- Guaranteed Plan Generation by Decoupling Syntactic and Semantic Constraints, Decoupling Syntactic and Semantic Constraints, unknown venue, 2026
+- Meta-F- Proof Automation with SMT, Tactics, and Metaprograms, SMT, Tactics, and Metaprograms, arXiv, 2018
+- Metamodel-Guided Model Generation with Layered Constraints, Constraints, unknown venue, 2025
+- Methods for Formal Verification of Agent Skills- Three Layers Toward a Mechanically Checkable Capability-Containment Proof, Alfredo Metere, arXiv (Cornell University), 2026
+- Metrics That Write Themselves- Evolving an Evaluator from Its Own Blind Spots, Evolving an Evaluator from Its Own Blind Spots, arXiv, 2026
+- Milestones over Outcome- Unlocking Geometric Reasoning with Sub-Goal Verifiable Reward, January 9, 2026, arXiv, 2026
+- MiniF2F in Rocq- Automatic Translation Between Proof Assistants - A Case Study, Between Proof Assistants — A Case Study, arXiv, 2025
+- Minotaur- A SIMD-Oriented Synthesizing Superoptimizer, compilers. We created Minotaur- a superoptimizer for LLVM that uses program synthesis to improve its code, arXiv, 2023
+- MintHint- automated synthesis of repair hints, S. Kaleeswaran, Varun Tulsian, A. Kanade, A. Orso, International Conference on Software Engineering, 2013
+- MIRB- Mathematical Information Retrieval Benchmark, Benchmark, unknown venue, 2025
+- MirrorShard- Proof by Computational Reflection with Verified Hints, Reflection with Verified Hints, arXiv, 2013
+- Mission-Level Runtime Assurance for LLM-Assisted ISR Swarms over a Verification-Aware Fabric, LLM-Assisted ISR Swarms over a, arXiv, 2026
+- Mitigating False Positives in Static Memory Safety Analysis of Rust Programs via Reinforcement Learning, P. Akilesh; Léuson M. P. da Silva; F. Khomh; Sridhar Chimalakonda, arXiv.org, 2026
+- Mitigating hallucinations and omissions in LLMs for invertible problems- An application to hardware logic design automation, problems- An application to hardware logic design automation, unknown venue, 2025
+- Mizzle- A Complete Concurrent Incorrectness Logic for Preventing False Alarms in Agentic Bug Finding, Moine, Alexandre, Sam Westrick, Joseph Tassarotti, arXiv (Cornell University), 2026
+- ML + FV = $-heartsuit$- A Survey on the Application of Machine Learning to Formal Verification, Moussa Amrani, Lúcio, Levi, Adrien Bibal, arXiv (Cornell University), 2018
+- ML4PG in Computer Algebra verification, Jónathan Heras and Ekaterina Komendantskaya, arXiv, 2013
+- Modal Verification Patterns for Systems Software, Ismail Kuru, Colin S. Gordon, arXiv, 2025
+- Model Checking C Programs with Loops via k-Induction and Invariants, k -Induction and Invariants, arXiv, 2015
+- Model Checking in Bits and Pieces, Kedar S. Namjoshi, arXiv, 2013
+- Model Generation for Quantified Formulas- A Taint-Based Approach, A Taint-Based Approach, arXiv, 2018
+- Model-Driven Discipline for Multi-Agent LLMs- Requirement-to-Verification Generation of Traceable System Models, Ran Wei, Lei Zhu, Haochi Wang, Ruizhe Yang, Jiapeng Guan, Siyuan Ji, Yu Hu, Zhe Jiang, Xiangya, e49fd862ea90
+- Model-Guided Synthesis of Inductive Lemmas for FOL with Least Fixpoints, Least Fixpoints, arXiv, 2020
+- ModelForge- Using GenAI to Improve the Development of Security Protocols, Development of Security Protocols, arXiv, 2025
+- Modeling Reachability Types with Logical Relations- Semantic Type Soundness, Termination, Effect Safety, and Equational Theory, Semantic Type Soundness, Termination, Effect Safety, and, unknown venue, 2023
+- Models That Prove Their Own Correctness, Noga Amit∗ Shafi Goldwasser∗ Orr Paradise∗ Guy N. Rothblum∗, arXiv, 2024
+- Modular Control Plane Verification via Temporal Invariants, Timothy Alberdingk Thijm, Ryan Beckett, Aarti Gupta, David Walker, arXiv, 2022
+- Modular Formal Verification of Rust Programs with Unsafe Blocks, Nima Rahimi Foroushaani, Bart Jacobs, technical report, 2022
+- Modular information flow through ownership, Will Crichton Marco Patrignani Maneesh Agrawala, unknown venue, 2021
+- Modular specification and verification of closures in Rust, F. Wolff; Aurel Bílý; Christoph Matheja; P. Müller; Alexander J. Summers, Proc. ACM Program. Lang., 2021
+- Modular Verification of Autonomous Space Robotics, Marie Farrell, Rafael C. Cardoso, Louise A. Dennis, Clare Dixon, Michael Fisher, Georgios Kourtis, Alexei Lisitsa, Matt Luckcuck, Matt Webster, arXiv, 2019
+- Modular Verification of Concurrent Programs via Sequential Model Checking, Dan Rasin, Orna Grumberg, Sharon Shoham, arXiv, 2021
+- Modular Verification of Differential Privacy in Probabilistic Higher-Order Separation Logic, Higher-Order Separation Logic (Extended Version), unknown venue, 2026
+- Modular Verification of Heap Reachability Properties in Separation Logic, Arshavir Ter-Gabrielyan, Alexander J. Summers, Peter Müller, arXiv, 2019
+- Modular Verification of Interrupt-Driven Software, Chungha Sung, Markus Kusano, Chao Wang, arXiv, 2017
+- Modular Verification of Recursive Programs, Krzysztof R. Apt, Frank S. de Boer, Ernst-Rüdiger Olderog, arXiv, 2009
+- Modularity, Code Specialization, and Zero-Cost Abstractions for Program Verification, for Program Verification, arXiv, 2021
+- Monotonic Reference-Free Refinement for Autoformalization, Autoformalization, arXiv, 2026
+- More Claims, Less Evidence- Bounded Verification of AI-Generated Digital Knowledge Artifacts, Feliks Bańka, Jarosław A. Chudziak, arXiv, 2026
+- Mostly Automatic Translation of Language Interpreters from C to Safe Rust, Bo Wang, Brandon Paulsen, Joey Dodds, Daniel Kroening, Umang Mathur, Prateek Saxena, arXiv, 2026
+- MoVer- Motion Verification for Motion Graphics Animations, Jiaju Ma, Maneesh Agrawala, arXiv, 2025
+- Moving the Mean Toward the Known Good, Not Beyond It- What Inference-Time Interventions and Weight Consolidation Buy in Open-Ended Generation, What Inference-Time Interventions and Weight Consolidation, unkn, 12580826e277
+- MPS-Prover- Advancing Stepwise Theorem Proving by Multi-Perspective Search and Data Curation, MPS-Prover- Advancing Stepwise Theorem Proving by Multi-, arXiv, 2025
+- MSC-180- A Benchmark for Automated Formal Theorem Proving from Mathematical Subject Classification, Sirui Li, Wangyue Lu, Xiaorui Shi, Ke Weng, unknown venue, 2025
+- MSWasm- Soundly Enforcing Memory-Safe Execution of Unsafe Code, Unsafe Code, unknown venue, 2022
+- Multi-agent Autoformalization of Tensor Network Theory, Sirui Lu,1, 2 Erickson Tjoa,1, 2 and J. Ignacio Cirac1, 2, arXiv, 2026
+- Multi-Aspect Runtime Verification for Simulation-Based V&V of LLM-Enabled Autonomous Agents, Simulation-Based V&V, arXiv, 2026
+- Multi-Label Approaches to Web Genre Identification, Vedrana Vidulin, Mitja Luštrek, Matjaž Gams, JLCL, 2009
+- Multi-Label Approaches to Web Genre Identification, Vedrana Vidulin, Mitja Luštrek, Matjaž Gams, JLCL, 2009
+- Multi-Threaded Software Model Checking via Parallel Trace Abstraction Refinement, Parallel Trace Abstraction Refinement, arXiv, 2025
+- Multimodal Web Page Segmentation Using Self-organized Multi-objective Clustering, Srivatsa Ramesh Jayashree, Gaël Dias, Judith Jeyafreeda Andrew, Sriparna Saha, Fabrice Maurel, Stéphane Ferrari, TOIS, 2022
+- Multimodal Web Page Segmentation Using Self-organized Multi-objective Clustering, Srivatsa Ramesh Jayashree, Gaël Dias, Judith Jeyafreeda Andrew, Sriparna Saha, Fabrice Maurel, Stéphane Ferrari, TOIS, 2022
+- Multiple Analyses, Requirements Once- simplifying testing & verification in automotive model-based development, Philipp Berger, Johanna Nellen, Joost-Pieter Katoen, Erika Abraham, Md Tawhid Bin Waez, Thomas, d775acc9802a
+- Multiple Query Satisfiability of Constrained Horn Clauses, Emanuele De Angelis, Fabio Fioravanti, Alberto Pettorossi, Maurizio Proietti, arXiv, 2022
+- MUSTARD- Mastering Uniform Synthesis of Theorem and Proof Data, Yinya Huang1,6 Xiaohan Lin2 Zhengying Liu3† Qingxing Cao2† Huajian Xin2, unknown venue, 2024
+- Mythos and the Unverified Cage- Z3-Based Pre-Deployment Verification for Frontier-Model Sandbox Infrastructure, Dominik Blain, arXiv, 2026
+- NanoProof- Open and Efficient Automated Theorem Proving in Lean 4, Theorem Proving in Lean 4, arXiv, 2026
+- Natural Hoare Logic- Towards formal verification of programs from logical forms of natural language specifications, Jayaraj Poroor, arXiv (Cornell University), 2021
+- Natural Language Specifications in Proof Assistants, Assistants, unknown venue, 2022
+- Natural Language to First-Order Logic LLM-based Autoformalization, Andrea Brunello1 Cristian Curaba1 Luca Geatti1, arXiv, 2026
+- Natural Language Translation of Formal Proofs through Informalization of Proof Steps and Recursive Summarization along Proof Structure, Proof Steps and Recursive Summarization along Proof Structure, unknown venue, 2025
+- Natural Synthesis- Outperforming Reactive Synthesis Tools with Large Reasoning Models, Tools with Large Reasoning Models, arXiv, 2026
+- Nazrin- An Atomic Neural Proof Automation Tactic in Lean 4, Nazrin- An Atomic Neural Proof Automation Tactic, unknown venue, 2026
+- NCCLbpf- Verified, Composable Policy Execution for GPU Collective Communication, for GPU Collective Communication, unknown venue, 2026
+- NEBULA- A Language - Independent Specification for Opaque Rotating Refresh Tokens, Matteo Teodori, semantic_scholar, 2026
+- Neighborhood watch for Internet Routing- Can we improve the robustness of Internet Routing today?, Georgos Siganos, Michalis Faloutsos
+- Neural Network Verification with Proof Production, Omri Isac, Clark Barrett, Min Zhang, Guy Katz, arXiv, 2022
+- Neural Theorem Proving- Generating and Structuring Proofs for Formal Verification, Neural Theorem Proving- Generating and Structuring Proofs, unknown venue, 2025
+- Neuro Symbolic Reasoning for Planning- Counterexample Guided Inductive Synthesis using Large Language Models and Satisfiability Solving, Sumit Kumar Jha, Susmit Jha, Patrick Lincoln, Nathaniel D. Bastian, Al, 77496b7826b5
+- Neuro-Symbolic Generation and Validation of Memory-Aware Formal Function Specifications, Liao Zhang, Tong Chen, Xiwei Wu, Qi Liu, Xiyu Zhai, Xinqi Wang, Qinxiang Cao, arXiv (Cornell University), 2026
+- Neuro-Symbolic Integration Brings Causal and Reliable Reasoning Proofs, Sen Yang 1 2 Xin Li 2 ‡ Leyang Cui Lidong Bing 3 Wai Lam 1, unknown venue, 2025
+- Neuro-symbolic PRM- Enhancing Scientific Reasoning via Structured Traces and Symbolic Verification, via Structured Traces and Symbolic Verification, unknown venue, 2026
+- Neuro-Symbolic Proof-of-Vulnerability Generation with Open-Weight Models, Yu Nong; Haipeng Cai, arXiv (Cornell University), 2026
+- Neuro-Symbolic Reasoning for Vulnerability Detection, Detection, arXiv, 2026
+- Neuro-Symbolic Software Verification- Hyper-charging Local Language Models with Symbolic Reasoning at Scale, Muhammad A. A. Pirzada, Julian Parsert, Weiqi Wang, Konstantin Korovin, Lucas C. Cordeiro, arXiv (, c6eae2a61da3
+- Neuro-Symbolic Verification on Instruction Following of LLMs, Yiming Su1 - , Kunzhao Xu2 - , Yanjie Gao3† , Fan Yang3, unknown venue, 2026
+- NeuroCodeBench- a plain C neural network benchmark for software verification, Edoardo Manino, Rafael Sá Menezes, Fedor Shmarov, Lucas C. Cordeiro, arXiv, 2023
+- NeuroNL2LTL- A Neurosymbolic Framework for Natural Language Translation of Linear Temporal Logic, Natural Language Translation of Linear Temporal, unknown venue, 2026
+- NeuroProlog- Multi-Task Fine-Tuning for Neurosymbolic Mathematical Reasoning via the Cocktail Effect, Neurosymbolic Mathematical Reasoning via the, unknown venue, 2026
+- Neurosymbolic Auditing of Natural-Language Software Requirements, Software Requirements, unknown venue, 2026
+- Neurosymbolic Language Reasoning as Satisfiability Modulo Theory, Satisfiability Modulo Theory, unknown venue, 2026
+- NeuroSynt- A Neuro-symbolic Portfolio Solver for Reactive Synthesis, Reactive Synthesis, arXiv, 2024
+- Never Stop Thinking- Continuous-Time Language Agents, Continuous-Time Language Agents, unknown venue, 2026
+- Never the Number- Structural Abstention for AI Systems Whose Answers Are Consumed as Fact, Systems Whose Answers Are Consumed as Fact, unknown venue, 2026
+- Next Steps in LLM-Supported Java Verification, Samuel Teuber Bernhard Beckert, arXiv, 2025
+- Next-Token Prediction Task Assumes Optimal Data Ordering for LLM Training in Proof Generation, Training in Proof Generation, unknown venue, 2024
+- Nidus- Externalized Reasoning for AI-Assisted Engineering, for AI-Assisted Engineering, unknown venue, 2026
+- NIL- Learning Nonlinear Interpolants, Mingshuai Chen1,2(B) , Jian Wang1,2 , Jie An3 , Bohua Zhan1,2(B), arXiv, 2019
+- NKI-Agent- Domain-Specific Fine-Tuning and Agentic Tool Use for Neuron Kernel Generation, for Neuron Kernel Generation, unknown venue, 2026
+- NL2AGBench- Benchmarking LLM Auto-Formalization for AlphaGeometry, Auto-Formalization for AlphaGeometry, unknown venue, 2026
+- NL2LOGIC- AST-Guided Translation of Natural Language into First-Order Logic with Large Language Models, First-Order Logic with Large Language Models, unknown venue, 2026
+- NL2SpaTiaL- Generating Geometric Spatio-Temporal Logic Specifications from Natural Language for Manipulation Tasks, Specifications from Natural Language for Manipulation Tasks, unknown venue, 2025
+- No Accidental Software Agent First Canonical Code for Human Code Entropy Reduction and 30 to 500 times Lower Frontier Model Requirements, Agent-First Canonical Code for Human-Code, unknown venue, 2026
+- No Certificate, No Execution- Certified Traces as a Foundation for Trustworthy AI Agents, Foundation for Trustworthy AI Agents, unknown venue, 2026
+- No More Translation at Runtime- LLM-Empowered Static Binary Translation, Static Binary Translation, unknown venue, 2026
+- Nonlinear Craig Interpolant Generation, Ting Gan1 , Bican Xia2(B) , Bai Xue3,4 , Naijun Zhan3,4(B), unknown venue, 2020
+- NormWorlds-CF- Solver-Verified Counterfactual Normative Reasoning with Metamorphic-Relation GRPO, with Metamorphic-Relation GRPO, unknown venue, 2026
+- Not All Invariants Are Equal- Curating Training Data to Accelerate Program Verification with SLMs, Verification with SLMs, arXiv, 2026
+- Not Self-Decidable- LLMs Cannot Draw the Boundary of What an Agent Verifier Can Check, of What an Agent Verifier Can Check, arXiv, 2026
+- Novel tree-search method for synthesizing SMT strategies, Novel tree-search method for synthesizing SMT strategies, unknown venue, 2025
+- NuRV- A nuXmv Extension for Runtime Verification, Verification, unknown venue, 2019
+- O-Forge- An LLM + Computer Algebra Framework for Asymptotic Analysis, Analysis, arXiv, 2025
+- ObSynth- An Interactive Synthesis System for Generating Object Models from Natural Language Specifications, Gu, Alex; Tamara Mitrovska; Daniela Velez; Jacob Andreas; Armando Solar-Lezama, arXiv (Cornell University), 2022
+- On Automated Lemma Generation for Separation Logic with Inductive Definitions, Constantin Enea, Mihaela Sighireanu, Zhilin Wu, arXiv, 2015
+- On Compositional Learning Behaviours in Formal Mathematics, Kevin Yandoka Denamganaı̈ 1, unknown venue, 2026
+- On Counterexample Guided Quantifier Instantiation for Synthesis in CVC4, Andrew Reynolds, Morgan Deters, Viktor Kuncak, Cesare Tinelli, Clark Barrett, arXiv, 2015
+- On Deciding Local Theory Extensions via E-matching, Kshitij Bansal1 , Andrew Reynolds2 , Tim King3 , Clark Barrett1 , and Thomas Wies1, arXiv, 2015
+- On Integrating Deductive Synthesis and Verification Systems, Etienne Kneuss, Viktor Kuncak, Ivan Kuraj, Philippe Suter, arXiv, 2013
+- On Reasoning-Centric LLM-based Automated Theorem Proving, Theorem Proving, arXiv, 2026
+- On Reducing Linearizability to State Reachability, Ahmed Bouajjani1 , Michael Emmi2 , Constantin Enea1 , and Jad Hamza1, arXiv, 2015
+- On Repair with Probabilistic Attribute Grammars, Manos Koukoutos, M. Raghothaman, Etienne Kneuss, Viktor Kunčak, arXiv.org, 2017
+- On Some Problems from the Kourovka Notebook, In this paper we present solutions to eight of its problems. We construct a group with exactly two, unknown venue, 2026
+- On the Almost-Sure Termination of Probabilistic Counter Programs, of Probabilistic Counter Programs, unknown venue, 2025
+- On the Reliability and Explainability of Language Models for Program Generation, Program Generation, arXiv, 2023
+- On the structure and application of BGP policy Atoms, Yehuda Afek, Omer Ben-Shalom, Anat Bremler-Barr
+- On Verifiable Legal Reasoning- A Multi-Agent Framework with Formalized Knowledge Representations, Albert Sadowski Jarosław A. Chudziak, unknown venue, 2025
+- Online Verification of Language Model Responses Under Cost Constraints, Erfan Hajihashemi, Yanning Shen, arXiv, 2026
+- Ontology-to-tools compilation for executable semantic constraint enforcement in LLM agents, Preprint Cambridge Centre for Computational Chemical Engineering ISSN 1473 – 4273, unknown venue, 2026
+- OpenBSD formal driver verification with SeL4, Adriana Nicolae, Paul Irofti, Ioana Leustean, arXiv, 2023
+- OpenJML- Software verification for Java 7 using JML, OpenJDK, and Eclipse, David R. Cok, arXiv, 2014
+- OpenProver- Agentic and Interactive Theorem Proving with Lean 4, Theorem Proving with Lean 4, unknown venue, 2026
+- Operator Packages, Proposer Strength, and Construction-Family Plateaus in Office-Scale Verified Search, Construction-Family Plateaus in, unknown venue, 2026
+- Opt-Verifier- Unleashing the Power of LLMs for Optimization Modeling via Dual-Side Verification, Haoyang Liu, Jie Wang, Boxuan Niu, Xiongwei Han, Yian Xu, Mingxuan Ye, Zijie Geng, Fangzhou Zhu, Tao Zhong, Mi, 9d080b9f0e09
+- OptiLoop- Coordination-in-the-Loop Verification and Repair for LLM-Generated Optimization Agents, for LLM-Generated Optimization Agents, unknown venue, 2026
+- Optimization of Lyapunov Invariants in Verification of Software Systems, Mardavij Roozbehani, Alexandre Megretski, Eric Feron, arXiv, 2011
+- OptiRepair- Closed-Loop Diagnosis and Repair of Supply Chain Optimization Models with LLM Agents, Supply Chain Optimization Models with LLM Agents, arXiv, 2026
+- OptiSkill- A Hierarchical and Evolving SkillBank for LLM-Based Optimization Modeling, Optimization Modeling, unknown venue, 2026
+- OptProver- Bridging Olympiad and Optimization through Continual Training in Formal Theorem Proving, OptProver- Bridging Olympiad and Optimization, unknown venue, 2026
+- ORBIT- Guided Agentic Orchestration for Autonomous C-to-Rust Transpilation, Muhammad Farrukh; Baris Coskun; Tapti Palit; M. Polychronakis, arXiv.org, 2026
+- Orchestrating LLM Agents for Scientific Research- A Pilot Study of Multiple Choice Question (MCQ) Generation and Evaluation, A Pilot Study of Multiple Choice Question (MCQ), arXiv, 2026
+- OSFoundry- Building and Evolving Operating Systems with Specification-Guided Agents, Specification-Guided Agents, unknown venue, 2026
+- OSVAuto- automatic proofs about functional specifications in OS verification, Yulun Wu1 , Bican Xia1 , Jiale Xu2,3 , Bohua Zhan4 , and Tianqi Zhao5, arXiv, 2024
+- Overapproximation of Non-Linear Integer Arithmetic for Smart Contract Verification, Petra Hozzová, Jaroslav Bendík, Alexander Nutz, Yoav Rodeh, arXiv, 2024
+- Overcoming Restraint- Composing Verification of Foreign Functions with Cogent, Louis Cheung, Liam O'Connor, Christine Rizkallah, arXiv, 2021
+- Owi- Performant Parallel Symbolic Execution Made Easy, an Application to WebAssembly, Léo Andrès, Filipe Marques, Arthur Carcano, Pierre Chambart, José Fragoso Santos, Jean-Christophe Filliâtre, The Art Scie, 901bf9f9a681
+- Owicki-Gries Reasoning for C11 Programs with Relaxed Dependencies (Extended Version), Daniel Wright1 , Mark Batty1 , and Brijesh Dongol2, arXiv, 2021
+- Ownership in low-level intermediate representation, Siddharth Priya; Arie Gurfinkel, Formal Methods in Computer-Aided Design, 2024
+- Ownership Types for Verification of Programs with Pointer Arithmetic, Izumi Tanaka, Ken Sakayori, Naoki Kobayashi, arXiv, 2023
+- Oxide- The Essence of Rust, Aaron Weiss, Olek Gierczak, Daniel Patterson, Amal Ahmed, arXiv, 2019
+- P$^{3}$- Joint Program-and-Proof Planning for Verified Code Generation, Zenan Li, Ziran Yang, Peiyang Song, Zhaoyu Li, Kaiyu Yang, arXiv (Cornell University), 2026
+- PA-Boot- A Formally Verified Authentication Protocol for Multiprocessor Secure Boot, Zhuoruo Zhang, Rui Chang, Mingshuai Chen, Wenbo Shen, Chenyang Yu, Huang, He, Qinming Dai, Yongwang Zhao, arXiv (Cornell U, 52df608b752a
+- PAC Learning-Based Verification and Model Synthesis, Yu-Fang Chen, Chiao Hsieh, Ondřej Lengál, Tsung-Ju Lii, Ming-Hsien Tsai, Bow-Yaw Wang, Farn Wang, arXiv, 2015
+- PairCoder++- Pair Programming as a Universal Paradigm for Verified Code-Driven Multimodal and Structured-Artifact Generation, Code-Driven Multimodal and Structured-Artifact Generation, unknown venue, 2026
+- PAL-M- Property Attestation for Large Generative Models, Prach Chantasantitam1 , Adam Ilyas Caulfield1 , Vasisht Duddu1 , Lachlan J. Gunn2 , N. Asokan1,3, unknown venue, 2026
+- PALM- Synergizing Program Analysis and LLMs to Enhance Rust Unit Test Coverage, Bei Chu, Yang Feng, Kui Liu, Hange Shi, Zifan Nan, Zhaoqiang Guo, Baowen Xu, arXiv, 2025
+- PaMpeR- Proof Method Recommendation System for Isabelle-HOL, for Isabelle-HOL, unknown venue, 2018
+- PanicFI- An Infrastructure for Fixing Panic Bugs in Real-World Rust Programs, Yunbo Ni; Zixi Liu; Yang Feng; Runtao Chen; Baowen Xu, ACM Transactions on Software Engineering and Methodology, 2026
+- Pantograph- A Machine-to-Machine Interaction Interface for Advanced Theorem Proving, High Level Reasoning, and Data Extraction in Lean 4, Interface for Advanced Theorem Proving, High, unknown venue, 2024
+- Parametrized Invariance for Infinite State Processes, Infinite State Processes, arXiv, 2013
+- Pareto Optimal Code Generation, Gabriel Orlanski 1 Nicholas Roberts 1 Aws Albarghouthi 1 Frederic Sala 1, unknown venue, 2025
+- Parsel🦆- Algorithmic Reasoning with Language Models by Composing Decompositions, Models by Composing Decompositions, unknown venue, 2022
+- Partial Automation of Verification Condition Proving for Reflex Programs (Draft), Artyom Ishchenko, Igor Anureev, arXiv, 2026
+- Partial Contracts Suffice- Sound, LLM-Inferred Regression Verification, Regression Verification, unknown venue, 2026
+- PatchOptic for Shared-State LLM Workflows with Projected Views and Verified Structured Updates, and Verified Structured Updates, arXiv, 2026
+- PatchPilot- A Cost-Efficient Software Engineering Agent with Early Attempts on Formal Verification, Hongwei Li, Yuheng Tang, Shiqi Wang, Wenbo Guo, arXiv (Cornell University), 2025
+- Path2Spec- Path-Aware Specification Generation via Large Language Models, Dan Huang, Zhensu Sun, Huihui Huang, Jinfeng Jiang, Xiaofei Xie, Yintong Huo, David Lo, arXiv (Cornell University), 2026
+- PBLean- Pseudo-Boolean Proof Certificates for Lean 4, Stefan Szeider, unknown venue, 2026
+- PCRLLM- Proof-Carrying Reasoning with Large Language Models under Stepwise Logical Constraints, Tinghui Li, Pei Wang, Hongzheng Wang Christian Hahm, Matteo Spatola, J. Y. Shi, arXiv (Cornell University), 2025
+- PDDLCoder- Agentic PDDL Generation for LLM-Assisted Symbolic Planning, Veit Laule Jiangtao Shuai, unknown venue, 2026
+- PDE-Controller- LLMs for Autoformalization and Reasoning of PDEs, Mauricio Soroco, Jialin Song, Meng-Zhou Xia, Kye Emond, Weiran Sun, Wuyang Chen, International Conference on Machine Learning, 2025
+- Pencil Puzzle Bench- A Benchmark for Multi-Step Verifiable Reasoning, Reasoning, unknown venue, 2026
+- PERCIVAL - Making In-Browser Perceptual Ad Blocking Practical with Deep Learning, Din et al., USENIX ATC, 2020
+- Permission-Based Separation Logic for Multithreaded Java Programs, Vol. 11(1-2)2015, pp. 1–66 Submitted Oct. 17, 2012, unknown venue, 2014
+- PermRust- A Token-based Permission System for Rust, Lukas Gehring, Sebastian Rehms, Florian Tschorsch, arXiv, 2025
+- Pessimistic Verification for Open Ended Math Questions, Yanxing Huang, Zihan Tang, Zejin Lin, Peng Li, Yang Liu, arXiv, 2025
+- Petri Nets-based Methods on Automatically Detecting for Concurrency Bugs in Rust Programs, Kaiwen Zhang, Guanjun Liu, arXiv, 2022
+- Physics as the label for measuring and correcting materials reasoning in multimodal models, Physics as the label for measuring and, arXiv, 2026
+- Physics-Audited Agentic Discovery in Scientific Machine Learning, Diab W. Abueidda1,2 - , Bilal Ahmed1 , Panos Pantidis1 , Mostafa E. Mobasher1†, unknown venue, 2026
+- PhysProver- Advancing Automatic Theorem Proving for Physics, Hanning Zhang-1 , Ruida Wang-1 , Rui Pan-1 , Wenyuan Wang-2, unknown venue, 2026
+- PinChecker- Identifying Unsound Safe Abstractions of Rust Pinning APIs, Yuxuan Dai; Yang Feng, International Conference on Software Quality, Reliability and Security, 2025
+- Pip-MPU- Formal Verification of an MPU-Based Separationkernel for Constrained Devices, Nicolas Dejon; Chrystel Gaber; Gilles Grimaud, International Journal of Embedded Systems and Applications, 2023
+- Pipeline Denotational Design- Correct-by-Construction Data Pipelines at Zero Cost, Pipelines at Zero Cost, arXiv, 2026
+- Pipeline for Verifying LLM-Generated Mathematical Solutions, Varvara Sazonova∗, Dmitri Shmelkin†, Stanislav Kikot‡, Vasily Motolygin§, arXiv, 2026
+- PKind- A parallel k-induction based model checker, Temesghen Kahsai Cesare Tinelli, arXiv, 2011
+- Planning in the LLM Era- Building for Reliability and Efficiency, Michael Katz, Harsha Kokel, Kavitha Srinivas, Shirin Sohrabi, arXiv, 2026
+- Plans You Can Check- Verifier-Grounded Learning of an Open-Weight Planner for Executable Video-Editing, of an Open-Weight Planner for Executable Video-Editing, unknown venue, 2026
+- PML 2 - Integrated Program Verification in ML, Rodolphe Lepigre, arXiv, 2019
+- PoC-Gym- Towards More Reliable LLM-Assisted Proof-of-Concept Exploit Generation, Proof-of-Concept Exploit Generation, unknown venue, 2026
+- PolicyKG- An Agentic LLM Pipeline for Translating Institutional Policies into SHACL Knowledge Graphs, Translating Institutional Policies into SHACL, unknown venue, 2026
+- Politeness and Stable Infiniteness- Stronger Together, Together, arXiv, 2021
+- Polynomial invariants by linear algebra, Steven de Oliveira1, Saddek Bensalem2 , Virgile Prevosto1, arXiv, 2016
+- PolyQEnt- A Polynomial Quantified Entailment Solver, Solver, arXiv, 2024
+- PolyVer- A Compositional Approach for Polyglot System Modeling and Verification, Pei-Wei Chen; S. Lin; Adwait Godbole; Ramneet Singh; Elizabeth Polgreen; Edward A. Lee; S. Seshia, Formal Methods in Computer, aaecf462d2f3
+- Position- Certified Correctness in Neural Constraint Reasoning Requires Symbolic Integration, Symbolic Integration, unknown venue, 2026
+- Position- Natural Language Should Not Fully Replace Formal Languages, Eitan Wagner, Elisha Rosensweig, Omri Abend, arXiv (Cornell University), 2026
+- POSTCONDBENCH- Benchmarking Correctness and Completeness in Formal Postcondition Inference, Formal Postcondition Inference, arXiv, 2026
+- PPDL- LLM-Based Flows as Probabilistic Programs, Louis Mandel 1 Guillaume Baudart 2 Mandana Vaziri 1 Martin Hirzel 1, unknown venue, 2026
+- Practical Deductive Verification of OCaml Programs (Extended Version), Mário Pereira, arXiv, 2024
+- Practical Formal Verification for MLIR Programs, Emily Tucker; Louis-Noël Pouchet; Erika Hunhoff; Stephen Neuendorffer; Erwei Wang, arXiv (Cornell University), 2026
+- Practical Range Refinement Types with Inference, Valentin Aebi, Carlo A. Furia, arXiv (Cornell University), 2026
+- Practical Rely-Guarantee Verification of an Efficient Lock for seL4 on Multicore Architectures, Efficient Lock for seL4 on Multicore Architectures, arXiv, 2024
+- Pragmatic Uses of AI in Formal Methods–Based Railway Projects- Early Lessons and Perspectives (Extended Abstract), Thierry Lecomte, Dalay Almeida, Norman Maury, Lecture notes in computer science, 2026
+- Precise but Uncoupled- Reviewer Precision Does Not Guarantee Critique Uptake in Multi-Agent Math Reasoning, Guarantee Critique Uptake in Multi-Agent Math, unknown venue, 2026
+- Precise Reasoning about Container-Internal Pointers with Logical Pinning, with Logical Pinning, unknown venue, 2025
+- Precondition Inference via Partitioning of Initial States, Partitioning of Initial States, arXiv, 2018
+- Predicate Abstraction for Linked Data Structures, for Linked Data Structures, arXiv, 2015
+- Predicate Pairing for Program Verification, Emanuele De Angelis, Fabio Fioravanti, Alberto Pettorossi, Maurizio Proietti, arXiv, 2017
+- Predicate Subtypes in VerCors, Tycho Dubbeling, Marieke Huisman, Ömer Şakar, Electronic Proceedings in Theoretical Computer Science, 2026
+- Predictable Verification using Intrinsic Definitions, Adithya Murali, Cody Rivera, P. Madhusudan, arXiv, 2024
+- Predicting Rankings of Software Verification Competitions, Mike Czech, Eyke Hüllermeier, Marie-Christine Jakobs, Heike Wehrheim, arXiv, 2017
+- Predicting SMT Solver Performance for Software Verification, Andrew Healy Rosemary Monahan James F. Power, arXiv, 2017
+- PrefixGuard- Online Failure Warning and Trace-Grounded Diagnosis for LLM Agents, Trace-Grounded Diagnosis for LLM Agents, unknown venue, 2026
+- Preguss- It Analyzes, It Specifies, It Verifies, [Position Paper], unknown venue, 2025
+- Premise Order Matters in Reasoning with Large Language Models, Premise Order Matters in Reasoning with, arXiv, 2024
+- Premise Selection for a Lean Hammer, Thomas Zhu1,- , Joshua Clune1,-, unknown venue, 2025
+- Premise Selection for Mathematics by Corpus Analysis and Kernel Methods, Premise Selection for Mathematics by, unknown venue, 2011
+- Premise-Augmented Reasoning Chains Improve Error Identification in Math reasoning with LLMs, in Math Reasoning with LLMs, unknown venue, 2025
+- Primrose- Selecting Container Data Types by their Properties, Xueying Qin; Liam O'Connor; Michel Steuwer, The Art, Science, and Engineering of Programming, 2022
+- Principles for Verification Tools- Separation Logic, Brijesh Dongol, Victor B. F. Gomes, Georg Struth, arXiv, 2014
+- PRO-V-R1- Reasoning Enhanced Programming Agent for RTL Verification, Yujie Zhao, Zhijing Wu, Boqin Yuan, Zhongming Yu, Hejia Zhang, Wentao Ni, Chia-Tung Ho, Haoxing Ren, Jishen Zhao, arXiv, 2025
+- Probabilistic Guarantees for Reducing Contextual Hallucinations in LLMs, Hallucinations in LLMs, unknown venue, 2026
+- Probabilistic Rely-guarantee Calculus, Annabelle McIver a Tahiry Rabehaja a Georg Struth b, arXiv, 2014
+- Problem Reductions at Scale- Agentic Integration of Computationally Hard Problems, Xianchuang Pan; Shi-Wen An; Jin-Guo Liu, arXiv.org, 2026
+- Procedural Refinement by LLM-driven Algorithmic Debugging for ARC-AGI-2, Debugging for ARC-AGI-2, unknown venue, 2026
+- Process-Verified Reinforcement Learning for Theorem Proving via Lean, Minsu Kim Se-Young Yun, arXiv, 2026
+- Product Programs in the Wild- Retrofitting Program Verifiers to Check Information Flow Security, Marco Eilers, Severin Meier, Péter Müller, Lecture notes in computer science, 2021
+- Products of Recursive Programs for Hypersafety Verification (Extended Version), Ruotong Cheng, Azadeh Farzan, arXiv, 2025
+- Program Analysis with Local Policy Iteration, Egor George Karpenkov, David Monniaux, Philipp Wendler, arXiv, 2015
+- Program Synthesis in Saturation, Petra Hozzová1 ( ), Laura Kovács1 , Chase Norman2 , and Andrei, arXiv, 2024
+- Program Verification via Predicate Constraint Satisfiability Modulo Theories, Hiroshi Unno, Yuki Satake, Tachio Terauchi, Eric Koskinen, arXiv, 2020
+- Programmers Are Poor and Overconfident Judges of LLM-Generated Assertions, LLM-Generated Assertions, unknown venue, 2026
+- Programming with permissions in Mezzo, François Pottier Jonathan Protzenko, unknown venue, 2013
+- Progress in Formalizing Sphere Packing in Dimension 8, Dimension 8, arXiv, 2026
+- Progress on Software Verification- SV-COMP 2022, Dirk Beyer B, unknown venue, 2022
+- Project Prometheus- Bridging the Intent Gap in Agentic Program Repair via Reverse-Engineered Executable Specifications, Program Repair, unknown venue, 2026
+- Projectional Decoding- Towards Semantic-Aware LLM Generation, Boqi Chen José Antonio Hernández López Aren A. Babikian, unknown venue, 2026
+- PrologMCP- A Standardized Prolog Tool Interface for LLM Agents, Agents, arXiv, 2026
+- PROMISE- Proof Automation as Structural Imitation of Human Reasoning, Youngjoo Ahn, Sangyeop Yeo, Gijung Im, et al., arXiv, 2026
+- Proof Flow- Preliminary Study on Generative Flow Network Language Model Tuning for Formal Reasoning, Ho, Matthew, Vincent Zhu, Xiaoyin Chen, Moksh Jain, Nikolay Malkin, Zhang, Edwin, arXiv (Cornell University), 2024
+- Proof Minimization in Neural Network Verification, Omri Isac, Idan Refaeli, Haoze Wu, Clark Barrett, Guy Katz, arXiv, 2025
+- Proof of Thought - Neurosymbolic Program Synthesis allows Robust and Interpretable Reasoning, Synthesis allows Robust and Interpretable Reasoning, arXiv, 2024
+- Proof Strategy Extraction from LLMs for Enhancing Symbolic Provers, Enhancing Symbolic Provers, arXiv, 2025
+- Proof-Based Synthesis of Sorting Algorithms Using Multisets in Theorema, Using Multisets in Theorema, arXiv, 2019
+- Proof-Carrying Certificates for LLM Pipelines- A Trust-Boundary Architecture, A Trust-Boundary Architecture, arXiv, 2026
+- Proof-Carrying Cognition- Closing the Verification Gap with Reality-Settled Reward, Closing the Verification Gap with Reality-Settled Reward, arXiv, 2026
+- Proof-Guided Underapproximation Widening for Bounded Model Checking, Prantik Chatterjee; Jaydeepsinh Meda; Akash Lal; Subhajit Roy, Lecture notes in computer science, 2022
+- Proof-Pattern Recognition and Lemma Discovery in ACL2, Jónathan Heras1 , Ekaterina Komendantskaya1 , Moa Johansson2 , and Ewen, unknown venue, 2013
+- Proof-Refactor- Refactoring Generated Formal Proofs into Modular Artifacts, Yiming Fu, Peixuan Liu, Zichen Wang, Kun Yuan, arXiv (Cornell University), 2026
+- Proof2Silicon- Prompt Repair for Verified Code and Hardware Generation via Reinforcement Learning, Hardware Generation via Reinforcement Learning, unknown venue, 2025
+- ProofCompass- Enhancing Specialized Provers with LLM Guidance, Nicolas Wischermann 1 Claudio Mayrink Verdun 2 Gabriel Poesia 3 Francesco Noseda 1, arXiv, 2025
+- ProofCouncil- An LLM Agent for Solving Open Mathematical Problems, Mathematical Problems, arXiv, 2026
+- ProofEvolve- Neuro-Symbolic Evolution for Formal Automated Theorem Proving, Automated Theorem Proving, unknown venue, 2026
+- ProofGap- Benchmarking Step-Level Formal Reasoning with Local Obligations Derived from Natural-Language Solutions, Lihan Xie1,2 Zhicheng Hui1 Yingjun Lan1, unknown venue, 2026
+- ProofNet++- A Neuro-Symbolic System for Formal Proof Verification with Self-Correction, Proof Verification with Self-Correction, arXiv, 2025
+- ProofOptimizer- Training Language Models to Simplify Proofs without Human Demonstrations, Simplify Proofs without Human Demonstrations, arXiv, 2025
+- ProofSketcher- Hybrid LLM + Lightweight Proof Checker for Reliable Math-Logic Reasoning, Checker for Reliable Math-Logic Reasoning, arXiv, 2026
+- ProofVerifier- A Scalable, Diversity-Driven Framework for Natural-Language Proof Verification, Haotong Yang, Zitong Wang, Shijia Kang, Siqi Yang, Wenkai Yu, Xu Niu, Yike Sun, Yi Hu, Zhouchen Lin, Muhan Zhang, 6dfcd058a63f
+- Property-based Polynomial Invariant Generation using Sums-of-Squares Optimization, using Sums-of-Squares Optimization, arXiv, 2015
+- Property-Guided LLM Program Synthesis for Planning, for Planning, unknown venue, 2026
+- Prophecy-Based Automated Verification of Message-Passing Programs, Takashi Nagatomi et al., arXiv, 2026
+- Propose, Solve, Verify- Self-Play Through Formal Verification, Alex Wilf; Pranjal Aggarwal; Bryan Parno; Daniel Fried; Louis-Philippe Morency; Paul Pu Liang; Sean Welleck, arXiv, 2025
+- Propose, Solve, Verify: Self-Play Through Formal Verification, arXiv, 2025
+- Propositional Reasoning about Safety and Termination of Heap-Manipulating Programs, Termination of Heap-Manipulating Programs, arXiv, 2014
+- ProsaBuddy- Assisting Mechanized Real-Time Schedulability Analysis with LLM-based Agents, Schedulability Analysis with LLM-based Agents, unknown venue, 2026
+- Prototyping Opportunistic Learning in Resource Constrained Mobile Devices
+- Provably Complete Generalized Planning with LLMs, Katharina Stein1 , Chaahat Jain1 , Jörg Hoffmann1,2 , Alexander Koller1, unknown venue, 2026
+- Provably Secure Agent Guardrail, Benlong Wu Weiming Zhang∗ Kejiang Chen∗, arXiv, 2026
+- PROVE-RT- Generating Mechanized Theorem Prover Scripts for Real-Time Systems using LLMs, Prover Scripts for Real-Time Systems using LLMs, unknown venue, 2026
+- Prove2Me- An Open Collaborative Platform for Scaling Math Formalization, Scaling Math Formalization, arXiv, 2026
+- PRover- Proof Generation for Interpretable Reasoning over Rules, Swarnadeep Saha, Sayan Ghosh, Shashank Srivastava, Mohit Bansal, Conference on Empirical Methods in Natural Language Processing (EMNLP), 2020
+- Proving and Disproving Programs with Shared Mutable Data, Shared Mutable Data, arXiv, 2021
+- Proving at Scale for Universal Algebra, João Araújo Jan Hůla, unknown venue, 2026
+- Proving Correctness of Imperative Programs by Linearizing Constrained Horn Clauses, Proving Correctness of Imperative Programs by, arXiv, 2015
+- Proving Cutoff Bounds for Safety Properties in First-Order Logic, First-Order Logic, arXiv, 2024
+- Proving differential privacy in Hoare logic, Gilles Barthe∗ , Marco Gaboardi‡, Emilio Jesús Gallego Arias† , Justin Hsu†, César Kunz∗, and Pierre-Yves Strub∗, arXiv, 2014
+- Proving differential privacy with shadow execution, Yuxin Wang Zeyu Ding Guanhong Wang, unknown venue, 2019
+- Proving Equivalence Between Complex Expressions Using Graph-to-Sequence Neural Models, Using Graph-to-Sequence Neural Models, unknown venue, 2021
+- Proving Equivalence Between Imperative and MapReduce Implementations Using Program Transformations, MapReduce Implementations Using Program, arXiv, 2018
+- Proving Olympiad Inequalities by Synergizing LLMs and Symbolic Reasoning, Zenan Li1∗, Zhaoyu Li2∗, Wen Tang3 , Xian Zhang4 , Yuan Yao1 , Xujie Si2 , Fan Yang4, unknown venue, 2025
+- Proving Properties of Sorting Programs- A Case Study in Horn Clause Verification, A Case Study in Horn Clause Verification, arXiv, 2019
+- Proving Theorems using Incremental Learning and Hindsight Experience Replay, and Hindsight Experience Replay, unknown venue, 2021
+- Pseudo-Formalization for Automatic Proof Verification, Slim Barkallah, Luke Bailey, Kaiyue Wen, Mohammed Abouzaid, Tengyu Ma, arXiv, 2026
+- Psychometric-Based Evaluation for Theorem Proving with Large Language Models, Jianyu Zhang1 , Yongwang Zhao2,- , Long Zhang3 , Jilin Hu2 , Xiaokun Luan4 , Zhiwei Xu2 , Feng Yang3, arXiv, 2025
+- Public internet routing registries (IRR) evolution, Akmal Khan, Hyunchul Kim, Ted "Taekyoung" Kwon, Yanghee Choi
+- Pure Borrow- Linear Haskell Meets Rust-Style Borrowing, Yusuke Matsushita, Hiromi Ishii, arXiv, 2026
+- PURL - Safe and Effective Sanitization of Link Decoration, Shaoor Munir et al., arXiv, 2024
+- Pushing the Boundaries of Natural Reasoning- Interleaved Bonus from Formal-Logic Verification, Chuxue Cao, Jinluan Yang, Haoran Li, Kunhao Pan, Zijian Zhao, Zhengyu Chen, Yuchen Tian, Lijun Wu, Conghui He, S, b43cc4e3c09e
+- Pushing the envelope of Optimization Modulo Theories with Linear-Arithmetic Cost Functions, Roberto Sebastiani and Patrick Trentin, arXiv, 2014
+- Pushing the Limit- Verified Performance-Optimal Causally-Consistent Database Transactions, Shabnam Ghasemirad; Christoph Sprenger; Si Liu; Luca Multazzu; David Basin, Lecture Notes in Computer Science, 2025
+- Putnam 2025 Problems in Rocq using Opus 4.6 and Rocq-MCP, using Opus 4.6 and Rocq-MCP, arXiv, 2026
+- Pythagoras-Prover- Advancing Efficient Formal Proving via Augmented Lean Formalisation, Joshua Ong Jun Leang† p ,a Zheng Zhaoa Mihaela Cătălina Stoianp Qiyuan Xub, unknown venue, 2026
+- Python Symbolic Execution with LLM-powered Code Generation, Generation, arXiv, 2024
+- QbC- Quantum Correctness by Construction, Thanks to the rapid progress and growing complexity of quantum algorithms, correctness of quantum programs, arXiv, 2023
+- QCP- A Practical Separation Logic-based C Program Verification Tool, Xiwei Wu, Yueyang Feng, Xiaoyang Lu, Tianchuan Lin, Kan Liu, Zhiyi Wang, Shushu Wu, Lihan Xie, Chengxi Yang, Hongyi Zhong, Zihan Zhang, Ju, 29b9c0d7ecbc
+- QED- An Open-Source Multi-Agent System for Generating Mathematical Proofs on Open Problems, Mathematical Proofs on Open Problems, unknown venue, 2026
+- QiMeng-MuPa- Mutual-Supervised Learning for Sequential-to-Parallel Code Translation, Sequential-to-Parallel Code Translation, unknown venue, 2025
+- Quantifier Elimination for Database Driven Verification, Diego Calvanese, Silvio Ghilardi, Alessandro Gianola, Marco Montali, Andrey Rivkin, arXiv, 2018
+- Quantifier-Free Interpolation of a Theory of Arrays, Vol. 8 (2-04) 2012, pp. 1–39 Submitted Oct. 26, 2011, arXiv, 2012
+- Quantifying Cross-Query Contradictions in Multi-Query LLM Reasoning, Rohit Kumar Salla∗ Ramya Manasa Amancherla∗ Manoj Saravanan, unknown venue, 2026
+- Quantifying Empirical Compute-Supervision Tradeoffs in RLVR, Ryo Mitsuhashi - 1 Patrick Chen - 1 Isabelle Tseng - 1 Jasin Cekinmez - 1 Addison J. Wu - 1, unknown venue, 2026
+- Quantifying SMT Solver Instability for Formal Verification, Daniel Evans, Rylie Hansen, John Shorter, arXiv, 2026
+- Quantitative Verification with Neural Networks, Alessandro Abate, Alec Edwards, Mirco Giacobbe, Hashan Punchihewa, Diptarko Roy, arXiv, 2023
+- QUASAR- Quantum Assembly Code Generation Using Tool-Augmented LLMs via Agentic RL, Cong Yu1 , Valter Uotila1, 2 , Shilong Deng3 , Qingyuan Wu4 Tuo Shi1 , Songlin Jiang1, unknown venue, 2025
+- r2py- AI-Assisted Conversion of R Statistical Packages to Python, Statistical Packages to Python, arXiv, 2026
+- RAG Collapse- LLM Responses Collapse When Retrieved Documents Are Self-Authored, Druck, Smith, arXiv, 2026
+- Ranking LLM-Generated Loop Invariants for Program Verification, Saikat Chakraborty, Shuvendu K. Lahiri, Sarah Fakhoury, Madanlal Musuvathi, unknown venue, 2023
+- Raw Pointer Rewriting with LLMs for Translating C to Safer Rust, Yifei Gao, Chengpeng Wang, Pengxiang Huang, Xuwei Liu, Mingwei Zheng, Xiangyu Zhang, arXiv, 2025
+- rCanary- Detecting Memory Leaks Across Semi-Automated Memory Management Boundary in Rust, Mo-Han Cui; Hui Xu; Hong-Liang Tian; Yang-Fan Zhou, IEEE Transactions on Software Engineering, 2023
+- Re$^2$Math- Benchmarking Theorem Retrieval in Research-Level Mathematics, Research-Level Mathematics, arXiv, 2026
+- REAL-Prover- Retrieval Augmented Lean Prover for Mathematical Reasoning, REAL-Prover- Retrieval Augmented Lean Prover for, unknown venue, 2025
+- Realizability in Semantics-Guided Synthesis Done Eagerly, ROLAND MEYER, TU Braunschweig, Germany, arXiv, 2024
+- Reason Popper-ly- Patching In-Context Reasoning with Inductive Logic Programming, Logic Programming, arXiv, 2026
+- Reasoning about Block-based Cloud Storage Systems, Local Reasoning about Block-based, arXiv, 2019
+- Reasoning about External Calls, SOPHIA DROSSOPOULOU, Imperial College London, UK, unknown venue, 2025
+- Reasoning About Incompletely Defined Programs, Reasoning About Incompletely Defined Programs, unknown venue, 2005
+- Reasoning about Interior Mutability in Rust using Library-Defined Capabilities, F. Poli; Xavier Denis; P. Müller; Alexander J. Summers, arXiv.org, 2024
+- Reasoning About Vectors using an SMT Theory of Sequences, using an SMT Theory of Sequences‹, arXiv, 2022
+- Reasoning in Transformers -- Mitigating Spurious Correlations and Reasoning Shortcuts, Correlations and Reasoning Shortcuts, arXiv, 2024
+- Reasoning without Gold Standards- A Proxy-Judge Theory of Autoformalization, A Proxy-Judge Theory of Autoformalization, arXiv, 2026
+- Recomposition- A New Technique for Efficient Compositional Verification, Ian Dardik, April Porter, Eunsuk Kang, arXiv, 2024
+- Recontextualization Mitigates Specification Gaming without Modifying the Specification, Ariana Azarbal1,3 , Victor Gillioz1, unknown venue, 2025
+- Reducing Hallucinations in LLM-Generated Code via Semantic Triangulation, via Semantic Triangulation, unknown venue, 2025
+- Reducing the Number of Annotations in a Verification-oriented Imperative Language, Guido de Caso, Diego Garbervetsky, Daniel Gorín, arXiv, 2010
+- REFACTOR- Learning to Extract Theorems from Proofs, Jin Peng Zhou ∗ † Yuhuai Wu ∗ Qiyang Li Roger Grosse, unknown venue, 2024
+- Refactoring and Equivalence in Rust- Expanding the REM Toolchain with a Novel Approach to Automated Equivalence Proofs, Matthew Britton; Sasha Pak; A. Potanin, arXiv.org, 2026
+- Refinement Reflection (or, how to turn your favorite language into a proof assistant using SMT), Niki Vazou Ranjit Jhala, arXiv, 2016
+- Refinement Reflection- Complete Verification with SMT, We introduce Refinement Reflection, a new framework for building SMT-based deductive verifiers. The key idea, arXiv, 2017
+- Refinement Type Contracts for Verification of Scientific Investigative Software, Maxwell Shinn, Lecture Notes in Computer Science, 2020
+- Refining Existential Properties in Separation Logic Analyses, in Separation Logic Analyses, arXiv, 2015
+- Reflections on Trusting Trust, Revisited- Contaminating Self-Modifying AI Coding Agents with Poisoned Benchmarks, Contaminating Self-Modifying AI Coding Agents with Poisoned Benchmarks, arXiv, 2026
+- Reflexive tactics for algebra, revisited, Japan, unknown venue, 2022
+- ReForm- Reflective Autoformalization with Prospective Bounded Sequence Optimization, Guoxin Chen1,4,∗ , Jing Wu2,∗,† , Xinjie Chen2,3 , Wayne Xin Zhao1,4,† , Ruihua Song1,†, arXiv, 2025
+- Reformalization of the Jordan Curve Theorem, Simon Guilloud 1 Sankalp Gambhir 1 Samuel Chassot 1, arXiv, 2026
+- Regression Accumulation in Multi-turn LLM Programming Conversations, Conversations, unknown venue, 2026
+- Regression Verification - A Practical Way to Verify Programs, Verify Programs, unknown venue, 2005
+- Regression verification of unbalanced recursive functions with multiple calls (long version), Chaked R. J. Sayedoff, Ofer Strichman, arXiv, 2022
+- Regular Abstractions for Array Systems, Verifying safety and liveness over array systems is a highly challenging problem. Array systems naturally, arXiv, 2024
+- Reimplementing Mizar in Rust, Mario M. Carneiro, International Conference on Interactive Theorem Proving, 2023
+- Reinforced Large Language Model is a formal theorem prover, Zhiling Luo, arXiv, 2025
+- Reinforcement Learning from Compiler and Language Server Feedback, and Language Server Feedback, arXiv, 2025
+- Reinforcement Learning with Verifiable Physics- Post-training LLMs with Continuous Rewards, Post-training LLMs with Continuous Rewards, unknown venue, 2026
+- Relational Logic with Framing and Hypotheses- Technical Report, Anindya Banerjee1 , David A. Naumann2 , and Mohammad Nikouei2, arXiv, 2016
+- Relational Verification via Invariant-Guided Synchronization, Qi Zhou, David Heath, William Harris, arXiv, 2019
+- Relative formalization in Isabelle-HOL of a result in inverse problems, anisotropic conductivities, using Isabelle-HOL. The proof of the result, arXiv, 2026
+- Relatively Complete Verification of Probabilistic Programs, Kevin Batz, Benjamin Lucien Kaminski, Joost-Pieter Katoen, Christoph Matheja, arXiv, 2020
+- Relevant Is Not Warranted - Evidence-Force Calibration for Cited RAG, Qian et al., arXiv, 2026
+- Reliable Fine-Grained Evaluation of Natural Language Math Proofs, Wenjie Ma1∗ Andrei Cojocaru1† Neel Kolhe1† Bradley Louie1† Robin Said Sharif1†, unknown venue, 2025
+- Reliable Natural Language Understanding with Large Language Models and Answer Set Programming, Language Models and Answer Set Programming, arXiv, 2023
+- Reliable Proof Generation with LLMs via Analogical Retrieval and Symbolic Verification- A Case Study in Euclidean Geometry, Oren Sultan, Stern, Eitan, Dafna Shahaf, arXiv (Cornell University), 2025
+- Reliable Reasoning with Large Language Models via Preference-Based Maximum Satisfiability, via Preference-Based Maximum Satisfiability, unknown venue, 2026
+- Reliable Self-Improvement Training by Verifying Reasoning, Not Just Answers, Xinyu Zhang, unknown venue, 2026
+- Reliable Use of Lemmas via Eligibility Reasoning and Section$-$Aware Reinforcement Learning, Reinforcement Learning, arXiv, 2026
+- ReLoop- Structured Modeling and Behavioral Verification for Reliable LLM-Based Optimization, Verification for Reliable LLM-Based Optimization, arXiv, 2026
+- REPOT- Recoverable Program-of-Thought via Checkpoint Repair, via Checkpoint Repair-, unknown venue, 2026
+- RePro- Proof-Verified Benchmark Rewriting for Reliable Evaluation of LLM Mathematical Problem Solving, LLM Mathematical Problem Solving, arXiv, 2026
+- Requirements Development and Formalization for Reliable Code Generation- A Multi-Agent Vision, Reliable Code Generation- A Multi-Agent Vision, unknown venue, 2025
+- Resource Specifications for Resource-Manipulating Programs, Zachary Grannan, Alexander J. Summers, arXiv (Cornell University), 2023
+- Resource-Guided Program Synthesis, Extended Version, arXiv, 2019
+- Resume Means Resume- A Machine-Checked Conformance Contract for Checkpoint, Interrupt, and Resume Semantics in Workflow Persistence Layers, Sajjad Khan, arXiv, 2026
+- Rethinking Fine-Tuning when Scaling Test-Time Compute- Limiting Confidence Improves Mathematical Reasoning, Compute- Limiting Confidence Improves, unknown venue, 2025
+- Rethinking Supervision Granularity- Segment-Level Learning for LLM-Based Theorem Proving, Learning for LLM-Based Theorem Proving, unknown venue, 2026
+- Reusing Precisions for Efficient Regression Verification, Dirk Beyer, Stefan Löwe, Evgeny Novikov, Andreas Stahlbauer, Philipp Wendler, arXiv, 2013
+- Revelio- Cost-Efficient Agentic Memory Safety Vulnerability Detection For Repository-Scale Codebases, For Repository-Scale Codebases, arXiv, 2026
+- Reversa- A Reverse Documentation Engineering Framework for Converting Legacy Software into Operational Specifications for AI Agents, Converting Legacy Software into Operational Specifications for AI, unknown venue, 2026
+- Review Beats Planning- Dual-Model Interaction Patterns for Code Synthesis, Jan Miller, arXiv.org, 2026
+- Review of Recent Heap Specification and Verification Techniques, René Haberland, arXiv, 2019
+- Reviving DSP for Advanced Theorem Proving in the Era of Reasoning Models, Era of Reasoning Models, arXiv, 2025
+- Reward Hacking in Language Model Agents- Revisiting AI Safety Gridworlds, Reward Hacking in Language Model Agents- Revisiting AI, unknown venue, 2026
+- Reward-Oracle MCTS for Formal Theorem Proving- Sample-Efficient Search and the Need for Kernel-Level Proof Auditing, Bodla Krishna Vamshi, Haizhao Yang, arXiv (Cornell University), 2026
+- Rewarding Novel Deductions- Solver-guided Process Supervision for Logical Reasoning, Supervision for Logical Reasoning, unknown venue, 2026
+- RFCAudit- AI Agent for Auditing Protocol Implementations Against RFC Specifications, Implementations Against RFC Specifications, unknown venue, 2025
+- Risk-Controlled Lean-as-Judge for Natural-Language Mathematical Reasoning, Natural-Language Mathematical Reasoning, arXiv, 2026
+- RLMEval- Evaluating Research-Level Neural Theorem Proving, Auguste Poiroux Antoine Bosselut Viktor Kunčak, arXiv, 2025
+- RLSF- Fine-tuning LLMs via Symbolic Feedback, Piyush Jhaa, - , Prithwish Janaa , Pranavkrishna Suresha , Arnav Aroraa and Vijay Ganesha, arXiv, 2024
+- RLTL;DR- Self-improvement by Internalizing Self-generated Feedback, Self-generated Feedback, arXiv, 2026
+- RMA- Context-Orchestrated Research Math Agents, Zelin Zhao1, Bo Yuan1, Yuchen Zhu1, Jaemoo Choi1, Yongxin Chen1, arXiv, 2026
+- RocqSmith- Can Automatic Optimization Forge Better Proof Agents-, Andrei Kozyrev1 , Nikita Khramov1 , Denis Lochmelis1 , Valerio Morelli1, unknown venue, 2026
+- RocqStar- Leveraging Similarity-driven Retrieval and Agentic Systems for Rocq generation, Systems for Rocq generation, arXiv, 2025
+- Roosterize- Suggesting Lemma Names for Coq Verification Projects Using Deep Learning, Verification Projects Using Deep Learning, unknown venue, 2021
+- Rosetta- Automating First-Principles Performance Modeling Using Multi-Agent LLMs, Modeling Using Multi-Agent LLMs, unknown venue, 2026
+- RPG- A Repository Planning Graph for Unified and Scalable Codebase Generation, Jane Luo1,∗,‡ Xin Zhang1,∗,† Steven Liu1,‡ Jie Wu2,‡ Jianfeng Liu1 Yiming Huang3, unknown venue, 2025
+- rt_web_user_cx_26_alam_SoK- PHILTER- Uncovering Security and Functional Gaps in AI-based Phishing Website Detection Li
+- rt_web_user_cx_26_czybik_A Large-Scale Study of Personalized Phishing using Large Language Models
+- rt_web_user_cx_26_galloway_Beyond the Stars- Multimodal Detection of Scams on GitHub
+- Rtl2lean- Automated RTL-to-Lean Translation with Hierarchical Theorem Generation and Lemma Reuse, Hierarchical Theorem Generation and Lemma Reuse, unknown venue, 2026
+- Rust's Type Checker Implementation Is Unsound- An Empirical Study on Soundness Bugs in rustc, Yusung Sim, Sukyoung Ryu, Jaemin Hong, arXiv, 2026
+- RustAssure- Differential Symbolic Testing for LLM-Transpiled C-to-Rust Code, Yubo Bai, Tapti Palit, arXiv, 2025
+- RustMap- Towards Project-Scale C-to-Rust Migration via Program Analysis and LLM, Xuemeng Cai; Jiakun Liu; Xiping Huang; Yijun Yu; Haitao Wu; Chunmiao Li; Bo Wang; Imam Nur Bani Yusuf; Lingxiao Jiang, Lecture, 2cb7f1f1162a
+- RustPruner- A Program Slicing Tool for Rust Programs, Yanfeng Hu; Weihong Chen; Yilong Zhao; Ruiyu Zhang; Liangze Yin; Wei Dong, International Conferences on Software Engineering and Knowledge Engineering, 2024
+- RustSFQ- A Domain-Specific Language for SFQ Circuit Design, Mebuki Oishi; Sun Tanaka; Shinya Takamaeda-Yamazaki, International Symposium on Low-Power and High-Speed Chips, 2025
+- Rusty Linux- Advances in Rust for Linux Kernel Development, Shane Panter; Nasir Eisty, Proceedings of the 18th ACM-IEEE International Symposium on Empirical Software Engineering and Measurement, 2024
+- Rusty Variation- Deadlock-free Sessions with Failure in Rust, Wen Kokke, arXiv, 2019
+- RustyDL- A Program Logic for Rust, Daniel Drodt, Reiner Hahnle, arXiv, 2026
+- Saarthi for AGI- Towards Domain-Specific General Intelligence for Formal Verification, Aman Kumar, Deepak Narayan Gadde, Luu Danh Minh, Vaisakh Naduvodi Viswambharan, Keerthan Kopparam Radhakrishna, Sivaram, 920f4513f982
+- Saarthi- The First AI Formal Verification Engineer, Aman Kumar, Deepak Narayan Gadde, Keerthan Kopparam Radhakrishna, Djones Lettnin, arXiv, 2025
+- SAFE- An LLM-as-Verifier Framework for Evidence-Grounded Multi-Hop Reasoning, for Evidence-Grounded Multi-Hop Reasoning, unknown venue, 2026
+- Safe- Enhancing Mathematical Reasoning in Large Language Models via Retrospective Step-aware Formal Verification, Chengwu Liu, Ye Yuan, Yichun Yin, Yan Mei Xu, Xin Xu, Zaoyu Chen, Yasheng Wang, Lifeng Shang, 3f1383f85723
+- SafeDrop - Detecting Memory Deallocation Bugs of Rust Programs via Static Data-Flow Analysis, Mohan Cui et al., arXiv, 2021
+- SafeFFI- Efficient Sanitization at the Boundary Between Safe and Unsafe Code in Rust and Mixed-Language Applications, Oliver Braunsdorf, Tim Lange, Konrad Hohentanner, Julian Horsch, Johannes Kinder, arXiv, 2025
+- SafeLink-Agent- Agentic Maintenance for Adaptive Bitrate Controllers over Dynamic Starlink Networks, SafeLink-Agent- Agentic Maintenance for Adaptive, unknown venue, 2026
+- SafeTrans- LLM-assisted Transpilation from C to Rust, Muhammad Farrukh, Baris Coskun, Tapti Palit, Michalis Polychronakis, arXiv, 2025
+- Safety and Security Critical Systems with Rust, Malte Munch, Marcus Lindner, Johan Eriksson, Pawel Dzialo, Per Lindgren, Journal of Signal Processing Systems, 2026
+- Safety Verification and Refutation by k-invariants and k-induction (extended version), Martin Brain, Saurabh Joshi, Daniel Kroening, Peter Schrammel, arXiv, 2015
+- Safety Verification of Declarative Smart Contracts, Haoxian Chen, Lan Lu, Brendan Massey, Yuepeng Wang, Boon Thau Loo, arXiv, 2022
+- Sage- Formalization with Semantic Correction, Thomas Hirtz∗ Farzad Jafarrahmani∗ Abdelmouksit Sagueni Xiang Zhou, unknown venue, 2026
+- SAGE- Symbolic Action-Gating and Editing for LLM Task Planners, for LLM Task Planners, unknown venue, 2026
+- SAIL- Sound Abstract Interpreters with LLMs, How to construct globally sound abstract interpreters to safely approximate program behaviors remains a, unknown venue, 2025
+- Sal- Multi-modal Verification of Replicated Data Types, Pranav Ramesh Vimala Soundarapandian KC Sivaramakrishnan, unknown venue, 2026
+- Sample More, Reflect Less- Self-Refine and Reflexion Lose to Repeated Sampling at Equal Token Cost, from 1.5B to 7B, Self-Refine and Reflexion Lose to Repeated Sampling, unknown venue, 2026
+- SanDRA- Safe Large-Language-Model-Based Decision Making for Automated Vehicles Using Reachability Analysis, S AN DRA- Safe Large-Language-Model-Based, unknown venue, 2025
+- Satisfiability Modulo Exponential Integer Arithmetic, Background- SMT solvers use sophisticated techniques for polynomial (linear or non-linear) integer arithmetic. In contrast, arXiv, 2024
+- Satisfiability Modulo Extensional Constant Arrays (Extended Version), Extensional Constant Arrays, arXiv, 2026
+- Satisfiability Modulo Transcendental Functions via Incremental Linearization, Alessandro Cimatti1 , Alberto Griggio1 , Ahmed Irfan1,2, arXiv, 2018
+- Saturation-Driven Dataset Generation for LLM Mathematical Reasoning in the TPTP Ecosystem, Mathematical Reasoning in the TPTP Ecosystem, unknown venue, 2025
+- SCAFFOLD-CEGIS- Preventing Latent Security Degradation in LLM-Driven Iterative Code Refinement, Degradation in LLM-Driven Iterative Code, unknown venue, 2026
+- Scalable Deductive Verification of Data-Level Parallel Programs, Lars B. van den Haak, Anton Wijs, Marieke Huisman, arXiv, 2026
+- Scalable Synthesis of Formally Verified Neural Value Function for Hamilton-Jacobi Reachability Analysis, Yujie Yang; Hanjiang Hu; Tianhao Wei; Shengbo Eben Li; Changliu Liu, Journal of Artificial Intelligenc, 083f416997ff
+- Scalable Verification of GNN-based Job Schedulers, NINA NARODYTSKA, VMware Research, USA, arXiv, 2022
+- Scalable Verification of Quantized Neural Networks (Technical Report), Thomas A. Henzinger, Mathias Lechner, Đorđe Žikelić, arXiv, 2020
+- Scalable, Symbiotic, AI and Non-AI Agent Based Parallel Discrete Event Simulations, Event Simulations, unknown venue, 2025
+- Scaling Generative Verifiers For Natural Language Mathematical Proof Verification And Selection, Sadegh Mahdavi, Branislav Kisacanin, Shubham Toshniwal, Wei Du, Ivan Moshkov, George Armstrong, Renjie Liao, C, 9af55733b007
+- Scaling Natural-Language Graph-Based Test Time Compute for Automated Theorem Proving, Theorem Proving, arXiv, 2025
+- Scaling Self-Play with Self-Guidance, Luke Bailey, Kaiyue Wen, Kefan Dong, Tatsunori Hashimoto, Tengyu Ma, unknown venue, 2026
+- Scaling up Multi-Turn Off-Policy RL and Multi-Agent Tree Search for LLM Step-Provers, Tree Search for LLM Step-Provers, arXiv, 2025
+- Scaling Verification of Cryptographic Software with Aeneas, Rust, and Lean, Son Ho et al., arXiv, 2026
+- Scenes- A Meta-Logical Algebra for Mutable State, Simon Foster #, arXiv, 2026
+- ScenicProver- A Framework for Compositional Probabilistic Verification of Learning-Enabled Systems, Probabilistic Verification of Learning-Enabled Systems, unknown venue, 2025
+- Schwarz- Solver-Aware Agentic Program Verification, Jingyu Ke; Ling-I Wu; Guoqiang Li, arXiv, 2026
+- SciCoQA- Quality Assurance for Scientific Paper-Code Alignment, Tim Baumgärtner and Iryna Gurevych, unknown venue, 2026
+- Sciduction- Combining Induction, Deduction, and Structure for Verification and Synthesis, for Verification and Synthesis∗, arXiv, 2012
+- Scope Logic with Local Reasoning and Pre-Post-State Properties, Zhao Jianhua, Li Xuandong, arXiv, 2010
+- Scope Logic- Extending Hoare Logic for Pointer Program Verification, Zhao Jianhua, Li Xuandong, arXiv, 2009
+- SCOPE- Certified Theorem Proving with a Language Model as the Policy Planner, Language Model as the Policy Planner, arXiv, 2026
+- SCOPE- Leveraging Subgoal Critiques for Code Generation, Generation, unknown venue, 2026
+- Scratchy- Visual-Scratchpad Multimodal Reasoning for Cryptographic Proof Generation in EasyCrypt, Yupeng Ren, Zhaoxuan Li, Rui Zhang, arXiv (Cornell University), 2026
+- Scylla- Translating an Applicative Subset of C to Safe Rust, Aymeric Fromherz, Jonathan Protzenko, arXiv, 2024
+- SDN in the Stratosphere- Loon’s Aerospace Mesh Network, Frank Uyeda, Marc Alvidrez, Erik Kline, Bryce Petrini, Brian Barritt, David Mandle, Aswin Chandy Alexander
+- Search, Verify and Feedback- Towards Next Generation Post-training Paradigm of Foundation Models via Verifier Engineering, Xinyan Guan, Yanjiang Liu, Xinyu Lu, Boxi Cao, Ben He, Xianpei Han, Le Sun, Lou, Jie, 6b6879e6def7
+- Search-Based Multi-Trajectory Refinement for Safe C-to-Rust Translation with Large Language Models, HoHyun Sim, Hyeonjoong Cho, Yeonghyeon Go, Sadegh AlMahdi Kazemi Zarkouei, Zhoulai Fu, Ali Shokri, Binoy Ra, 82b806d681bc
+- SecCodeBench-V2 Technical Report, We introduce SecCodeBench-V2, a publicly released benchmark for evaluating Large Language Model (LLM), unknown venue, 2026
+- SecGoal- A Benchmark for Extracting Formalizable Security Goals from Protocol Documents, Protocol Documents, unknown venue, 2026
+- Secure Code Generation via Online Reinforcement Learning with Vulnerability Reward Model, with Vulnerability Reward Model, unknown venue, 2026
+- Securing Verified IO Programs Against Unverified Code in F-, Cezar-Constantin Andrici; Ștefan Ciobâcă; Cătălin Hriţcu; Guido Martínez; Exequiel Rivas; Éric Tanter; Théo Winterhalter, Proceedings of the ACM o, fda78ae96370
+- Security Is Relative- Training-Free Vulnerability Detection via Multi-Agent Behavioral Contract Synthesis, Yong-Chao Wang, Zhi-Qiu Huang, arXiv.org, 2026
+- Security Tests as Executable Specifications for LLM Code Generation- Benefits, Trade-offs, and Coverage Limits, Generation-, unknown venue, 2026
+- Security Vulnerabilities in AI-Generated Code- A Large-Scale Analysis of Public GitHub Repositories, Large-Scale Analysis of Public GitHub, unknown venue, 2025
+- Selection Without Signal, Recovery Through Expression- A Measurement Study of Post-Hoc Falsification Operators for Frozen Small Code Models, Expression-, arXiv, 2026
+- Self-Authored Verification Is Unreliable in Heuristic Self-Improving Agents, Diandian Guo, Cong Cao, Fangfang Yuan, Yingqi Wang, Yueshan Wang, Dakui Wang, arXiv, 2026
+- Self-Modifying Lean Proof Agents with Verifier-Grounded Benchmark Coevolution, Verifier-Grounded Benchmark Coevolution, unknown venue, 2026
+- Self-Reports Are Not Verification, Environment-Grounded Auditing of LLM Operators, unknown venue, 2026
+- Self-Spec Verifiable Code Generation, Jia-Ru Qian; Yihong Dong; Yong-Ming Li; Hao Zhu; Bin Gu; Ge Li, semantic_scholar, 2026
+- Self-Supervised Theorem Discovery in a Formal Axiomatic System, Kazuki Ota 1 2 Takayuki Osa 2 Tatsuya Harada 1 2, arXiv, 2026
+- Self-Trained Verification for Training- and Test-Time Self-Improvement, Chen Henry Wu, Aditi Raghunathan, arXiv, 2026
+- Semantic Intent Fragmentation- A Single-Shot Compositional Attack on Multi-Agent AI Pipelines, Tanzim Ahad1 Ismail Hossain1 Md Jahangir Alam1 Sai Puppala2, unknown venue, 2026
+- Semantic Prefix Oracles for LLM Decoding- Contracts and Differential Validation, and Differential Validation, unknown venue, 2026
+- Semantic Search over 9 Million Mathematical Theorems, Luke Alexander - 1 2 Eric Leonen - 1 3 Sophie Szeto - 1 2 4 Artemii Remizov 1 5 Ignacio Tejeda 1 2 Jarod Alper 1 2, unknown venue, 2026
+- SemanticForge- Repository-Level Code Generation through Semantic Knowledge Graphs and Constraint Satisfaction, Semantic Knowledge Graphs and Constraint Satisfaction, unknown venue, 2025
+- Semantics for 2D Rasterization, Rasterization is the process of determining the color of every pixel drawn by an application. Powerful, unknown venue, 2026
+- SemaPLC- A Project-Grounded, Verification-Gated Agent Harness for PLC Code Generation, SemaPLC- A Project-Grounded, Verification-Gated Agent Harness for, unknown venue, 2026
+- Semi-Autonomous Formalization of the Vlasov-Maxwell-Landau Equilibrium, Vlasov-Maxwell-Landau Equilibrium, arXiv, 2026
+- Session Types for the Transport Layer- Towards an Implementation of TCP, Samuel Cavoj; Ivan Nikitin; Colin Perkins; O. Dardha, PLACES@ETAPS, 2024
+- SFT-GRPO Data Overlap as a Post-Training Hyperparameter for Autoformalization, for Autoformalization, arXiv, 2026
+- ShannonProver- Towards Automating Formal Cryptographic Proofs, Yiping Ma, Yu-Lin Tsai, Mayank Rathee, Deevashwer Rathee, François Dupressoir, Pierre-Yves Strub, Raluca Ada Popa, arXiv (Cornell University), 2026
+- Shape Analysis via Second-Order Bi-Abduction, Quang Loc Le1 , Cristian Gherghina2, Shengchao Qin3 , and Wei-Ngan Chin1, unknown venue, 2014
+- Shard: Securing GPU Kernels with Lightweight Formal Methods, IEEE QRS, 2025
+- Shared Contract-Obedient Endpoints, Étienne Lozes Jules Villard, arXiv, 2012
+- Sharpen the Spec, Cut the Code- A Case for Generative File System with SYSSPEC, Qingyuan Liu, Mo Zou, Hengbin Zhang, Dong Du, Yubin Xia, Haibo Chen, unknown venue, 2025
+- Sharper and Simpler Nonlinear Interpolants for Program Verification, Takamasa Okudono, Yuki Nishida, Kensuke Kojima, Kohei Suenaga, Kengo Kido, Ichiro Hasuo, arXiv, 2017
+- Simple, light, yet formally verified, global common subexpression elimination and loop-invariant code motion, David Monniaux; Cyril Six, Proceedings of the 22nd ACM SIGPLAN-SIGBED International Conference on, 138f5b244236
+- Simplified and Verified- A Second Look at a Proof-Producing Union-Find Algorithm, Lukas Stevens; Rebecca Ghidini, Lecture Notes in Computer Science, 2025
+- Simplifying Formal Proof-Generating Models with ChatGPT and Basic Searching Techniques, Sang‐Jun Han, Taeil Hur, Youngmi Hur, Kathy Sangkyung Lee, Myungyoon Lee, Hyojae Lim, Lecture notes in networks and systems, 2025
+- Simulating reachability using first-order logic with applications to verification of linked data structures, Vol. 5 (2-12) 2009, pp. 1–30 Submitted Apr. 2, 2006, arXiv, 2009
+- SIREN - PAIR-Driven Preference Manipulation in Web-RAG Recommenders, Caville et al., arXiv, 2026
+- Size Relationships in Abstract Cyclic Entailment Systems, Reuben N. S. Rowe, arXiv, 2017
+- Sketch-and-Verify- Structured Inference-Time Scaling via Program Sketching, via Program Sketching, unknown venue, 2026
+- SkillEvoLean- Mutation-enhanced skill evolution for Lean provers, evolution for Lean provers, arXiv, 2026
+- SkillOpt-Lite- Better and Faster Agent Self-evolution via One Line of Vibe, Yifei Shen, Bo Li, Xinjie Zhang, arXiv, 2026
+- SkillSpec- Intent-Masked Specification Reasoning for Agent Skill Correctness, for Agent Skill Correctness, unknown venue, 2026
+- SkipAnalyzer- A Tool for Static Code Analysis with Large Language Models, Large Language Models, arXiv, 2023
+- Skipping Refinement, Mitesh Jain and Panagiotis Manolios, arXiv, 2015
+- SLEAN- Simple Lightweight Ensemble Analysis Network for Multi-Provider LLM Coordination- Design, Implementation, and Vibe Coding Bug Investigation Case Study, Multi-Provider LLM Coordination- Design, Impleme, 830833619f7e
+- SLICE- Specification-Level Isolation of Contract Enforcement, Soohan Lim, Hyundong Jin, Yo-Sub Han∗, unknown venue, 2026
+- SLING- using dynamic analysis to infer program invariants in separation logic, Invariants in Separation Logic, unknown venue, 2019
+- Smart Contract Synthesis Modulo Hyperproperties, Norine Coenen Bernd Finkbeiner, arXiv, 2022
+- SmartC2Rust- Iterative, Feedback-Driven C-to-Rust Translation via Large Language Models for Safety and Equivalence, Momoko Shiraishi, Yinzhi Cao, Takahiro Shinagawa, arXiv, 2024
+- SmartEval- A Benchmark for Evaluating LLM-Generated Smart Contracts from Natural Language Specifications, Abhinav Goel, A. Capponi, A. Gliozzo, Chaitya Shah, arXiv.org, 2026
+- SmartPoC- Generating Executable and Validated PoCs for Smart Contract Bug Reports, Contract Bug Reports, arXiv, 2025
+- SMT-Based Translation Validation for Machine Learning Compiler, for Machine Learning Compiler, unknown venue, 2022
+- Software model-checking as cyclic-proof search, Takeshi Tsukada; Hiroshi Unno, Proceedings of the ACM on Programming Languages, 2022
+- Software Verification for Weak Memory via Program Transformation, Jade Alglave, Daniel Kroening, Vincent Nimal, Michael Tautschnig, arXiv, 2012
+- Software Verification with CPAchecker 3.0- Tutorial and User Guide (Extended Version), Daniel Baier, Dirk Beyer, Po-Chun Chien, Marie-Christine Jakobs, Marek Jankola, Matthias Kettl, Nian-Ze Lee, Thomas Lemb, 186cf84db422
+- Software Verification- 10th Comparative Evaluation (SV-COMP 2021), 10th Comparative Evaluation (SV-COMP 2021), unknown venue, 2021
+- SolutionsX- supergravity theories-solutions as code, with an agentic workflow for machine-verifiable physics, Vasil Dimitrova, unknown venue, 2026
+- Solvable Tuple Patterns and Their Applications to Program Verification, Naoki Kobayashi, Ryosuke Sato, Ayumi Shinohara, Ryo Yoshinaka, arXiv, 2025
+- Solvent- liquidity verification of smart contracts, Massimo Bartoletti, Angelo Ferrando, Enrico Lipparini, Vadim Malvone, arXiv, 2024
+- Solver-Aided Constant-Time Circuit Verification, Rami Gokhan Kici, Klaus v. Gleissenthall, Deian Stefan, Ranjit Jhala, arXiv, 2021
+- Solving Formal Math Problems by Decomposition and Iterative Reflection, Iterative Reflection, arXiv, 2025
+- Solving Horn Clauses on Inductive Data Types Without Induction, Solving Horn Clauses on Inductive Data Types, arXiv, 2018
+- Solving non-linear Horn clauses using a linear solver, Bishoksan Kafle, arXiv, 2015
+- Sorries Are Not the Hard Part- An Expert-Review Case Study of a Semi-Autonomous Formalization, An Expert-Review Case Study of a Semi-Autonomous Formalization, arXiv, 2026
+- SorryDB- Can AI Provers Complete Real-World Lean Theorems-, Austin Letson 1 Leopoldo Sarra 1 Auguste Poiroux 2 3 Oliver Dressler Paul Lezeau 4 5 Dhyan Aranha 6 7, unknown venue, 2026
+- Sound compilation of reals, Eva Darulova Viktor Kuncak, unknown venue, 2013
+- Sound Enforcement of Dynamic Release Information Flow Policy, Policy, unknown venue, 2026
+- Sound Gradual Verification with Symbolic Execution, Conrad Zimmerman, Jenna DiVincenzo, Jonathan Aldrich, arXiv, 2023
+- Sound Probabilistic Safety Bounds for Large Language Models, Large Language Models, unknown venue, 2026
+- Source-Level Bitwise Branching for Temporal Verification, Yuandong Cyrus Liu, Ton-Chanh Le, Eric Koskinen, arXiv, 2021
+- Source-to-Source Transformations for GPU Code Generation, Source-to-Source Transformations for GPU Code Generation, unknown venue, 2026
+- SOVER- Formal Certification of Optimization Reformulations via LLM-Assisted SMT Verification, LLM-Assisted SMT Verification, arXiv, 2026
+- Sovereign Agentic Loops- Decoupling AI Reasoning from Execution in Real-World Systems, from Execution in Real-World Systems, unknown venue, 2026
+- Spark-Prover-X1- Formal Theorem Proving Through Diverse Data Training, Diverse Data Training, arXiv, 2025
+- Spec2Vision- Contract-Guided Delivery of AI-Generated Computer Vision Pipelines, Computer Vision Pipelines, unknown venue, 2026
+- SpecAgent- Empowering Program Verification with Agentic Synthesis of Formal Program Specifications, Lezhi Ma; Han Wang; Shangqing Liu; Jiawan Wang; Lei Bu, arXiv (Cornell University), 2026
+- SpecCoder- Specification-Aware Code Generation with Curriculum Dual-Task Reinforcement Learning, Curriculum Dual-Task Reinforcement Learning, unknown venue, 2026
+- SpecDetect- Simple, Fast, and Training-Free Detection of LLM-Generated Text via Spectral Analysis, Haitong Luo, Weiyao Zhang, Suhang Wang, et al., AAAI, 2026
+- SpecFirst- Behavioral Specification Elicitation as a First-Class Step in Agent-Based Program Synthesis from Scratch, Yihao Chen, Shi Chang, Feng Lin, Khaled Chawa, Bo-Yuan Chen, Shao-Wei Wang, Ahmed E. Hassa, 4f663afdd01a
+- Specification Decomposition for Reactive Synthesis, Specification Decomposition for Reactive Synthesis, arXiv, 2021
+- Specification Grounding Drives Test Effectiveness for LLM Code, Amin Haeri Mahdi Ghelichi, unknown venue, 2026
+- Specification-first convergence with an AI coding agent- a case study of dismantling a core architectural invariant across 189 files in a 717k-line codebase with no test oracle and no human code review, Joël, 03fc862d983d
+- Specification-Guided Repair of Arithmetic Errors in Dafny Programs using LLMs, in Dafny Programs using LLMs, unknown venue, 2025
+- Specification-Guided Synthesis of Deadlock-Free Communication Protocol Refinements with Large Language Models, Yang Li; Ping Hou; Nobuko Yoshida, IEEE-ACM International Conference on Automated Software Engin, 2ab1d3a9c89a
+- Specify What- Enhancing Neural Specification Synthesis by Symbolic Methods, George Granberry, Wolfgang Ahrendt, Moa Johansson, unknown venue, 2024
+- Specifying a Realistic File System, Sidney Amani Toby Murray, arXiv, 2015
+- Specifying AI-SDLC Processes- A Protocol Language for Human-Agent Boundaries, Human-Agent Boundaries, unknown venue, 2026
+- Specifying concurrent programs in separation logic- morphisms and simulations, Morphisms and Simulations, arXiv, 2019
+- Specifying verified x86 software from scratch, Mario Carneiro, arXiv, 2019
+- SpecMind- Cognitively Inspired, Interactive Multi-Turn Framework for Postcondition Inference, Postcondition Inference, unknown venue, 2026
+- SpecPylot- Python Specification Generation using Large Language Models, Language Models, arXiv, 2026
+- Spectra- a specification language for reactive systems, Shahar Maoz; Jan Oliver Ringert, Software & Systems Modeling, 2021
+- SqueezeBench- Saturation-Resilient Evaluation of Mathematical Capability, Mathematical Capability, arXiv, 2026
+- Staged Specification Logic for Verifying Higher-Order Imperative Programs, Darius Foo, Yahui Song, Wei-Ngan Chin, Lecture notes in computer science, 2024
+- StarMalloc- A Formally Verified, Concurrent, Performant, and Security-Oriented Memory Allocator, Antonin Reitz, Aymeric Fromherz, Jonathan Protzenko, arXiv (Cornell University), 2024
+- Statechart Verification with iState, Dai Tri Man Le, arXiv, 2009
+- StateSync-GKR- Machine-Checking the Trust Chain from Sparse-Merkle State Transitions to GKR Verification, Jinwoo Kim, semantic_scholar, 2026
+- Static and Dynamic Verification of OCaml Programs- The Gospel Ecosystem (Extended Version), Programs- The Gospel Ecosystem, arXiv, 2024
+- Static and Dynamic Verification of Relational Properties on Self-Composed C Code, Lionel Blatter, Nikolai Kosmatov, Pascale Le Gall, Virgile Prevosto, Guillaume Petiot, arXiv, 2018
+- Statically verified refinements for multiparty protocols, Fangyi Zhou; Francisco Ferreira; Raymond Hu; Rumyana Neykova; Nobuko Yoshida, Proceedings of the ACM on Programming Languages, 2020
+- Statistical Independence Aware Caching for LLM Workflows, Yihan Dai Dimitrios Stamatios Bouras, unknown venue, 2025
+- Statistical Proof as a Window into Human-AI Collaboration- Practical Insights and a Community Agenda, Practical Insights and a Community Agenda, unknown venue, 2026
+- Stay Safe under Panic- Affine Rust Programming with Multiparty Session Types, Nicolas Lagaillardie et al., ECOOP, 2022
+- SteelCore- an extensible concurrent separation logic for effectful dependently typed programs, SteelCore- An Extensible Concurrent Separation Logic for, arXiv, 2020
+- Stellar Colosseum- A Many-Agent Harness for Long-Horizon Research in Mathematics and Theoretical Computer Science, Research in Mathematics and Theoretical Computer Science, arXiv, 2026
+- Step-Wise Formal Verification for LLM-Based Mathematical Problem Solving, Zhou, Kuo, Lu Zhang, arXiv (Cornell University), 2025
+- StepFun-Formalizer- Unlocking the Autoformalization Potential of LLMs Through Knowledge-Reasoning Fusion, Yutong Wu, Di Huang, Ruosi Wan, Yue Peng, Shijie Shang, Chenrui Cao, Lei Qi, Rui Zhang, Xishan Zhang, cc1a893d258d
+- StepFun-Prover Preview- Let's Think and Verify Step by Step, StepFun-Prover Preview- Let’s Think and Verify Step by Step, arXiv, 2025
+- STLSat - An Improved Tableau for Satisfiability Checking of Signal Temporal Logic Formulas, Checking of Signal Temporal Logic Formulas, unknown venue, 2026
+- StochBench- A Domain-Specific Benchmark for Stochastic Processes in Lean, for Stochastic Processes in Lean, arXiv, 2026
+- Stop Means Stop: Measuring and Repairing the Enforcement Gap in Agent-Framework Control Primitives, arXiv, 2026
+- Stratified Consistency Distillation for Natural Language Formalization, Natural Language Formalization, unknown venue, 2026
+- Structural Certification for Reliable Physical Design with Language Models, Language Models, unknown venue, 2026
+- Structural Invariants for the Verification of Systems with Parameterized Architectures, with Parameterized Architectures, arXiv, 2020
+- Structural Verification for Reliable EDA Code Generation without Tool-in-the-Loop Debugging, Tool-in-the-Loop Debugging, unknown venue, 2026
+- Structured Decomposition for LLM Reasoning- Cross-Domain Validation and Semantic Web Integration, Albert Sadowski Jarosław A. Chudziak, unknown venue, 2026
+- Structuring the synthesis of heap-manipulating programs, This paper describes a deductive approach to synthesizing imperative programs with pointers from declarative, arXiv, 2018
+- SubgoalXL- Subgoal-based Expert Learning for Theorem Proving, SubgoalXL- S UBGOAL - BASED E XPERT L EARNING FOR, arXiv, 2024
+- Summing Up Smart Transitions, Neta Elad1 , Sophie Rain2 , Neil Immerman3 , Laura Kovács2 , and, arXiv, 2021
+- Supporting the monitoring of the verification process of critical systems'software, Julio Escribano-Barreno, Marisol García-Valls, arXiv, 2015
+- Surveying the Rust Verification Landscape, arXiv, 2024
+- SV-LIB 1.0- A Standard Exchange Format for Software-Verification Tasks, Dirk Beyer, Gidon Ernst, Martin Jonáš, Marian Lingsch-Rosenfeld, arXiv, 2025
+- Symbolic Automatic Relations and Their Applications to SMT and CHC Solving, Their Applications to SMT and CHC Solving, arXiv, 2021
+- Symbolic Execution Meets Multi-LLM Orchestration- Detecting Memory Vulnerabilities in Incomplete Rust CVE Snippets, Zeyad Abdelrazek; Youngrak Lee, arXiv.org, 2026
+- Symbolic Search Is Not Exhausted- Persistent Proof-Space Exploration in Lean4, Proof-Space Exploration in Lean4, arXiv, 2026
+- Symbolic Temporal Supervision of LLM Agents Using Contracts, Yifeng Xiao1 Pierluigi Nuzzo1, unknown venue, 2026
+- Symbolon- Symbolic Execution by Learning Code Transformation, Jie Zhu Penghui Li Zhongxuan Li Chihao Shen, unknown venue, 2026
+- SymStep- Symbolic Step Verification for Logical Reasoning, Aida Usmanova1 , Rui Gao2 , Dilshod Azizov2 , Ricardo Usbeck1 and Zangir Iklassov2, unknown venue, 2026
+- Syntax-driven Incremental Program Verification of Matching Logic Properties, Domenico Bianculli, Antonio Filieri, Carlo Ghezzi, Dino Mandrioli, Alessandro Maria Rizzi, arXiv, 2026
+- Synthesis Benchmarks for Automated Reasoning, Márton Hajdu1 , Petra Hozzová2 , Laura Kovács1, arXiv, 2025
+- Synthesis from Formal Partial Abstractions, H. Bagheri, arXiv.org, 2014
+- Synthesis of Parametric Programs using Genetic Programming and Model Checking, Gal Katz, D. Peled, Infinity, 2014
+- Synthesiz3 This- an SMT-Based Approach for Synthesis with Uncomputable Symbols, Synthesiz3 This- an SMT-Based Approach for, arXiv, 2025
+- Synthesizing Feature Extractors- An Agentic Approach for Algorithm Selection, An Agentic Approach for Algorithm Selection∗, unknown venue, 2026
+- Synthesizing Voltage Ride-Through Controllers for Data Centers, W. Wang, Archit Bhatnagar, Tong-Yuan Miao, Saniya Kalamkar, Wen-Qi Cui, Inigo Incer, Ang Chen, Semantic Scholar, 2026
+- Synthetic Programming Elicitation for Text-to-Code in Very Low-Resource Programming and Formal Languages, for Text-to-Code in Very Low-Resource, unknown venue, 2024
+- SyRust - Automatic Testing of Rust Libraries with Semantic-Aware Program Synthesis, Yoshiki Takashima et al., PLDI, 2021
+- Systematic Design of Separation Logics, ROBERTO BRUNI, Università di Pisa, Italy, arXiv, 2026
+- Syzygy- Dual Code-Test C to Safe Rust Translation Using LLMs and Dynamic Analysis, Manish Shetty et al., arXiv, 2024
+- TacticToe- Learning to Prove with Tactics, TacticToe- Learning to Prove with Tactics, unknown venue, 2018
+- TacticToe- Learning to Reason with HOL4 Tactics, Thibault Gauthier1 , Cezary Kaliszyk1 , and Josef Urban2, unknown venue, 2017
+- TacticZero- Learning to Prove Theorems from Scratch with Deep Reinforcement Learning, Scratch with Deep Reinforcement Learning, unknown venue, 2021
+- Talk is Cheap, Logic is Hard- Benchmarking LLMs on Post-Condition Formalization, Formalization, unknown venue, 2026
+- Taming Bitwise Behavior in GPU Kernels with Tensor Core- Black-Box Reconstruction, Compiler Enforcement, and Static Verification, Core, unknown venue, 2026
+- Tao's Equational Proof Challenge Accepted (Technical Report), (Technical Report), unknown venue, 2026
+- TaoBench- Do Automated Theorem Prover LLMs Generalize Beyond MathLib-, Alexander K Taylor - 1 Junyi Zhang - 1 Ethan Ji 1 Vigyan Sahai 2 Haikang Deng 1 Yuanzhou Chen 1, unknown venue, 2026
+- Targeted and Troublesome - Tracking and Advertising on Children's Websites, Moti et al., IEEE SP, 2024
+- Task-Specified Active Metrological Inspection with Measurement-Steered VLA Manipulation and Deterministic Evidence Gating, Task-Specified Active Metrological Inspection with, unknown venue, 2026
+- Teaching Agents to Code Reliably, Muhammad Ahmed Mohsin1, ∗ , Myeongsoo Kim2 , Kangrui Ruan2 , Shweta Garg2 , Varun Kumar2 , Murali Krishna, unknown venue, 2026
+- Teaching LLMs Program Semantics via Symbolic Execution Traces, Jonas Bayer, Stefan Zetzsche, Olivier Bouissou, Rémi Delmas, Michael Tautschnig, Soonho Kong, arXiv (Cornell University), 2026
+- Teaching LLMs to Plan- Logical Chain-of-Thought Instruction Tuning for Symbolic Planning, Instruction Tuning for Symbolic Planning, unknown venue, 2025
+- Template-based Program Synthesis using Stellensätze, Template-based Program Synthesis using Stellensätze, arXiv, 2022
+- Ten Digits on a Train- AI-Assisted Verification of Two Eigenvalue Problems, June 22, 2026, unknown venue, 2026
+- TensorRight- Automated Verification of Tensor Graph Rewrites, Jai Arora, Sirui Lu, Devansh Jain, Tianfan Xu, Farzin Houshmand, Phitchaya Mangpo Phothilimthana, Mohsen Lesani, Praveen Narayanan, Karthik Srini, 7d16e05014f8
+- Tenspiler- A Verified Lifting-Based Compiler for Tensor Operations, Tensor Operations, unknown venue, 2024
+- Termination analysis with interpolation-based transition invariant generation, Konstantin Britikov Martin Blicha Grigory Fedyukovich Natasha Sharygina, arXiv, 2026
+- TerraFormer- Automated Infrastructure-as-Code with LLMs Fine-Tuned via Policy-Guided Verifier Feedback, Fine-Tuned via Policy-Guided Verifier Feedback, arXiv, 2026
+- Test-Driven Approaches to Software Engineering with Large Language Models- A Survey of Phases, Tasks, and Agent Skills, with Large Language Models-, unknown venue, 2026
+- Test-Oriented Programming- rethinking coding for the GenAI era, Jorge Melegati, arXiv, 2026
+- Testing, Credible Compilation, and Verification in the Axon Verified Compiler in Lean and Claude Code, Axon Verified Compiler in Lean and Claude Code, unknown venue, 2026
+- TestSuiteBench- Coding Agents Struggle to Generate Strong Test Suites from Specifications, Kazuki Egashira1 , Niels Mündler-Sasahara1 , Mark Niklas Müller2 , Martin Vechev1, unknown venue, 2026
+- Text2Model- Modeling Copilots for Text-to-Model Translation, Translation, unknown venue, 2026
+- The 4-δ Bound- Designing Predictable LLM-Verifier Systems for Formal Method Guarantee, Systems for Formal Method Guarantee, unknown venue, 2025
+- The Banach lattice Lean library, D. Muñoz-Lahoz, Semantic Scholar, 2026
+- The Best Programming Language for Tokenmaxxing- An Investigation of Coding Agent Behavior Across Programming Languages, An Investigation of Coding Agent Behavior Across Programming Languages, unknown venue, 2026
+- The Blind Curator- How a Biased Judge Silently Disables Skill Retirement in Self-Evolving Agents, The Blind Curator- How a Biased Judge Silently Disables, unknown venue, 2026
+- The Café in Amsterdam- When the Incumbent Becomes the Oracle, When the Incumbent Becomes the Oracle, unknown venue, 2026
+- The CAISAR Platform- Extending the Reach of Machine Learning Specification and Verification, Michele Alberti, François Bobot, Julien Girard-Satabin, Alban Grastien, Aymeric Varasse, Zakaria Chihani, arXiv, 2025
+- The Case for Automated Hyperspecialization- Evidence from SAT, Harrison Green, Claire Le Goues, Fraser Brown, arXiv (Cornell University), 2026
+- The Challenges in Specifying and Explaining Synthesized Implementations of Reactive Systems, H. Kress-Gazit, Hazem Torfah, CREST, 2019
+- The Choice of Divergence- A Neglected Key to Mitigating Diversity Collapse in Reinforcement Learning with Verifiable Reward, Long Li1,2,† , Zhijian Zhou1,5,† , Jiaran Hao2 , Jason Klein Liu2 , Yanting Miao4, 626b44a3b44e
+- The Complexity of Interference- When Rely-Guarantee Does Not Work, When Rely-Guarantee Does Not Work, arXiv, 2026
+- The Design and Algorithms of a Verification Condition Generator, Radu Grigore, arXiv, 2012
+- The Effects of Adding Reachability Predicates in Quantifier-Free Separation Logic, The Effects of Adding Reachability Predicates in, arXiv, 2018
+- The End of Code Review- Coding Agents Supersede Human Inspection, Coding Agents Supersede Human Inspection, unknown venue, 2026
+- The Faithfulness Gap- Certifying Semantic Equivalence Between Natural-Language and Formal Mathematical Statements, Natural-Language and Formal Mathematical Statements, arXiv, 2026
+- The FIL Hypothesis- Inductive Biases Help with Kernel Engineering, Inductive Biases Help with Kernel Engineering, unknown venue, 2026
+- The Fusion of Large Language Models and Formal Methods for Trustworthy AI Agents- A Roadmap, Yedi Zhang, Yufan Cai, Zuo, Xinyue, Xiaokun Luan, Kailong Wang, Hou, Zhe, Yifan Zhang, Zhiyuan Wei, Meng Sun, Jun, 78d30e52ce43
+- The Gold Rush in AI4Math- Where Are We Now-, Jiashun Jin- Zheng Tracy Ke† Bingcheng Sui‡, arXiv, 2026
+- The Hallucination Snowball- Modeling Error Propagation as State Transitions in Multi-Agent LLM Pipelines, State Transitions in Multi-Agent LLM Pipelines, arXiv, 2026
+- The Hitchhiker's Guide to Program Analysis- A Journey with Large Language Models, Large Language Models, unknown venue, 2023
+- The Illusion of Safety- Multi-Tier Verification of AI vs. Human C++ Code, vs. Human C++ Code, unknown venue, 2026
+- The Imandra Automated Reasoning System (system description), Grant Olney Passmore, Simon Cruanes, Denis Ignatovich, Dave Aitken, Matt, arXiv, 2020
+- The impact of GenAI on the future of requirements engineering, Requirements Engineering, unknown venue, 2026
+- The Interaction Tax- When Communication Erases Diversity in Multi-Agent Teams, in Multi-Agent Teams, unknown venue, 2026
+- The Internet Dark Matter – on the Missing Links in the AS Connectivity Map, Rami Cohen, Danny Raz
+- The KeYmaera X Proof IDE - Concepts on Usability in Hybrid Systems Theorem Proving, Concepts on Usability in Hybrid Systems Theorem Proving, arXiv, 2017
+- The Limits of Inference Scaling Through Resampling, Benedikt Stroebl Sayash Kapoor Arvind Narayanan, arXiv, 2024
+- The LLMbda Calculus- AI Agents, Conversations, and Information Flow, AI Agents, Conversations, and Information Flow, unknown venue, 2026
+- The Output-Space Hypothesis- Enumerative Equivalence Checking for Tensor Programs, Equivalence Checking for Tensor Programs, unknown venue, 2026
+- The Patchwork Problem in LLM-Generated Code, Viraaji Mothukuri, Reza M. Parizi, unknown venue, 2026
+- The Promise and Limits of LLMs in Constructing Proofs and Hints for Logic Problems in Intelligent Tutoring Systems, Contents lists available at ScienceDirect, unknown venue, 2025
+- The Prusti Project- Formal Verification for Rust, Vytautas Astrauskas et al., NFM, 2022
+- The reach of a verification tool decides its value- A controlled study of verification surface, artifact quality, and cost in AI coding agents, Achint Mehta, arXiv, 2026
+- The Reasoning Boundary Paradox- How Reinforcement Learning Constrains Language Models, Phuc Minh Nguyen1,2 , Chinh D. La1 , Duy M. H. Nguyen3,5,6 , Nitesh V. Chawla2,4, unknown venue, 2025
+- The Refutation Gap- Certifying Both Halves of an Optimality Claim, Rohan Pandey, Semantic Scholar, 2026
+- The Relationship between Craig Interpolation and Recursion-Free Horn Clauses, Recursion-Free Horn Clauses, arXiv, 2013
+- The Relationship Between Separation Logic and Implicit Dynamic Frames, Vol. 8 (3-01) 2012, pp. 1–54 Submitted Oct. 20, 2011, arXiv, 2012
+- The Rewrite Before The Proof: Agentic Translation of Rust to Verus, Stanford CS191W, 2026
+- The Rise of AI-Native Software Engineering- Implications for Practice, Education, and the Future Workforce, Mamdouh Alenezi, arXiv.org, 2026
+- The Science of Scientific Writing, George D. Gopen, Judith A. Swan
+- The Search for Constrained Random Generators, HILA PELEG, Technion, Israel, unknown venue, 2025
+- The Secrets Must Not Flow- Scaling Security Verification to Large Codebases, Linard Arquint, Samarth Kishor, Jason R. Koenig, Joey Dodds, Daniel Kroening, Peter Müller, Proceedings - IEEE Symposium on Securi, 9bc0cec4e805
+- The Signal-Coverage Matrix- Stratifying Type and Semantic Errors in Statement Autoformalization, Stratifying Type and Semantic Errors in Statement Autoformalization, arXiv, 2026
+- The Specification Gap- Coordination Failure Under Partial Knowledge in Code Agents, Camilo Chacón Sartori -, unknown venue, 2026
+- The Stretch Factor of Planar Delaunay Triangulations Is Less Than 1.65, Is Less Than 1.65, unknown venue, 2026
+- The Tactician's Web of Large-Scale Formal Knowledge, Knowledge, arXiv, 2024
+- The Top-Down Solver Verified- Building Confidence in Static Analyzers, Yannick Stade; Sarah Tilscher; Helmut Seidl, Lecture Notes in Computer Science, 2024
+- The Trusted Computing Base of the CompCert Verified Compiler, David Monniaux; Sylvain Boulmé, Lecture Notes in Computer Science, 2022
+- The Unfireable Safety Kernel- Execution-Time AI Alignment for AI Agents and Other Escapable AI Systems, AI Agents and Other Escapable AI Systems, arXiv, 2026
+- The Usability of Advanced Type Systems- Rust as a Case Study, Kasra Ferdowsi, arXiv, 2023
+- The Verification Horizon- No Silver Bullet for Coding Agent Rewards, Binghai Wang, Chenlong Zhang, Dayiheng Liu, Jiajun Zhang, Jiawei Chen, Mingze Li, Mouxiang Chen, Rongyao Fang, Siyuan Zhang, Xuwu Wang, Yu, 877d5c982054
+- The Verifier is the Curriculum- Precision Sets the Return on Search in Code Self-Distillation, Code Self-Distillation, unknown venue, 2026
+- The VMT-LIB Language and Tools, Alessandro Cimatti, Alberto Griggio, Stefano Tonetta, arXiv, 2021
+- The WhyRel Prototype for Relational Verification, Ramana Nagasamudram, Anindya Banerjee, David A. Naumann, arXiv, 2023
+- Theorem Prover as a Judge for Synthetic Data Generation, Joshua Ong Jun Leang Giwon Hong Wenda Li Shay B. Cohen, arXiv, 2025
+- TheoremBench- Evaluating LLMs on Theorem Proving in Formal Mathematics, Proving in Formal Mathematics, unknown venue, 2026
+- TheoremForge- Scaling up Formal Data Synthesis with Low-Budget Agentic Workflow, TheoremForge- Scaling up Formal Data Synthesis with, unknown venue, 2026
+- TheoremGraph- Bridging Formal and Informal Mathematics, Simon Kurgan- 1 Evan Wang- 1 Eric Leonen- 1, unknown venue, 2026
+- TheoremLlama- Transforming General-Purpose LLMs into Lean4 Experts, Ruida Wang1 - , Jipeng Zhang1 - , Yizhen Jia1 - , Rui Pan2, unknown venue, 2024
+- Theoria- Rewrite-Acceptability Verification over Informal Reasoning States, over Informal Reasoning States∗, unknown venue, 2026
+- Theorist Toolbox- Tools for Agent Based LLM-assisted economic theory Research, Moran Koren, unknown venue, 2026
+- Theory-Level Autoformalization- From Isolated Statements to Unified Formal Knowledge Bases, Marcus J. Min, Mike He, Zhaoyu Li, Zixuan Yi, Sharad Malik, Aarti Gupta, Xujie Si, Osbert Bastani, Crossref, 2026
+- Theory-Scale Auto-Formalization of Logics for Computer Science, Logics for Computer Science, unknown venue, 2026
+- Theseus- an Experiment in Operating System Structure and State Management, Kevin Boos et al., OSDI, 2020
+- Think Fast, Talk Smart- Partitioning Deterministic and Neural Computation for Structured Health Text Generation, Structured Health Text Generation, unknown venue, 2026
+- Think with Self-Decoupling and Self-Verification- Automated RTL Design with Backtrack-ToT, Automated RTL Design with Backtrack-ToT, unknown venue, 2025
+- Thinking Machines- Mathematical Reasoning in the Age of LLMs, Thinking Machines- Mathematical Reasoning in the Age, unknown venue, 2025
+- Third-party Service Dependencies and Centralization Around the World, Rashna Kumar et al., arXiv, 2021
+- Thirty-seven years of relational Hoare logic- remarks on its principles and history, David A. Naumann, arXiv, 2020
+- Token Budgets- An Empirical Catalog of 63 LLM-Agent Budget-Overrun Incidents, with an Affine-Typed Rust Mitigation as a Case Study, Sajjad Khan, arXiv, 2026
+- Tool Verification for Test-Time Reinforcement Learning, Ruotong Liao, Nikolai Röhrich, Xiaohan Wang, Yuhui Zhang, Yasaman Samadzadeh, Volker Tresp, Serena Yeung-Levy, arXiv, 2026
+- TopoAlign- A Framework for Aligning Code to Math via Topological Decomposition, Decomposition, unknown venue, 2025
+- TorchLean- Formalizing Neural Networks in Lean, Robert Joseph George1 , Jennifer Cruden1 , Will Adkisson2, unknown venue, 2026
+- Touring the MetaCoq Project (Invited Paper), Matthieu Sozeau, arXiv, 2021
+- Toward an Engineering of Science- Rebalancing Generation and Verification in the Age of AI, Jiaqi W. Ma, arXiv, 2026
+- Toward Automatic Verification of Quantum Programs, Mingsheng Ying, arXiv, 2018
+- Toward the Verification of a Simple Hypervisor, Mike Dahlin, Ryan Johnson, Robert Bellarmine Krug, Michael McCoyd, William Young, arXiv, 2011
+- Towards a Common Framework for Autoformalization, Agnieszka Mensfelt, David Tena Cucala, Santiago Franco, Angeliki Koutsoukou-Argyraki, Vince Trencsenyi, Kostas Stathis, Proceedings of the AAAI Conference on, cc1c9b8a85b7
+- Towards a Deductive Verification Infrastructure for Weighted Programming, Emma Ahrens, Samuel Rode, Philipp Schröer, Joost-Pieter Katoen, arXiv, 2026
+- Towards a Deterministic Math Solver for Clinical Language Models, Language Models, unknown venue, 2026
+- Towards a Mathematics Formalisation Assistant using Large Language Models, Ayush Agrawal ∗ Siddhartha Gadgil, arXiv, 2022
+- Towards a Probabilistic Framework for Analyzing and Improving LLM-Enabled Software, and Improving LLM-Enabled Software, arXiv, 2025
+- Towards a Proof System for Probabilistic Dynamic Logic, Probabilistic Dynamic Logic, arXiv, 2024
+- Towards Autoformalization of Mathematics and Code Correctness- Experiments with Elementary Proofs, Garett Cunningham, Razvan C. Bunescu, D. Juedes, MATHNLP, 2023
+- Towards Automated Formal Verification of zkEVMs Using LLM-Guided Constraint Synthesis, Shi-Fei Huang; Zhenghe Jiang; Yi Jiang; Ling-I Wu; Jing-Yang Li; Guoqiang Li, arXiv.org, 2026
+- Towards Automated Functional Equation Proving- A Benchmark Dataset and A Domain-Specific In-Context Agent, Proving- A Benchmark Dataset and A, unknown venue, 2024
+- Towards Automatic Linearization via SMT Solving, Jian Cao1 , Liyong Lin1∗ , Lele Li1, unknown venue, 2024
+- Towards Automating Blockchain Consensus Verification with IsabeLLM, Elliot Jones, William Knottenbelt, arXiv, 2026
+- Towards benchmarking of Solidity verification tools, Massimo Bartoletti, Fabio Fioravanti, Giulia Matricardi, Roberto Pettinau, Franco Sainas, arXiv, 2024
+- Towards Bit-Width-Independent Proofs in SMT Solvers, Aina Niemetz, Mathias Preiner, Andrew Reynolds, Yoni Zohar, Clark Barrett, Cesare Tinelli, arXiv, 2019
+- Towards Certificate-Driven Software Porting- A Self-Improving Agentic Harness for Scientific Program Optimization, A Self-Improving Agentic Harness, unknown venue, 2026
+- Towards Concurrent Quantitative Separation Logic, Ira Fesefeldt #, arXiv, 2022
+- Towards Deriving Verification Properties, Michael Winikoff, arXiv, 2019
+- Towards Efficient Verification of Constant-Time Cryptographic Implementations, Luwei Cai, Fu Song, Taolue Chen, arXiv, 2024
+- Towards Faster Reasoners By Using Transparent Huge Pages, Johannes K. Fichte1 , Norbert Manthey, Julian Stecklina, and André Schidler2, arXiv, 2020
+- Towards Formal Verification of a TPM Software Stack, Yani Ziani, Nikolai Kosmatov, Frédéric Loulergue, Daniel Gracia Pérez, Téo Bernier, arXiv, 2023
+- Towards Formal Verification of Hybrid Synchronous Programs with Refinement Types, Serra Z. Dane, Jiawei Chen, Marc Pouzet, Jean-Baptiste Jeannin, arXiv, 2026
+- Towards Formally Verified Smart Contracts Compilation, Elvira Albert; Samir Genaim; Enrique Martin-Martin, Lecture notes in computer science, 2026
+- Towards Fully Automated Medical Imaging Code Generation via Validation-Based Context Engineering, Validation-Based Context Engineering, unknown venue, 2026
+- Towards General Loop Invariant Generation- A Benchmark of Programs with Memory Manipulation, Benchmark of Programs with Memory Manipulation, unknown venue, 2023
+- Towards Large Language Model Aided Program Refinement, Yufan Cai, Zhé Hóu, Xiaokun Luan, David Sanan Baena, Yun Lin, Jun Sun, Jin Song Dong, arXiv (Cornell University), 2024
+- Towards LLM-based Generation of Human-Readable Proofs in Polynomial Formal Verification, Rolf Drechsler, arXiv (Cornell University), 2025
+- Towards Logically Sound Natural Language Reasoning with Logic-Enhanced Language Model Agents, with Logic-Enhanced Language Model Agents, arXiv, 2024
+- Towards Machine Learning Induction, Yutaka Nagashima12, arXiv, 2018
+- Towards Mitigating API Hallucination in Code Generated by LLMs with Hierarchical Dependency Aware, LLMs with Hierarchical Dependency Aware, unknown venue, 2025
+- Towards Neural-Guided Program Synthesis for Linear Temporal Logic Specifications, for Linear Temporal Logic Specifications, arXiv, 2019
+- Towards Neuro-symbolic Causal Rule Synthesis, Verification, and Evaluation Grounded in Legal and Safety Principles, Evaluation Grounded in Legal and Safety Principles, arXiv, 2026
+- Towards platform-independent specification and verification of the standard trigonometry functions, Nikolay V. Shilov, Boris L. Faifel, Svetlana O. Shilova, Aleksey V. Promsky, arXiv, 2019
+- Towards platform-independent verification of the standard mathematical functions- the square root function, Nikolay V. Shilov, Igor S. Anureev, Mikhail Berdyshev, Dmitry Kondratev, Aleksey V. Promsky, arXiv, 2018
+- Towards Porting Operating Systems with Program Synthesis, Jingmei Hu, Eric Lu, David A. Holland, Ming Kawaguchi, Stephen Chong, Margo I. Seltzer, ACM Transactions on Programming Languages and Systems, 2022
+- Towards Practical Requirement Analysis and Verification- A Case Study on Software IP Components in Aerospace Embedded Systems, Verification- A Case Study on Software IP, arXiv, 2024
+- Towards Proved Formal Specification and Verification of STL Operators as Synchronous Observers, Céline Bellanger; Pierre-Loïc Garoche; Matthieu Martel; Célia Picard, Electronic Proceedings in Theoretical Com, 1cf827bf2e16
+- Towards Real-World Industrial-Scale Verification- LLM-Driven Theorem Proving on seL4, Jianyu Zhang, Fuyuan Zhang, Jiayi Lu, et al., arXiv, 2026
+- Towards Realistic and Reproducible Web Crawl Measurements, Jordan Jueckstock et al., WWW, 2021
+- Towards Reliable AI-Assisted Analog Design- Template-Constrained LLM Agents for SAR ADC Generation, Template-Constrained LLM Agents for SAR ADC Generation, unknown venue, 2026
+- Towards Reliable C-to-Rust Translation with Rule-Guided Reasoning and Reinforcement Learning, Feng Luo, Jiachen Liu, Cuiyun Gao, Jia Feng, Kui Liu, arXiv, 2026
+- Towards Reliable Generation of Executable Workflows by Foundation Models, Foundation Models, unknown venue, 2025
+- Towards Richer Challenge Problems for Scientific Computing Correctness, Correctness, arXiv, 2025
+- Towards Scalable and Cost-Efficient Vulnerability Detection- A Study on Automatic Query Generation, A Study on Automatic Query Generation, unknown venue, 2026
+- Towards SMT Solver Stability via Input Normalization, Normalization, unknown venue, 2024
+- Towards Solving More Challenging IMO Problems via Decoupled Reasoning and Proving, Towards Solving More Challenging IMO Problems via Decoupled, arXiv, 2025
+- Towards Solving the Gilbert-Pollak Conjecture via Large Language Models, Yisi Ke - 1 Tianyu Huang - 2 Yankai Shu - 1 Di He 3 Jingchu Gai† 4 Liwei Wang† 3 5, unknown venue, 2026
+- Towards System-Oriented Formal Verification of Local-First Access Control, arXiv, 2026
+- Towards Tackling Application Logic Flaws through Autonomous Formal-Logic Modeling and Automated Reasoning, Modeling and Automated Reasoning, unknown venue, 2026
+- Towards the verification of a generic interlocking logic- Dafny meets parameterized model checking, Dafny meets parameterized model checking, arXiv, 2024
+- Towards Trace-based Deductive Verification (Tech Report), Richard Bubel, Dilian Gurov, Reiner Hähnle, Marco Scaletta, arXiv, 2022
+- Towards Trustworthy Automated Program Verifiers- Formally Validating Translations into an Intermediate Verification Language (extended version), G. Parthasarathy, Thibault Dardinier, Benjamin Bonneau, Péter, 2f109dcefbff
+- Towards Trustworthy Legal AI through LLM Agents and Formal Reasoning, Chen Linze1 , Cai Yufan1 , Hou Zhe2 and Dong Jin Song1, arXiv, 2025
+- Towards Verifiable Transformers- Solver-Checkable Circuit Explanations, Solver-Checkable Circuit Explanations, arXiv, 2026
+- Towards Verification of Constituent Systems through Automated Proof, Luis Diogo Couto, Simon Foster, Richard Payne, arXiv, 2014
+- Towards Verified Code Reasoning by LLMs, GOGUL BALAKRISHNAN, Google DeepMind, USA, unknown venue, 2025
+- Towards verifying unsafe Rust programs against Rust's pointer-aliasing restrictions, W. Tas; Bart Jacobs, arXiv.org, 2026
+- Trace-Tree Magmas- Proof-Producing Infinite Countermodels and 28 New Order-Five Austin Classifications, Countermodels and, unknown venue, 2026
+- Tractable Verification of Model Transformations- A Cutoff-Theorem Approach for DSLTrans, Levi Lucio, arXiv, 2026
+- TRACTOR Benchmark for Evaluating C to Rust Translators, Hamed Okhravi; Brandt Ogden; Noah Luther; Ian McQuoid; Howard Mak; Nathan Burow, arXiv (Cornell University), 2026
+- Training Language Models to Use Prolog as a Tool, Niklas Mellgren Peter Schneider-Kamp, unknown venue, 2025
+- Training the Orchestrator- A Supervised Approach to End-to-End PDDL Planning with LLM Agents, End-to-End PDDL Planning with LLM Agents, unknown venue, 2026
+- Transaction Level Hierarchy Guided and Functional Coverage Driven Deductive Formal Verification, Tobias Strauch, arXiv, 2025
+- Transformational Verification of Quicksort, Emanuele De Angelis, Fabio Fioravanti, Maurizio Proietti, arXiv, 2020
+- Transition-Oriented Programming- Developing Provably Correct Systems, Yepeng Ding-, unknown venue, 2020
+- Translating C To Rust- Lessons from a User Study, Ruishi Li, Bo Wang, Tianyu Li, Prateek Saxena, Ashish Kundu, arXiv, 2024
+- Translating Large-Scale C Repositories to Idiomatic Rust, Saman Dehghan, Tianran Sun, Tianxiang Wu, Zihan Li, Reyhaneh Jabbarvand, arXiv, 2025
+- Translating Scala Programs to Isabelle-HOL, System Description, arXiv, 2016
+- Translation Tag Team- Formal Rules and LLMs Translate More Macros Together Than Apart, Macros Together Than Apart, unknown venue, 2026
+- Translator vs. Challenger- Adversarial Agentic Learning for C-to-Rust Translation, Chaofan Wang, Xiaodong Gu, Yuling Shi, Chao Hu, Beijun Shen, arXiv, 2026
+- Transport via Partial Galois Connections and Equivalences, Equivalences (Extended Version), arXiv, 2023
+- TREBL -- A Relative Complete Temporal Event-B Logic. Part I- Theory, Institut Nationale Polytechnique de Toulouse - ENSEEIHT, Toulouse, France, arXiv, 2025
+- TreeThink- A Modular Tree Search Library for Mathematical Reasoning with LLMs, Mathematical Reasoning with LLMs, arXiv, 2026
+- Tridirectional Discriminating-Power Formal Verification of Smart Contract Reentrancy Defense Against Production-Deployed Solidity Source, Tridirectional Discriminating-Power Formal, unknown venue, 2026
+- Trigger Selection Strategies to Stabilize Program Verifiers, to Stabilize Program Verifiers, unknown venue, 2016
+- Trust the Spec, Not the Code - A Specification-First, AI-Assisted Case Study in Online Banking, A Specification-First, AI-Assisted Case Study in Online Banking, arXiv, 2026
+- Trusta- Reasoning about Assurance Cases with Formal Methods and Large Language Models, Zezhong Chen, Yuxin Deng, Wenjie Du, arXiv (Cornell University), 2023
+- Trustworthy AI Software Engineers, Aldeida Aleti Baishakhi Ray, unknown venue, 2026
+- Trustworthy Software Project Generation- a Case Study with an Interactive Theorem Prover, Jian Fang, Yingfei Xiong, arXiv, 2026
+- Trustworthy Verification of RISC-V Binaries Using Symbolic Execution in HolBA, Karl Palmskog, Andreas Lindner, Scott Constable, Roberto Guanciale, Hamed Nemati, arXiv, 2025
+- TRX- A Formally Verified Parser Interpreter, Adam Koprowski, Henri Binsztok, Logical Methods in Computer Science, 2011
+- Type Safety via Hoare Logic with Separation and Pure Types, Wenhua Li; Darius Foo; Quang-Trung Ta; Wei-Ngan Chin, arXiv.org, 2026
+- Type-migrating C-to-Rust translation using a large language model, Jaemin Hong; Sukyoung Ryu, Empirical Software Engineering, 2024
+- TypePilot- Leveraging the Scala Type System for Secure LLM-generated Code, Alexander Sternfeld, Andrei Kucharavy, Ljiljana Dolamic, Cyber-Defence Campus armasuisse, Science and Technology, Thun, Switzerland, bc5f583ac0dd
+- TYPEPULSE- Detecting Type Confusion Bugs in Rust Programs, Hung-Mao Chen, Xu He, Shu Wang, Xiaokuan Zhang, Kun Sun, arXiv, 2025
+- TäKōFormal- Enabling Robust Software for Programmable Memory Hierarchies, Programmable Memory Hierarchies, unknown venue, 2026
+- UCLID5- Multi-modal Formal Modeling, Verification, and Synthesis, Elizabeth Polgreen, Kevin Cheang, Pranav Gaddamadugu, Adwait Godbole, Kevin Laeufer, Shaokai Lin, Yatin A. Manerkar, Federico Mora, Sanjit A, f0d0c3604351
+- Uncovering Hidden Correctness in LLM Causal Reasoning via Symbolic Verification, via Symbolic Verification, unknown venue, 2026
+- Understanding and Detecting Real-World Safety Issues in Rust, Boqin Qin et al., TSE, 2024
+- Understanding and Improving Automated Proof Synthesis for Interactive Theorem Provers, Interactive Theorem Provers, unknown venue, 2026
+- Understanding code semantics- a benchmark study of LLMs, Special Issue CSV 2025, unknown venue, 2026
+- Understanding the Usability of Cryptographic Verification Tools, Tarikul Islam, Yasin Islam, Khandakar Ashrafi Akbar, Imtiaz Karim, arXiv, 2026
+- Understanding Tool-Augmented Agents for Lean Formalization- A Factorial Analysis, Analysis, unknown venue, 2026
+- Unfolding Iterators- Specification and Verification of Higher-Order Iterators, in OCaml, Ion Chirica, Mário Pereira, arXiv (Cornell University), 2025
+- Unifying Inference-Time Planning Language Generation, Prabhu Prakash Kagitha Bo Sun Ishan Desai Andrew Zhu, unknown venue, 2025
+- Unifying Model Execution and Deductive Verification with Interaction Trees in Isabelle-HOL, Simon Foster, Chung-Kil Hur, Jim Woodcock, ACM Transactions on Software Engineering and Methodology, 2024
+- Unifying Qualitative and Quantitative Safety Verification of DNN-Controlled Systems, Dapeng Zhi, Peixin Wang, Si Liu, Luke Ong, Min Zhang, arXiv, 2024
+- Unifying Theories of Reactive Design Contracts, Simon Foster, Ana Cavalcanti, Samuel Canham, Jim Woodcock and Frank Zeyda, arXiv, 2017
+- Unlocking a New Rust Programming Experience- Fast and Slow Thinking with LLMs to Conquer Undefined Behaviors, Ren-Shuang Jiang; Pan Dong; Zhen-Ling Duan; Yu Shi; Xiaoxiang Fang; Yan Ding; Jun Ma; Shuai Zhao;, 4a4ea1e9d7a6
+- UnsafeChecker- Finding Soundness Bugs in Rust Safe Abstractions, Xizhe Yin, Yaokun Zhang, Yang Feng, Baowen Xu, arXiv, 2026
+- Untrusted Authors, Trusted Answers- A Calculus of Fidelity-Graded Translations, A Calculus of Fidelity-Graded Translations, unknown venue, 2026
+- Usability of AutoProof- a case study of software verification, Mansur Khazeev, Victor Rivera, Manuel Mazzara, Alexander Tchitchigin, arXiv, 2016
+- Using a Prophecy-Based Encoding of Rust Borrows in a Realistic Verification Tool, Xavier Denis et al., draft, 2025
+- Using Ghost Ownership to Verify Union-Find and Persistent Arrays in Rust, Arnaud Golfouse, Armael Gueneau, Jacques-Henri Jourdan, CPP, 2026
+- Using LLMs to Facilitate Formal Verification of RTL, Marcelo Orenes-Vera, Margaret Martonosi, David Wentzlaff, arXiv (Cornell University), 2023
+- Using Reasoning Models to Generate Search Heuristics that Solve Open Instances of Combinatorial Design Problems, Heuristics that Solve Open Instances of Combinatorial, arXiv, 2025
+- UXJs- Tracking and Analyzing Web Usage Information With a Javascript Oriented Approach, Jaime Solís-Martínez, Jordan Pascual Espada1, Rubén González Crespo, B. Cristina Pelayo G-Bustelo, Juan Manuel Cueva Lovelle
+- UXJs- Tracking and Analyzing Web Usage Information With a Javascript Oriented Approach, Jaime Solís-Martínez, Jordan Pascual Espada1, Rubén González Crespo, B. Cristina Pelayo G-Bustelo, Juan Manuel Cueva Lovelle
+- VACS- Value-Aligned Compositional Shielding for Multi-Agent Reasoning, Multi-Agent Reasoning, arXiv, 2026
+- VALG- An Agentic System for ML Theory Research, and Demonstrations on COLT 2026 Open Problems, unknown venue, 2026
+- Valid Stopping in Adaptive Generator-Verifier Loops, Mahmoud Hegazy1,2 Michael I. Jordan2,3, unknown venue, 2026
+- Validating Solidity Code Defects using Symbolic and Concrete Execution powered by Large Language Models, Concrete Execution powered by Large Language Models, arXiv, 2025
+- VASO- Formally Verifiable Self-Evolving Skills for Physical AI Agents, Physical AI Agents, unknown venue, 2026
+- VClare- Resolving Imperfect Specifications in LLM-Based Verilog Generation, Generation, unknown venue, 2026
+- VeGo- Direct Deductive Formal Verification of Go Programs for Computer Science Education, T. Massoudi; Christopher Dutchyn, semantic_scholar, 2026
+- VEL- A Formally Verified Reasoner for OWL2 EL Profile, Atalay Mert İleri, Nalen Rangarajan, Jack Cannell, Hande Küçük Mcginty, arXiv (Cornell University), 2024
+- Velosiraptor- Code Synthesis for Memory Translation, Reto Achermann, Em Chu, R. Mehri, Ilias Karimalis, Margo I. Seltzer, International Conference on Architectural Support for Programming Languages and Opera, 4f844075aca2
+- VEPA- Verified Evolving Formal Policy for Lifelong LLM Agent Guardrails, Lifelong LLM Agent Guardrails, unknown venue, 2026
+- Veracity- declarative multicore programming with commutativity, Adam Chen, Parisa Fathololumi, Eric Koskinen, J. Pincus, Proc. ACM Program. Lang., 2022
+- Verbalized Algorithms- Classical Algorithms are All You Need (Mostly), Classical Algorithms are All You Need (Mostly), unknown venue, 2025
+- VERGE- Formal Refinement and Guidance Engine for Verifiable LLM Reasoning, V Singh , D Cassel , N Weir , N Feng ... - arXiv preprint arXiv ..., 2026 - arxiv.org, unknown venue, 2026
+- Veri-Sure- A Contract-Aware Multi-Agent Framework with Temporal Tracing and Formal Verification for Correct RTL Code Generation, Jiale Liu, Taiyu Zhou, Tianqi Jiang, arXiv (Cornell University), 2026
+- VeriChat- An Agentic Conversational AI Assistant for Hardware Security Verification, Dipayan Saha, Khan Thamid Hasan, Shams Tarek, Sujan Kumar Saha, Mark Tehranipoor, Farimah Farahmandi, arXiv, 2026
+- VeriCHERI- Exhaustive Formal Security Verification of CHERI at the RTL, Anna Lena Duque Antón, Johannes Müller, Philipp Schmitz, Tobias Jauch, Alex Wezel, Lucas Deutschmann, Mohammad Rahmani Fadiheh, Dominik, a76e330ebfca
+- VeriCoT- Neuro-symbolic Chain-of-Thought Validation via Logical Consistency Checks, Yu Feng† , Nathaniel Weir♠ , Kaj Bostrom♠ , Sam Bayless♠, unknown venue, 2025
+- VerIF- Verification Engineering for Reinforcement Learning in Instruction Following, Hao Peng, Yunjia Qi, Xiaozhi Wang, Bin Xu, Lei Hou, Juanzi Li, arXiv, 2025
+- Verifiable abstention makes AI leak diagnosis accountable in urban water distribution networks, Tianwei Mu1,2,3 , Yue Wang1 , Mingzhe Yuan2,4,- , Wenhong Wang2 , Qing Luo3 , Min Xiao3,-, unknown venue, 2026
+- Verifiable Auto-Formalization of Mathematics Using a Relaxed Natural Formal Language, Using a Relaxed Natural Formal Language, arXiv, 2026
+- Verifiable Checks for Business Rule Consistency, Verifiable Checks for Business Rule Consistency, unknown venue, 2026
+- Verifiable Process Rewards for Agentic Reasoning, Huining Yuan∗ , Zelai Xu∗ , Huaijie Wang, Xiangmin Yi, Jiaxuan Gao, unknown venue, 2026
+- Verifiable side-channel security of cryptographic implementations- constant-time MEE-CBC, of Cryptographic Implementations-, unknown venue, 2016
+- VerifiAgent- a Unified Verification Agent in Language Model Reasoning, Jiuzhou Han, Wray Buntine, Ehsan Shareghi, arXiv, 2025
+- Verification and Refinement of Natural Language Explanations through LLM-Symbolic Theorem Proving, through LLM-Symbolic Theorem Proving, arXiv, 2024
+- Verification and Self-Improvement in Agentic AI- Foundations and Limits, Chien-Ping Lu, arXiv, 2026
+- Verification and Validation of Convex Optimization Algorithms for Model Predictive Control, Raphaël Cohen, Éric Féron, Pierre-Loïc Garoche, arXiv (Cornell University), 2020
+- Verification Artifacts in Cooperative Verification- Survey and Unifying Component Framework, Dirk Beyer, Heike Wehrheim, arXiv, 2019
+- Verification as an Architectural Layer for LLM Agents- A V-Model Design, and a Pilot Study of Its Deterministic Core, A V-Model Design, and a Pilot Study of Its Deterministic Core, unknown venue, 2026
+- Verification Challenge- Fractional Cascading for Multi-Nuclide Grid Lookup, Multi-Nuclide Grid Lookup, arXiv, 2025
+- Verification Condition Generation and Variable Conditions in Smallfoot, Josh Berdine, Cristiano Calcagno, Peter W. O'Hearn, arXiv, 2012
+- Verification Limits Code LLM Training, Srishti Gureja, Elena Tommasone, Jingyi He, Sara Hooker, Matthias Gallé, Marzieh Fadaee, arXiv, 2025
+- Verification Modulo Tested Library Contracts, Abhishek Uppar, Omar Muhammad, Sumanth Prabhu, Deepak D'Souza, Madhusudan P, Adithya Murali, arXiv, 2026
+- Verification of a Generational Garbage Collector, Shengyi Wang, Kathrin Stark, Andrew W. Appel, arXiv, 2026
+- Verification of a Generative Separation Kernel, Inzemamul Haque, Deepak D'Souza, Habeeb P, Arnab Kundu, Ganesh Babu, arXiv, 2020
+- Verification of a Rust Implementation of Knuth's Dancing Links using ACL2, D. Hardin, International Workshop on the ACL2 Theorem Prover and Its Applications, 2023
+- Verification of a Smart Contract for a Simple Casino, Mark Utting, Liam Kent, arXiv, 2021
+- Verification of C++ Programs with VeriFast, Niels Mommen and Bart Jacobs, arXiv, 2022
+- Verification of Closures in Rust Programs, Fabian Wolff, Repository for Publications and Research Data (ETH Zurich), 2020
+- Verification of Compiler-to-Accelerator Mappings for Machine Learning Accelerators, Machine Learning Accelerators, unknown venue, 2026
+- Verification of Component-based Systems with Recursive Architectures, Marius Bozga, Radu Iosif, Joseph Sifakis, arXiv, 2021
+- Verification of Configurable SRA Systems, Alessandro Cimatti, Alberto Griggio, Christian Lidström, Gianluca Redondi, Dylan Trenti, arXiv, 2026
+- Verification of Distributed Quantum Programs, Yuan Feng, Sanjiang Li, Mingsheng Ying, arXiv, 2021
+- Verification of MPI programs, Andrew M. Mironov, arXiv, 2021
+- Verification of PETSc with CIVL using LLM-generated ACSL contracts and deterministic driver generation, Hansol Suh, Jan Hückelheim, Stephen Siegel, arXiv (Cornell University), 2026
+- Verification of Programs by Combining Iterated Specialization with Interpolation, Emanuele De Angelis, Fabio Fioravanti, Jorge A. Navas, Maurizio Proietti, arXiv, 2014
+- Verification of Programs via Intermediate Interpretation, Alexei P. Lisitsa, Andrei P. Nemytykh, arXiv, 2017
+- Verification of Provers and Solvers, René Thiemann, arXiv, 2026
+- Verification of Quantitative Hyperproperties Using Trace Enumeration Relations, Shubham Sahai, Rohit Sinha, Pramod Subramanyan, arXiv, 2020
+- Verification of the Incremental Merkle Tree Algorithm with Dafny, Algorithm with Dafny, arXiv, 2021
+- Verification of the Tree-Based Hierarchical Read-Copy Update in the Linux Kernel, Lihao Liang, Paul E. McKenney, Daniel Kroening, Tom Melham, arXiv, 2016
+- Verification Reward Model for Reinforcement Learning in Chip Design Verification, Shashank Chaurasia, arXiv, 2026
+- Verification-Guided Specification Synthesis with Large Language Models for Intrusion Detection Rules, Models for Intrusion Detection Rules, arXiv, 2026
+- Verification-Preserving Inlining in Automatic Separation Logic Verifiers, Thibault Dardinier, G. Parthasarathy, Péter Müller, Proceedings of the ACM on Programming Languages, 2023
+- Verified and Optimized Implementation of Orthologic Proof Search, Simon Guilloud; Clément Pit-Claudel, Lecture Notes in Computer Science, 2025
+- Verified Detection and Prevention of Concurrency Anomalies in Multi-Agent Large Language Model Systems, arXiv, 2026
+- Verified Foundations for Differential Privacy, Markus de Medeiros; Muhammad Naveed; Tancrède Lepoint; Temesghen Kahsai; Tristan Ravitch; Stefan Zetzsche; Anjali Joshi; Joseph Tassarotti; Aws Albarghouthi; Je, 4fb8e776e4de
+- Verified iptables Firewall Analysis and Verification, Cornelius Diekmann, Lars Hupel, Julius Michaelis, Maximilian P. L. Haslbeck, Georg Carle, Journal of Automated Reasoning, 2018
+- Verified Learning for Compiler Optimization- An LLM-Guided Architecture with Formal Control, Dev Pratap Singh, Rong Feng, Suman Saha, arXiv (Cornell University), 2026
+- Verified Low-Level Programming Embedded in F-, Jonathan Protzenko, Jean Karim Zinzindohoué, Aseem Rastogi, Tahina Ramananandro, Peng Wang, Santiago Zanella-Béguelin, Antoine Delignat-Lavaud, Cătălin Hriţcu, b9e242cb4cf5
+- Verified Propagation Redundancy and Compositional UNSAT Checking in CakeML, Yong Kiam Tan; Marijn J. H. Heule; Magnus O. Myreen, International Journal on Software Tools for Technology Transfer, 2023
+- Verified Rust Monitors for Lola Specifications, Bernd Finkbeiner; Stefan Oswald; Noemi Passing; Maximilian Schwenger, arXiv, 2020
+- Verified secure compilation for mixed-sensitivity concurrent programs, ROBERT SISON; TOBY MURRAY, Journal of Functional Programming, 2021
+- Verified Security for the Morello Capability-enhanced Prototype Arm Architecture, Thomas Bauereiss; Brian Campbell; Thomas Sewell; Alasdair Armstrong; Lawrence Esswood; Ian Stark; Graeme Barnes; Robert N. M, 999097f978e5
+- Verified VCG and Verified Compiler for Dafny, Daniel Nezamabadi Magnus O. Myreen Yong Kiam Tan, unknown venue, 2025
+- Verifier-Guided Code Translation via Meta-Step Decoding, Tianyang Zhou; Somesh Jha; Mihai Christodorescu; Kirill Levchenko; Varun Chandrasekaran, arXiv.org, 2026
+- Verifier-guided discovery of exact high-order mimetic operators with large language models, J. de Curtò1,2,4- and I. de Zarzà3,4, unknown venue, 2026
+- Verifix- Verified Repair of Programming Assignments, Umair Z. Ahmed; Zhiyu Fan; Jooyong Yi; Omar I. Al-Bataineh; Abhik Roychoudhury, ACM Transactions on Software Engineering and Methodology, 2022
+- Verify Implementation Equivalence of Large Models, Qi Zhan Xing Hu∗, unknown venue, 2026
+- Verify, Repair, Repeat, or Stop- Robust Stopping for Noisy Verify-Repair Loops in LLM Agents, LLM Agents, unknown venue, 2026
+- Verifying C11-Style Weak Memory Libraries via Refinement, far been limited to simple programs over a monolithic state space. For scalability, we also, arXiv, 2021
+- Verifying Catamorphism-Based Contracts using Constrained Horn Clauses, Verifying Catamorphism-Based Contracts using, arXiv, 2022
+- Verifying Concurrent Multicopy Search Structures, SIDDHARTH KRISHNA, Microsoft Research, UK, arXiv, 2021
+- Verifying Consistency and Validity of Formal Specifications by Testing, Shaoying Liu, Lecture notes in computer science, 1999
+- Verifying Device Drivers with Pancake, Zhao, Junming, Miki Tanaka, Johannes Åman Pohjola, Alessandro Legnani, Tiana Tsang Ung, H. Truong, Tsun Wang Sau, Sewell, Thomas, Robert Sison, Hira Syeda, Magnus O. My, a2c62f6939e6
+- Verifying dynamic trait objects in rust, Alexa VanHattum; Daniel Schwartz-Narbonne; Nathan Chong; Adrian Sampson, 2022 IEEE-ACM 44th International Conference on Software Engineering- Software Engineering in, 4fd9e914753e
+- Verifying Functional Correctness Properties At the Level of Java Bytecode, Marco Paganoni, Carlo A. Furia, arXiv, 2024
+- Verifying Graph Algorithms in Separation Logic- A Case for an Algebraic Approach (Extended Version), an Algebraic Approach (Extended Version), arXiv, 2025
+- Verifying LLM-Generated Code in the Context of Software Verification with Ada-SPARK, Marcos Cramer, Lucian McIntyre, arXiv, 2025
+- Verifying Lock-free Search Structure Templates, Nisarg Patel, arXiv, 2024
+- Verifying Numerical Methods with Isabelle-HOL, Dustin Bryant1 , Jonathan Julian Huerta y Munive2 , and Simon Foster3, arXiv, 2025
+- Verifying Peephole Rewriting In SSA Compiler IRs, Siddharth Bhat # -, unknown venue, 2024
+- Verifying Procedural Programs via Constrained Rewriting Induction, Verifying Procedural Programs via Constrained Rewriting Induction, arXiv, 2014
+- Verifying Relational Properties using Trace Logic, Gilles Barthe∗† , Renate Eilers‡ , Pamina Georgiou‡ , Bernhard Gleiss‡, Laura Kovács‡§ , Matteo Maffei‡, arXiv, 2019
+- Verifying that a compiler preserves concurrent value-dependent information-flow security, Verifying that a compiler preserves concurrent, arXiv, 2019
+- VerifyThis 2019- A Program Verification Competition (Extended Report), Claire Dross, Carlo A. Furia, Marieke Huisman, Rosemary Monahan, Peter Müller, arXiv, 2020
+- VeriLocc- End-to-End Cross-Architecture Register Allocation via LLM, Lesheng Jin1 Zhenyuan Ruan2 Haohui Mai3 Jingbo Shang1, unknown venue, 2025
+- VeriMoA- A Mixture-of-Agents Framework for Spec-to-HDL Generation, Heng Ping 1 Arijit Bhattacharjee 2 Peiyu Zhang 1 Shixuan Li 1 Wei Yang 1 Anzhe Cheng 1 Xiaole Zhang 1, unknown venue, 2025
+- VeriPhy- Agentic Physical Reasoning for World Model Evaluation and Refinement, Model Evaluation and Refinement, unknown venue, 2026
+- VeriPy Source-Preserving Verification and Compatibility Checking for Python Components, Naing Oo Lwin, arXiv (Cornell University), 2026
+- VeriSafe Agent- Safeguarding Mobile GUI Agent via Logic-based Action Verification, Jungjae Lee, Dongjae Lee, Chihun Choi, Youngmin Im, Jaeyoung Wi, Kihong Heo, Sangeun Oh, Sunjae Lee, Insik Shin, arXiv, 2025
+- VeriScale- Adversarial Test-Suite Scaling for Verifiable Code Generation, Yifan Bai1 - , Xiaoyang Liu1 - , Zihao Mou2 , Guihong Wang1 , Jian Yu3, unknown venue, 2026
+- VeriSkill- A Self-Evolution Framework for Program Verification Skills, Changguo Jia, Tianqi Zhao, Zhiyou Xiao, Weiming Zhang, Minghui Zhou, arXiv, 2026
+- VERITAS- Verifier-Guided Proof Search for Zero-Shot Formal Theorem Proving, Manish Acharya, Zhenyu Liao, Yueke Zhang, Kevin Leach, Y Huang, Yifan Zhang, arXiv (Cornell University), 2026
+- VERT- Verified Equivalent Rust Transpilation with Large Language Models as Few-Shot Learners, Aidan Yang, Yoshiki Takashima, Brandon Paulsen, Josiah Dodds, Daniel Kroening, arXiv, 2024
+- VeryTrace- Verifying Reasoning Traces through Compilable Formalism and Structured Verification, Structured Verification, arXiv, 2026
+- VETR- Execution-Grounded Self-Improving Agent for Symbolic Graphics Reasoning, Yingbo Ma1 , Kuangshi Ai2 , Gordon Dai1 , Chenglong Yu1 , Chaoli Wang2 , Hua Shen1, unknown venue, 2026
+- Vibe Coding an LLM-powered Theorem Prover, Zhe Hou, arXiv, 2026
+- Vibe Coding in Software Development- A Multivocal Literature Review, Shahbaz Siddeeq, Muhammad Waseem, Kai-Kristian Kemell, Mika Saari, Jussi Rasku, Pekka Abrahamsson, arXiv.org, 2026
+- Vision- An Extensible Methodology for Formal Software Verification in Microservice Systems, Software Verification in Microservice Systems, unknown venue, 2025
+- Visored- A Controlled-Natural-Language Prover for LLM-Generated Mathematics, LLM-Generated Mathematics, unknown venue, 2026
+- Visual Program Distillation- Distilling Tools and Programmatic Reasoning into Vision-Language Models, Distilling Tools and Programmatic Reasoning into Vision-Language Models, unknown venue, 2023
+- Viva La Vida- Verification and Accumulation Failures in Multi-Agent Proof Search, Failures in Multi-Agent Proof Search, arXiv, 2026
+- Viverra- Text-to-Code with Guarantees, Haoze Wu1,2 , Rocky Klopfenstein1 , Keith Farkas2 , Nina Narodytska2, unknown venue, 2026
+- VMDV- A 3D Visualization Tool for Modeling, Demonstration, and Verification, Demonstration, and Verification, arXiv, 2017
+- Voting Method Synthesis on an Infinite Domain- A Possibility Theorem for Positive Involvement, A Possibility Theorem for Positive Involvement, unknown venue, 2026
+- VSS Challenge Problem- Verifying the Correctness of AllReduce Algorithms in the MPICH Implementation of MPI, Verifying the Correctness of AllReduce Algorithms in the, arXiv, 2025
+- VSync- Push-Button Verification and Optimization for Synchronization Primitives on Weak Memory Models (Technical Report), Synchronization Primitives on Weak Memory Models, arXiv, 2021
+- Vul4Py- Benchmarking Automated Vulnerability Repair in Python with Paired Exploit and Functional Oracles, Repair in Python with Paired Exploit and, arXiv, 2026
+- Vulcan- Instance-specialized, Verifiable Systems Heuristics Through LLM-driven Search, Heuristics Through LLM-Driven Search, unknown venue, 2025
+- WaveCert- Translation Validation for Asynchronous Dataflow Programs via Dynamic Fractional Permissions, Programs via Dynamic Fractional Permissions, arXiv, 2023
+- Weak Order on the MacNeille Completion of Bruhat Order, We introduce an action of the 0-Hecke monoid of type W on Mac(W ), which allows us to define a, arXiv, 2026
+- Weakening Goals in Logical Specifications, Ben M. Andrew, arXiv, 2025
+- Weave of Formal Thought, Alexandre Bouayad, arXiv, 2026
+- Web Page Segmentation Revisited- Evaluation Framework and Dataset, Johannes Kiesel, Florian Kneist, Lars Meyer, Kristof Komlossy, Benno Stein, Martin Potthast, CIKM, 2020
+- Web page segmentation with structured prediction and its application in web page classification, Lidong Bing, Rui Guo, Wai Lam, Zheng-Yu Niu, Haifeng Wang, SIGIR, 2014
+- WebSAM-Adapter- Adapting Segment Anything Model for Web Page Segmentation, Bowen Ren, Zefeng Qian, Yuchen Sun, Chao Gao, Chongyang Zhang, Advances in Information Retrieval, Springer ECIR, 2024
+- What are the Right Symmetries for Formal Theorem Proving-, Krzysztof Olejniczak1 Radoslav Dimitrov Xingyue Huang1, arXiv, 2026
+- What Challenges Do Developers Face When Using Verification-Aware Programming Languages-, 1st Francisco Oliveira 2nd Alexandra Mendes 3rd Carolina Carreira, unknown venue, 2025
+- What good are strong specifications-, Nadia Polikarpova∗ Carlo A. Furia∗ Yu Pei∗ Yi Wei∗ Bertrand Meyer∗,†, unknown venue, 2012
+- What is Formal Verification without Specifications- A Survey on mining LTL Specifications, Daniel Neider; Rajarshi Roy, Lecture notes in computer science, 2024
+- What is the Difference Between Me and You- Benchmarking the Quality Gap Between Human-Written and AI-Generated Code, Between Human-Written and AI-Generated Code, unknown venue, 2026
+- What Predicts Correctness in Text-to-SQL- A Selective-Prediction Study, Prediction Study, unknown venue, 2026
+- What Was Said, Not What Was'Thought'- Type-6 Logic for CoT Verification, Adrian de Wynter, arXiv, 2026
+- What's Decidable About Sequences-, Carlo A. Furia, arXiv, 2010
+- Whatever Remains Must Be True- Filtering Drives Reasoning in LLMs, Shaping Diversity, Whatever Remains Must Be True- Filtering Drives, unknown venue, 2025
+- When Can Conformal Risk Control Certify LLM Outputs- Bounds, Impossibility, and Adaptation for Structured Generation, Bounds, Impossibility, and Adaptation for Structured Gen-, arXiv, 2026
+- When Content is Goliath and Algorithm is David- The Style and Semantic Effects of Generative Search Engine, Ma et al., arXiv, 2025
+- When Do Agent Loops Mistake Stagnation for Progress- Self-Evaluation Bias and Externally Grounded Verification in Long-Running Autonomous LLM Agent Loops, Self-Evaluation Bias and Externally Grounded Verific, a1366d186f31
+- When Does a Second Model Help- Cross-Model Review in LLM Verification, Cross-Model Review in LLM Verification, unknown venue, 2026
+- When Does Structured Knowledge Help Neural Theorem Proving-, Sareh Nabi, Roland Vogl, Marzieh Nabi∗, unknown venue, 2026
+- When Does Verification Pay Off- A Closer Look at LLMs as Solution Verifiers, Jack Lu, Ryan Teehan, Jinran Jin, Mengye Ren, arXiv, 2025
+- When Helping Hurts and How to Fix It- Multi-Agent Debate for Data Cleaning, Multi-Agent Debate for Data Cleaning, unknown venue, 2026
+- When is LLM-Based Program Reasoning Correct- A Completion Semantics for LLM-Based Code Inference, A Completion Semantics for LLM-Based Code Inference, unknown venue, 2026
+- When Lifetimes Liberate- A Type System for Arenas with Higher-Order Reachability Tracking, Higher-Order Reachability Tracking, arXiv, 2025
+- When LLMs Invent Rust Crates- An Empirical Study of Hallucination Patterns and Mitigation, Jieming Zheng, Hao Guan, Yepang Liu, arXiv, 2026
+- When Passing Tests Hides Vulnerabilities- An Empirical Study of Silent Failures in Agentic Systems, Wenji Bai, Muhammad Waseem, Zeeshan Rasheed, Jaakko Peltonen, Pekka Abrahamsson, unknown venue, 2026
+- When Personalization Tricks Detectors- The Feature-Inversion Trap in Machine-Generated Text Detection, Lang Gao, Xuhui Li, Chenxi Wang, et al., ACL, 2026
+- When Regression Verification Meets CEGAR, Fei He, Qianshan Yu, Liming Cai, arXiv, 2018
+- When Sally Met Trackers- Web Tracking From the Users Perspective, Savino Dambra et al., USENIX Security, 2022
+- When Specifications Conflict- A Symmetry-Based Framework for Measuring LLM Preferences, Preferences, unknown venue, 2026
+- When Verification Hurts- Asymmetric Effects of Multi-Agent Feedback in Logic Proof Tutoring, Logic Proof Tutoring, arXiv, 2026
+- Who Verifies the Verifier- Co-Evolving Inspectable Graders with Self-Improving Agents, Inspectable Graders with Self-Improving Agents, unknown venue, 2026
+- Why Code, Why Now- An Information-Theoretic Perspective on the Limits of Machine Learning, the Limits of Machine Learning, unknown venue, 2026
+- Why does it fail- Explanation of verification failures, Lars-Henrik Eriksson, arXiv, 2026
+- Why Formal Monitors Fail- Attack Distribution Entropy as a Coverage Bound for LTL-Based LLM Agent Safety, Entropy, unknown venue, 2026
+- Why3-py- A Tool for Formal Verification of Hypothesis Testing and Meta-Analysis in Python, Akira Tanaka, Yusuke Kawamoto, arXiv, 2026
+- Willful Disobedience- Automatically Detecting Failures in Agentic Traces, Traces, unknown venue, 2026
+- Working Document - Formalising Software Requirements with Large Language Models, Models, unknown venue, 2025
+- Worst-Case Symbolic Constraints Analysis and Generalisation with Large Language Models, Generalisation with Large Language Models, unknown venue, 2025
+- WybeCoder- Verified Imperative Code Generation, Fabian Gloeckle; Mantas Baksys; Darius Feher; Kunhao Zheng; Amaury Hayat; Sean B. Holden; Gabriel Synnaeve; Peter O'Hearn, arXiv (Cornell University), 2026
+- Your Simulation Runs but Solves the Wrong Physics- PDE-Grounded Intent Verification for LLM-Generated Multiphysics Simulation Code, PDE-Grounded Intent Verification for, unknown venue, 2026
+- Yuga- Automatically Detecting Lifetime Annotation Bugs in the Rust Language, Vikram Nitin; Anne Mulhern; Sanjay Arora; Baishakhi Ray, IEEE Transactions on Software Engineering, 2024
+- Zero-Knowledge Model Checking, Pascal Berrang Mirco Giacobbe Jacob Swales, unknown venue, 2026
+- ZKP Security Tools and Verification- Coverage, Effectiveness, Adoption, and Challenges, Arman Kolozyan, Tom Sorger, Alexander Hicks, Stefanos Chaliasos, arXiv (Cornell University), 2026
+- Zooming in on Wide-area Latencies to a Global Cloud Provider, Yuchen Jin, Junchen Jiang, Sundararajan Renganathan, Venkata N. Padmanabhan, Ganesh Ananthanarayanan, Manuel Schroder, Matt Calder, Arvind Krishnamurthy
+
+## widely cited or strong venue, but the topic does not fit our research and we do not use it (161)
+
+- A First Look at Deep Learning Apps on Smartphones
+- A Hitchhiker’s Guide to Jailbreaking ChatGPT via Prompt Engineering
+- A large-scale comparison of human-written versus ChatGPT-generated essays
+- A Multitask, Multilingual, Multimodal Evaluation of ChatGPT on Reasoning, Hallucination, and Interactivity
+- A Survey of Multi-Agent Human-Robot Interaction Systems
+- A Survey on the Memory Mechanism of Large Language Model-based Agents
+- Actor-Critic Policy Optimization in Partially Observable Multiagent Environments
+- Adaptive Conformal Inference Under Distribution Shift
+- Advancing Requirements Engineering through Generative AI: Assessing the Role of LLMs
+- Agents in software engineering: survey, landscape, and vision
+- Ambig-SWE: Interactive Agents to Overcome Underspecificity in Software Engineering
+- An Analysis of the Automatic Bug Fixing Performance of ChatGPT
+- Applying Support Vector Machines to Imbalanced Datasets, Rehan Akbani, Stephen Kwek, Nathalie Japkowicz, ECML, 2004
+- Artificial Hallucinations in ChatGPT: Implications in Scientific Writing
+- Auction Mechanisms in Cloud/Fog Computing Resource Allocation for Public Blockchain Networks
+- AutoTAMP: Autoregressive Task and Motion Planning with LLMs as Translators and Checkers
+- AutoTutor meets Large Language Models: A Language Model Tutor with Rich Pedagogy and Guardrails
+- BeaverTails: Towards Improved Safety Alignment of LLM via a Human-Preference Dataset
+- Benchmarking large language model-based agent systems for clinical decision tasks
+- Bias in Error Estimation When Using Cross-Validation for Model Selection, Sudhir Varma, Richard Simon, BMC Bioinformatics, 2006
+- Blockchain-Based Decentralized Energy Management Platform for Residential Distributed Energy Resources in A Virtual Power Plant
+- Can LLM Replace Stack Overflow? A Study on Robustness and Reliability of Large Language Model Code Generation
+- CC2Vec: Distributed Representations of Code Changes
+- Celebrating Diversity in Shared Multi-Agent Reinforcement Learning
+- Chain of Preference Optimization: Improving Chain-of-Thought Reasoning in LLMs
+- Chain-of-Verification Reduces Hallucination in Large Language Models
+- ChatDoctor: A Medical Chat Model Fine-Tuned on a Large Language Model Meta-AI (LLaMA) Using Medical Domain Knowledge
+- ChatGPT for Vulnerability Detection, Classification, and Repair: How Far Are We?
+- ChatGPT outperforms humans in emotional awareness evaluations
+- ChatGPT Prompt Patterns for Improving Code Quality, Refactoring, Requirements Elicitation, and Software Design
+- ChatGPT: five priorities for research
+- Class-Conditional Conformal Prediction With Many Classes
+- Combining Fine-Tuning and LLM-Based Agents for Intuitive Smart Contract Auditing with Justifications
+- Conformal Prediction Under Covariate Shift
+- Conformal Time series Forecasting
+- Countering Feedback Delays in Multi Agent Learning
+- Deduplicating Training Data Makes Language Models Better
+- Delay Tolerant Algorithms for Asynchronous Distributed Online Learning
+- Depth First Proof Number Search with Heuristic Edge Cost and Application to Chemical Synthesis Plann
+- DICES Dataset: Diversity in Conversational AI Evaluation for Safety
+- Distributed Estimation Information Loss and Exponential Families
+- Domain Invariant Representation Learning with Domain Density Transformations
+- Don’t Stop Pretraining- Adapt Language Models to Domains and Tasks, Suchin Gururangan, Ana Marasović, Swabha Swayamdipta, et al., ACL, 2020
+- DuQuant: Distributing Outliers via Dual Transformation Makes Stronger Quantized LLMs
+- EduPlanner: LLM-Based Multiagent Systems for Customized and Intelligent Instructional Design
+- Efficient Adversarial Training in LLMs with Continuous Attacks
+- Efficient Offline Communication Policies for Factored Multiagent POMDPs
+- Enhancing LLM-Based Feedback: Insights from Intelligent Tutoring Systems and the Learning Sciences
+- Evaluating the Moral Beliefs Encoded in LLMs
+- Exploiting Domain-Specific Features to Enhance Domain Generalization
+- Exploring the Potential of ChatGPT in Automated Code Refinement: An Empirical Study
+- Exploring the potential of LLM to enhance teaching plans through teaching simulation
+- Fault Localization with Code Coverage Representation Learning
+- Foundation metrics for evaluating effectiveness of healthcare conversations powered by generative AI
+- Foundation Models and Fair Use
+- Generative AI for Self-Adaptive Systems: State of the Art and Research Roadmap
+- Generative Verifiers: Reward Modeling as Next-Token Prediction
+- GLM: General Language Model Pretraining with Autoregressive Blank Infilling
+- GPT-NeoX-20B: An Open-Source Autoregressive Language Model
+- HalluLens: LLM Hallucination Benchmark
+- HOUDINI Lifelong Learning as Program Synthesis
+- How to Bridge the Gap Between Modalities: Survey on Multimodal Large Language Model
+- I-Design: Personalized LLM Interior Designer
+- Improving Exploration in Evolution Strategies for Deep Reinforcement Learning via a Population of No
+- Information based learning by agents in unbounded state spaces
+- Integrated Task Assignment and Path Planning for Capacitated Multi-Agent Pickup and Delivery
+- Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning
+- Investigating ChatGPT’s Potential to Assist in Requirements Elicitation Processes
+- ISR-LLM: Iterative Self-Refined Large Language Model for Long-Horizon Sequential Task Planning
+- Jailbroken: How Does LLM Safety Training Fail?
+- Judging LLM-as-a-judge with MT-Bench and Chatbot Arena
+- Keeping LLMs Aligned After Fine-tuning: The Crucial Role of Prompt Templates
+- Large Language Model based Multi-Agents: A Survey of Progress and Challenges
+- Large Language Model-Powered Smart Contract Vulnerability Detection: New Perspectives
+- Large Language Models are Few-shot Testers: Exploring LLM-based General Bug Reproduction
+- Latent Attention For If Then Program Synthesis
+- Learning and Evaluating a Differentially Private Pre-trained Language Model
+- Learning Compositional Rules via Neural Program Synthesis
+- Learning Distilled Collaboration Graph for Multi-Agent Perception
+- Learning Invariant Graph Representations for Out-of-Distribution Generalization
+- Learning Koopman Invariant Subspaces for Dynamic Mode Decomposition
+- Learning Multi Agent Communication through Structured Attentive Reasoning
+- Learning Multiagent Communication with Backpropagation
+- Learning to Compose Domain-Specific Transformations for Data Augmentation
+- Learning under Model Misspecification Applications to Variational and Ensemble methods
+- Linear Stochastic Bandits Under Safety Constraints
+- Lisa: Lazy Safety Alignment for Large Language Models against Harmful Fine-tuning Attack
+- LLM Assisted Semantically Diverse Teammate Generation for Efficient Multi agent Coordinati
+- LLM-Adapters: An Adapter Family for Parameter-Efficient Fine-Tuning of Large Language Models
+- LLM-Based Multi-Agent Systems for Software Engineering: Literature Review, Vision, and the Road Ahead
+- LLM-ESR: Large Language Models Enhancement for Long-tailed Sequential Recommendation
+- LLMParser: An Exploratory Study on Using Large Language Models for Log Parsing
+- LLMs Gaming Verifiers: RLVR can Lead to Reward Hacking
+- LogGPT: Exploring ChatGPT for Log-Based Anomaly Detection
+- MAGE: A Multi-Agent Engine for Automated RTL Code Generation
+- Make Your LLM Fully Utilize the Context
+- MapCoder: Multi-Agent Code Generation for Competitive Problem Solving
+- MAVEN: Multi-Agent Variational Exploration
+- Memory Augmented Policy Optimization for Program Synthesis and Semantic Parsing
+- MInference 1.0: Accelerating Pre-filling for Long-Context LLMs via Dynamic Sparse Attention
+- Multi Robot Collision Avoidance under Uncertainty with Probabilistic Safety Barrier Certificates
+- NeMo Guardrails: A Toolkit for Controllable and Safe LLM Applications with Programmable Rails
+- Neural Bellman-Ford Networks: A General Graph Neural Network Framework for Link Prediction
+- Occam x27 s razor is insufficient to infer the preferences of irrational agents
+- On Model Parallelization and Scheduling Strategies for Distributed Machine Learning
+- On the Effect of Pretraining Corpora on In-context Learning by a Large-scale Language Model
+- OpenAGI: When LLM Meets Domain Experts
+- OpenCodeInterpreter: Integrating Code Generation with Execution and Refinement
+- Optimal Learning from Verified Training Data
+- Phenomenal Yet Puzzling: Testing Inductive Reasoning Capabilities of Language Models with Hypothesis Refinement
+- Phi-3 Technical Report- A Highly Capable Language Model Locally on Your Phone, Marah Abdin, Jyoti Aneja, Hany Awadalla, Ahmed Awadallah, Ammar Ahmad Awan, et al., Microsoft, 2024
+- Precise Condition Synthesis for Program Repair
+- Predicting Sample Size Required for Classification Performance, Rosa L. Figueroa, Qing Zeng-Treitler, Sasikiran Kandula, Long H. Ngo, BMC Medical Informatics and Decision Making, 2012
+- Probabilistic Constrained Reinforcement Learning with Formal Interpretability
+- Prompt-Enhanced Software Vulnerability Detection Using ChatGPT
+- RankRAG: Unifying Context Ranking with Retrieval-Augmented Generation in LLMs
+- Reasoning Runtime Behavior of a Program with LLM: How Far are We?
+- Reasoning with Language Model is Planning with World Model
+- Recommendation as Instruction Following: A Large Language Model Empowered Recommendation Approach
+- Regularizing Hidden States Enables Learning Generalizable Reward Model for LLMs
+- Reinforcement Learning from Reachability Specifications PAC Guarantees with Expected Condi
+- RepairAgent: An Autonomous, LLM-Based Agent for Program Repair
+- Reversing the Forget-Retain Objectives: An Efficient LLM Unlearning Framework from Logit Difference
+- Revisiting Out-of-distribution Robustness in NLP: Benchmark, Analysis, and LLMs Evaluations
+- rStar-Math: Small LLMs Can Master Math Reasoning with Self-Evolved Deep Thinking
+- Rubric Is All You Need: Improving LLM-Based Code Evaluation With Question-Specific Rubrics
+- Rule Based Rewards for Language Model Safety
+- SafeBench: A Benchmarking Platform for Safety Evaluation of Autonomous Vehicles
+- Safety-Gymnasium: A Unified Safe Reinforcement Learning Benchmark
+- Scalable Multi Agent Reinforcement Learning for Networked Systems with Average Reward
+- SlowFocus: Enhancing Fine-grained Temporal Understanding in Video LLM
+- SMART-LLM: Smart Multi-Agent Robot Task Planning using Large Language Models
+- SnapKV: LLM Knows What You are Looking for Before Generation
+- SoK: Transparent Dishonesty: front-running attacks on Blockchain
+- SpecRover: Code Intent Extraction via LLMs
+- STaR- Bootstrapping Reasoning With Reasoning, Eric Zelikman, Yuhuai Wu, Jesse Mu, Noah D. Goodman, NeurIPS, 2022
+- Support-Vector Networks, Corinna Cortes, Vladimir Vapnik, Machine Learning, 1995
+- Survey on Large Language Model-Enhanced Reinforcement Learning: Concept, Taxonomy, and Methods
+- SWT-Bench: Testing and Validating Real-World Bug-Fixes with Code Agents
+- Systematic analysis of ChatGPT, Google search and Llama 2 for clinical decision support tasks
+- Test case purification for improving fault localization
+- Text Categorization with Support Vector Machines- Learning with Many Relevant Features, Thorsten Joachims, ECML, 1998
+- The Benefits and Challenges of ChatGPT: An Overview
+- The Security of Triple Encryption and a Framework for Code-Based Game-Playing Proofs
+- Transcoders Find Interpretable LLM Feature Circuits
+- Transfer Learning from Speaker Verification to Multispeaker Text-To-Speech Synthesis
+- Trust in Generative AI among Students: An exploratory study
+- Trustworthy AI: A Computational Perspective
+- Uncovering Safety Risks of Large Language Models through Concept Activation Vector
+- Universal Language Model Fine-tuning for Text Classification
+- Unsupervised Learning by Program Synthesis
+- VeriGen: A Large Language Model for Verilog Code Generation
+- VisionLLM v2: An End-to-End Generalist Multimodal Large Language Model for Hundreds of Vision-Language Tasks
+- VisionLLM: Large Language Model is also an Open-Ended Decoder for Vision-Centric Tasks
+- Vitron: A Unified Pixel-level Vision LLM for Understanding, Generating, Segmenting, Editing
+- What Makes Good In-Context Demonstrations for Code Intelligence Tasks with LLMs?
+- When ChatGPT Meets Smart Contract Vulnerability Detection: How Far Are We?
+- When LLMs meet cybersecurity: a systematic literature review
+- WildGuard: Open One-Stop Moderation Tools for Safety Risks, Jailbreaks, and Refusals of LLMs
+- XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models
+- ”My AI is Lying to Me”: User-reported LLM hallucinations in AI mobile apps reviews
+
+## not from a strong venue, and not known to be widely cited (91)
+
+- A Primal-Dual Perspective on Program Verification Algorithms, Algorithms (Extended Version), arXiv, 2025
+- A third of web pages published since ChatGPT launched were written by AI, study finds, TechCrunch, 2026
+- Abstract Refinement Types, Niki Vazou1 , Patrick M. Rondon2, and Ranjit Jhala1, unknown venue, 2013
+- Addressing the harms of AI-generated inauthentic content, Menczer et al., Nature Machine Intelligence, 2023
+- Agentic Code Reasoning, Shubham Ugare , Satish Chandra, unknown venue, 2026
+- Agentic Model Checking, You-Cheng Sun; Jia-Wen Liu; Daniel Kroening; Jason Xue, arXiv.org, 2026
+- Agentic Porting, Construction and Initial Verification and Validation of Libraries within the Open Source Unified TRAnsient Multi-Phase Advanced Reactor simulation Kit (Outram Park) Part I- A Software Engine, 6cfe4a2d9211
+- AI in Search Reduces Publisher Referrals Without Improving User Experience- Stephanie T. Wang et al., arXiv, 2026
+- AI Tracking Center- NewsGuard, 2026
+- AI-Generated Algorithmic Virality, Stanusch et al., arXiv, 2025
+- Alias Types, Frederick Smith, David Walker, and Greg Morrisett, unknown venue, 2000
+- Autoformalizing Euclidean Geometry, Logan Murphy, Kaiyu Yang, Jia-Liang Sun, Zhaoyu Li, Anima Anandkumar, Xujie Si, International Conference on Machine Learning, 2024
+- Automated Vulnerability Validation and Verification- A Large Language Model Approach, Alireza Lotfi, Charalampos Katsis, Elisa Bertino, arXiv, 2025
+- Automatic Compiler-Based Data Structure Generation, K. F. D. Rietveld, H. A. G. Wijshoff, arXiv, 2022
+- Automatic Textbook Formalization, Fabian Gloeckle1,2 , Ahmad Rammal1,2 , Charles Arnal1 , Remi Munos1 , Vivien Cabannes1 , Gabriel, unknown venue, 2026
+- Beyond the Next Hop- Measuring Data-Plane Forwarding for RPKI-Invalid Prefixes in the Wild, Renrui Tian, Yahui Li, Xingang Shi, et al., Zhiliang Wang, Xia Yin, arXiv, 2026
+- Bisimulation Learning, Alessandro Abate1 , Mirco Giacobbe2 , and Yannik Schnitzer1, arXiv, 2024
+- Bounded refinement types, Niki Vazou Alexander Bakst Ranjit Jhala, unknown venue, 2015
+- Byzantine Eventual Consistency and the Fundamental Limits of Peer-to-Peer Databases, Martin Kleppmann, Heidi Howard, arXiv, 2020
+- ceLLMate- Sandboxing Browser AI Agents, Luoxi Meng, Henry Feng, Ilia Shumailov, Earlence Fernandes, arXiv, 2025
+- Circular Induction, Dorel Lucanu1 , Grigore Roşu2 , Eugen Goriac1 , and Georgiana Caltais1, arXiv, 2026
+- CryptOpt- Verified Compilation with Randomized Program Search for Cryptographic Primitives (full version), Search for Cryptographic Primitives (full version), arXiv, 2022
+- Cutting Through the Noise to Infer Autonomous System Topology, Kirtus G. Leyba, Joshua J. Daymude, Jean-Gabriel Young, et al., Stephanie Forrest, INFOCOM, 2022
+- Delta State Replicated Data Types, Paulo Sérgio Almeida, Ali Shoker, Carlos Baquero, arXiv, 2016
+- Delving into- the quantification of AI-generated content on the internet, Spennemann, arXiv, 2025
+- Derandomization with Pseudorandomness, Volume 1 (2025), 57–102, arXiv, 2024
+- Desfuncionalizar para Provar, Mário Pereira, arXiv, 2019
+- Detecting AI-Generated Sentences in Human-AI Collaborative Hybrid Texts, Zeng et al., IJCAI, 2024
+- Deterministic and Probabilistic Binary Search in Graphs, Ehsan Emamjomeh-Zadeh, David Kempe, Vikrant Singhal
+- DeterV- Verifying Deterministic Parallel Execution, Zhengqing Liu et al., PLOS, 2026
+- Estimating verification time, Pablo González de Aledo, arXiv, 2014
+- Evolving collaboration, dependencies, and use in the Rust Open Source Software ecosystem, William Schueller et al., Scientific Data, 2022
+- Featherweight Firefox- Formalizing the Core of a Web Browser, Aaron Bohannon, Benjamin C. Pierce, WebApps, 2010
+- Featherweight VeriFast, Vol. 11(3-19)2015, pp. 1–57 Submitted Aug. 18, 2014, unknown venue, 2015
+- Fictional Separation Logic, Jonas Braband Jensen and Lars Birkedal, unknown venue, 2012
+- Formal Analysis of Metastable Failures in Software Systems, Peter Alvaro et al., arXiv, 2025
+- Formal Methods Meet LLMs- Auditing, Monitoring, and Intervention for Compliance of Advanced AI Systems, for Compliance of Advanced AI Systems, unknown venue, 2026
+- Formalization of QFT, Michael R. Douglas ∗1 , Sarah Hoback †2 , Anna Mei‡2 , and Ron Nissim §3, unknown venue, 2026
+- From Runnable to Verifiable- An Independent Reproducibility Study of LLM:Agent-Driven Vulnerability Validation Artifacts, Bo Chen, arXiv, 2026
+- GenesisGeo- Technical Report, GenesisGeo- Technical Report, unknown venue, 2025
+- Google Search Central- What web creators should know about our March 2024 core update and new spam policies
+- Gödel's Poetry, Kelly J. Davis, arXiv, 2025
+- Harmony_MobiSys23_publish
+- How Does AI-Generated Content Perform in Search and Answer Engines- Graphite
+- HTTP Request Synchronization Defeats Discrepancy Attacks, Cem Topcuoglu, Kaan Onarlioglu, Steven Sprecher, Engin Kirda, arXiv, 2025
+- HTTP-3 will not Save you from Request Smuggling- A Methodology to Detect HTTP-3 Header (mis)Validations, Lorenzo Pisu, Federico Loi, Davide Maiorca, Giorgio Giacinto, NCA, 2024
+- Inferentialist Resource Semantics, Theoretical Informatics ENTICS Proceedings of, arXiv, 2024
+- Interactional Dynamics During Residential Robbery- Victims’ Accounts and Reflections, Caroline Quinn, ProQuest, 2021
+- Learning and Programming Challenges of Rust- A Mixed-Methods Study, Shuofei Zhu et al., ICSE, 2022
+- Lessons from Building an Auto-Active Verifier in Lean, George Pîrlea, Vladimir Gladshtein, Qiyuan Zhao, Ilya Sergey, Dafny Workshop, 2026
+- Leveraging BGP dynamics to reverse-engineer routing policies, Sridhar Machiraju, Randy H. Katz, UC Berkeley technical report, 2006
+- Local refinement typing, BENJAMIN COSMAN, UC San Diego, arXiv, 2017
+- Login, Logout, Reset- Measuring Security and Privacy Issues in Real-World Web Logins, Kazi Farhat Lamisa, Mohammad Mannan, Amr Youssef, SecureComm, 2025
+- Making Deployments Safe at Meta- Health Checks for Continuous Change-Safety, Prakash KL, Anton Korenkov, Uttam Thakore, Christopher Hegre, arXiv, 2026
+- Measuring Web Session Security at Scale, Stefano Calzavara, Hugo Jonker, Benjamin Krumnow, Alvise Rabitti, Computers & Security, 2021
+- Mechanizing Refinement Types, Michael H. Borkowski, Niki Vazou, Ranjit Jhala, Proceedings of the ACM on Programming Languages, 2024
+- Met- Model Checking-Driven Explorative Testing of CRDT Designs and Implementations, Yuqi Zhang, Yu Huang, Hengfeng Wei, Xiaoxing Ma, JSEP, 2024
+- Multilingual Mathematical Autoformalization, Albert Q. Jiang Wenda Li Mateja Jamnik, arXiv, 2023
+- Nano-MCP- V8 Isolates as a Lightweight Alternative to Containers for AI Agent Tool Execution, Badr Eddine Goumih, Anouar Dalli, Khalid Elbaamrani, GAST, 2026
+- NEBULA- A Language-Independent Specification for Opaque Rotating Refresh Tokens, Matteo Teodori, arXiv, 2026
+- Neural Interactive Proofs, Lewis Hammond∗ Sam Adam-Day∗, arXiv, 2024
+- On the computational complexity of JavaScript regex matching, in Rocq, Victor Deng, Aurèle Barrière, Clément Pit-Claudel, arXiv, 2026
+- P4-SpecTec- Integrating a Language Mechanization Framework into the Real-World P4 Specification, Jaehyun Lee, Seokhun Jeong, Sehyuk Ahn, Haechan Kwon, Sukyoung Ryu, arXiv, 2026
+- Place Capability Graphs- A General-Purpose Model of Rust's Ownership and Borrowing Guarantees, Zachary Grannan; Aurel Bílý; Jonáš Fiala; J. Geer; Markus de Medeiros; P. Müller; Alexander J. Summers, Proc. AC, 6b814bca2a37
+- Prevalence, Sharing Patterns, and Spreaders of Multimodal AI-Generated Content on X during the 2024 U.S. Presidential Election, Zhiyi Chen, Jinyi Ye, Emilio Ferrara, Luca Luceri, arXiv, 2025
+- Protect the Gate - Not Only Once- Continuous Access Evaluation in Practice, Tobias Hilbig, Vitali Serzantov, Thomas Schreck, CSNet, 2023
+- Proving Theorems Recursively, Haiming Wang1∗ Huajian Xin1∗ Zhengying Liu2† Wenda Li3, unknown venue, 2024
+- Quantifiers on Demand, Arie Gurfinkel1, Sharon Shoham2, and Yakir Vizel3, arXiv, 2021
+- Relational Program Synthesis, Relational Program Synthesis, arXiv, 2018
+- rt_web_user_cx_23_sanchez-rola_Rods with Laser Beams- Understanding Browser Fingerprinting on Phishing Pages
+- rt_web_user_cx_25_chand_Doubly Dangerous- Evading Phishing Reporting Systems by Leveraging Email Tracking Techniques
+- rt_web_user_cx_25_ji_Evaluating the Effectiveness and Robustness of Visual Similarity-based Phishing Detection Model
+- rt_web_user_cx_25_liu-mingxuan_NOKEScam- Understanding and Rectifying Non-Sense Keywords Spear Scam in Search Engines
+- Sal- Multi-modal Verification of Replicated Data Types, Pranav Ramesh, Vimala Soundarapandian, KC Sivaramakrishnan, arXiv, 2026
+- Sound State Encodings in Translational Separation Logic Verifiers, Verifiers (Extended Version), unknown venue, 2026
+- SSO-Monitor: Fully-Automatic Large-Scale Landscape, Security, and Privacy Analyses of Single Sign-On in the Wild
+- Street Robbery, Khadija M. Monk, Justin A. Heinonen, John E. Eck, Center for Problem-Oriented Policing, 2010
+- Strong eventual consistency of the collaborative editing framework WOOT, Emin Karayel, Edgar Gonzàlez, Distributed Computing, 2022
+- Strong-Separation Logic, Jens Pagel and Florian Zuleger, arXiv, 2020
+- Substructural Parametricity, C. B. Aberlé #, unknown venue, 2025
+- Symbolic Execution for JavaScript, José Fragoso Santos, Petar Maksimović, Théotime Grohens, Julian Dolby, Philippa Gardner, PPDP, 2018
+- Systematization of Knowledge: Formal Verification of Consensus Protocols
+- The Web SSO Standard OpenID Connect- In-Depth Formal Security Analysis and Security Guidelines, Daniel Fett, Ralf Küsters, Guido Schmitz, arXiv, 2017
+- Uncovering Gaps Between RFC Updates and TCP-IP Implementations- LLM-Facilitated Differential Checks on Intermediate Representations, Yifan Wu, Xuewei Feng, Yuxiang Yang, Ke Xu, arXiv, 2025
+- Utilising and Scaling the WebAssembly Semantics (Dagstuhl Seminar 25241), Amal Ahmed, Andreas Rossberg, Deian Stefan, Conrad Watt, Michelle Thalakottur, Dagstuhl Reports, 2025
+- Verified Approximation Algorithms, Robin Eßmann; Tobias Nipkow; Simon Robillard, Lecture Notes in Computer Science, 2020
+- Verified Software Units, Lennart Beringer, crossref, 2021
+- Vibe Building, Yongqing Jiang1† , Haoran Luo1∗ , Jianze Wang2 , Xin Zhou1 , Kaoshan Dai2 & Zhiqi Shen1∗, unknown venue, 2026
+- WaVe- a verifiably secure WebAssembly sandboxing runtime, Evan Johnson et al., IEEE SP, 2023
+- What Factors Affect Targeting and Bids in Online Advertising, Zeng et al., IMC, 2022
+- Who Verifies the Verifiers- A Computer-Checked Implementation of the DPLL Algorithm in Dafny, enabled programming language Dafny. The resulting solver is fully verified (soundness, arXiv, 2020
+
+## thesis (11)
+
+- A Trusted Infrastructure for Symbolic Analysis of Event-based Web APIs, Gabriela Cunha Sampaio, Imperial College London PhD thesis, 2022
+- A Trusted Infrastructure for Symbolic Analysis of Event-based Web APIs, Gabriela Sampaio, PhD thesis Imperial College London, 2022
+- A Typed Intermediate Language for Specifying the ECMAScript Standard, André Filipe Ferreira do Nascimento, IST MSc thesis, 2023
+- Designing and Maintaining an Efficient WebAssembly Mechanisation, Xiaojia Rao, Imperial College London PhD thesis, 2025
+- ECMA-SL - A Platform for Specifying and Running the ECMAScript Standard, Luís Miguel Alves Loureiro, IST MSc thesis, 2021
+- End-to-End Encrypted Group Messaging with Insider Security, Nik Unger, University of Waterloo PhD thesis, 2021
+- Exactly-once Semantics for Recoverable Data Processing Applications, Zhiting Zhu, UT Austin PhD thesis, 2024
+- Gillian- Foundations, Implementation, and Applications of Compositional Symbolic Execution, Sacha-Élie Ayoun, PhD thesis Imperial College London, 2025
+- Implementation-Based Generation of the ECMAScript Standard, Patrícia Alexandra Ferreira Pereira, IST MSc thesis, 2024
+- Measuring Improper Token Invalidation in Real-World Web Logins, Kazi Farhat Lamisa, Concordia University MASc thesis, 2024
+- On the End-to-End Security of Group Chats in Instant Messaging Protocols, Paul Rösler, Ruhr University Bochum master thesis, 2018
