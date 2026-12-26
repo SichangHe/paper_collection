@@ -1,0 +1,2035 @@
+From Developer Intent to Verified File Systems
+via Joint Code-and-Proof Generation
+Hengbin Zhang1,2,
+Jiutao Mao1,2,
+Yubin Xia1,2,
+Dong Du�1,2
+1 Institute of Parallel and Distributed Systems, Shanghai Jiao Tong University
+2 Engineering Research Center for Domain-specific Operating Systems, Ministry of Education, China
+Abstract
+Formal verification provides strong correctness guarantees
+for file systems, but building verified systems requires sub-
+stantial manual effort. Although automated verification ap-
+proaches have eased the burden of writing proofs, developers
+still struggle to formulate formal specifications and build effi-
+cient, verifiable implementations. As designs or correctness
+requirements evolve, they must repeatedly rework the im-
+plementation, specifications, and proofs.
+This paper presents generative verified systems, a new ap-
+proach to building formally verified systems. Instead of man-
+ually building a system and then verifying it, we generate
+both the implementation and its formal specifications from
+a higher-level specification that captures the developer’s in-
+tent. This approach is inspired by the observation that two
+implementations can behave identically yet differ sharply in
+how amenable they are to verification. Our insight is to make
+proof requirements explicit in the shared specification to
+guide code generation, while allowing revisions to both the
+implementation and formal specifications without violating
+that intent. Based on this insight, we design Gyres, an agen-
+tic framework for building and verifying file systems. Gyres
+develops code and proofs together, using verifier feedback
+to revise implementation choices and composing module
+guarantees into system-wide proofs. We use Gyres to build
+VeroFS, a Rust userspace file system, starting from a func-
+tionally correct core and evolving it to prove crash safety. It
+runs real-world apps and achieves performance comparable
+to or better than hand-verified file systems. Across three
+LLMs, Gyres verifies every generated function and proves
+all system-level properties, using up to 81% fewer tokens and
+raising the function verification rate by up to 32.6 percentage
+points compared with a two-stage baseline.
+1
+Introduction
+File systems are essential OS components that persist ap-
+plication data and mediate access to storage. Bugs in a file
+system can silently corrupt user data or leave metadata in-
+consistent after a crash [11, 44], making strict correctness
+vital. Achieving correctness is challenging because each FS
+�Corresponding author: Dong Du (Dd_nirvana@sjtu.edu.cn).
+(I) Manual
+(II) Two-Stage
+(III) Co-Generated (Ours)
+Code
+Veriﬁer
+Code
+Code
+Spec
+Spec
+Spec
+Veriﬁer
+Veriﬁer
+Shared
+Speciﬁcation
+Proof
+Proof
+Proof
+Figure 1: Three approaches to building verified
+systems.
+operation may touch multiple components, including allo-
+cation, directories, files, paths, and locks, while preserving
+internal invariants and expected interface semantics across
+them. Meanwhile, file systems continually evolve to sup-
+port new features, workloads, and storage hardware [37,40].
+Because a local code change can break assumptions relied
+on elsewhere, maintaining correctness over time remains
+difficult.
+Formal verification addresses this challenge with machine-
+checked proofs. Systems such as FSCQ [11], GoJournal [8],
+AtomFS [76], and RefFS [77] establish functional correctness,
+crash safety, and concurrency guarantees that testing alone
+cannot provide. However, these systems follow a manual
+workflow in which developers handcraft both the implemen-
+tation and proofs tailored to a specific design (Approach
+I in Fig. 1). Consequently, introducing a new design or a
+stronger correctness requirement often forces developers
+to rework the implementation, specifications, and proofs,
+making verified file systems costly to build and maintain.
+Recent advances in large language models (LLMs) [4,5,15]
+across code generation and formal verification open new
+possibilities for building verified systems. The research
+community has shown that LLMs can generate complete
+systems [29, 37, 68] and automate proofs for existing pro-
+grams [28, 38, 70, 72]. A natural way to combine both ca-
+pabilities is a two-stage workflow: generate the system im-
+plementation first, then construct formal specifications and
+proofs afterward (Approach II). However, decoupling code
+generation from verification works against building a veri-
+fied system. Crucially, we observe that two implementations
+can behave identically yet differ sharply in how hard they
+are to verify. Verification-agnostic code generated solely for
+functionality often couples unrelated state, leaks low-level
+details across modules, or uses constructs a verifier cannot
+1
+arXiv:2612.32969v1  [cs.OS]  20 Dec 2026
+handle. Retrofitting proofs afterward can demand substantial
+implementation rewrites or stall verification altogether.
+These limitations raise a fundamental question: can we
+generate a verified file system directly from developer intent,
+and keep it verified as requirements evolve, without manual
+proof engineering or post-hoc verification of arbitrary code?
+Achieving this for a file system poses three challenges.
+Challenge I: Formalizing design intent. Free-form natu-
+ral language prompts leave corner cases and required proper-
+ties ambiguous, forcing an LLM to guess. Guiding code gen-
+eration and formal verification together therefore requires
+a structured specification, yet the two tasks pull in oppos-
+ing directions. Code generation needs concrete operational
+guidance (e.g., data layouts and buffering) to produce effi-
+cient implementations, whereas verification needs abstract,
+solver-friendly formulations of system properties. A shared
+specification must bridge both needs without burying proofs
+in low-level detail or leaving the implementation underspec-
+ified.
+Challenge II: Scaling to a complete verified system. In a
+complex system, cross-module dependencies make generat-
+ing and verifying the entire codebase in one pass intractable.
+Scaling up requires splitting the system into smaller modules,
+yet composing code and proofs is far harder than compos-
+ing ordinary code. For executable code, matching function
+signatures suffice for modules to call one another. For verifi-
+cation, however, callers reason about a callee only through its
+proved specification. Module interfaces must align function
+guarantees and shared invariants so local proofs compose
+into system-wide properties.
+Challenge III: Evolving the verified system consistently.
+As file systems evolve to add new features or stronger prop-
+erties such as crash safety, keeping code, specifications, and
+proofs aligned is difficult. Existing workflows modify one
+artifact first and must then trace its impact across the others.
+A small code edit can break assumptions elsewhere and trig-
+ger extensive proof revisions, whereas proving a stronger
+property often demands new runtime mechanisms such as
+logging. Practical evolution must therefore propagate up-
+dates across affected modules without regenerating the en-
+tire system or dropping earlier guarantees.
+To tackle these challenges, we propose generative verified
+systems (Approach III), which jointly generate executable
+code, formal specifications, and proofs from a shared spec-
+ification of developer intent. Our key insight is to make
+proof requirements explicit alongside operational behavior
+in the shared specification so they guide implementation
+choices from the start. Co-generation steers the system to-
+ward verification-amenable designs while allowing code and
+formal specifications to be refined together under verifier
+feedback. Developers express high-level intent and review
+the generated specifications against it, while the framework
+automates verified generation and maintains guarantees dur-
+ing evolution.
+To this end, we build Gyres, an agentic framework with
+two core components. First, to formalize design intent
+(Challenge I), it introduces the Gyres DSL for verified code
+generation. Drawing on prior specification designs for unver-
+ified code [37], it goes beyond operational behavior to also
+capture proof requirements. Each module pairs a concrete
+state forimplementation data structures with an abstract state
+for target properties, linked by equivalence predicates. Over
+these states, the DSL specifies operations via Hoare-style [26]
+pre-conditions, post-conditions, and system algorithms, re-
+quiring every operation to preserve state equivalence and
+module invariants.
+To scale to a complete system (Challenge II), the DSL
+divides the system into modules connected by rely-guarantee
+interfaces across code and specifications. It further intro-
+duces layer abstraction to constrain cross-layer dependen-
+cies so upper-layer proofs avoid low-level details and stay
+tractable. Finally, a correctness theorem specifies end-to-end
+properties and composes module guarantees so the verifier
+checks the system as a whole.
+Second, Gyres provides a compilation and verification run-
+time for co-generation and consistent evolution (Challenge
+III). Following the dependency graph, the runtime gener-
+ates and verifies modules in bottom-up order, using verifier
+feedback to refine code and proofs while exposing proved
+guarantees to callers. When the specification evolves, the
+runtime identifies affected modules from the updated in-
+tent and regenerates and re-verifies only them bottom-up,
+reusing unaffected modules and proofs to keep the system
+continuously verified.
+Although AI-assisted coding and verification have both
+been widely studied, in practice we still struggle to answer
+a central question: how can we, to some extent, trust that AI-
+generated implementations do the right thing? Gyres does
+not simply generate or verify code; instead, it integrates ver-
+ification with generation. In doing so, it tries to answer this
+question from a broader perspective: in the AI era, formal
+verification can serve not only as a way to ensure correct-
+ness properties of code, but also as a way to build higher
+confidence in AI-generated code.
+We evaluate Gyres by building VeroFS, a Rust userspace
+file system verified with Verus [31]. From specifications in its
+DSL, Gyres generates a functionally correct in-memory core
+and evolves it to prove crash safety and add POSIX features
+and optimizations. Compared to LLM-based baselines, Gyres
+is the only workflow to prove all system-level correctness
+theorems. In the crash-safety evolution phase, it uses up to
+81% fewer tokens and raises the function verification rate by
+up to 32.6 percentage points compared with the two-stage
+baseline. VeroFS passes standard test suites, runs unmodified
+applications, and achieves performance comparable to or bet-
+ter than that of hand-verified file systems. To our knowledge,
+Gyres is the first framework to generate and evolve formally
+verified systems end-to-end.
+2
+seL4 [30]
+FSCQ [11]
+Yggdrasil [61] CortenMM [75] DaisyNFS [9] IronFleet [24] Komodo [19] VeriBetrKV [23] Hyperkernel [45]
+Method
+●
+●
+■
+▲
+●▲
+▲
+▲
+▲
+■
+Adaptation
+Arch.
+State
+simplification
+—
+Partition
+abstract disk
+state
+Partition into
+logical disks
+Remove
+software VMA
+tree
+—
+—
+—
+Separate
+journal and tree
+regions
+Separate kernel
+& user spaces
+Layered
+abstraction
+Delegate
+memory
+allocation
+policy
+Hide crashes
+behind
+transactions
+Expose
+transactional
+disk interface
+Separate
+locking from
+operations
+Expose
+sequential
+transaction
+API
+Separate
+protocol from
+host code
+—
+Model disk as
+tree nodes
+—
+Code
+Avoid local
+variable
+addresses
+—
+Finitize loops
+and unlink
+—
+—
+—
+Split long
+procedures
+Use linear
+ownership
+types
+Eliminate
+unbounded loops
+Burden
+V/C ratio
+≈24.4×
+—
+0.17×
+5.17×
+1.83×
+7.95×
+8.52×
+7.20×
+0.17×
+Human effort
+≈11 PY
+≈1.5 yr†
+—
+≈8 PM
+≈3 PM
+≈3.7 PY
+≈2 PY
+—
+≈1 yr†
+●Interactive
+▲SMT-assisted
+■Push-button SMT
+PY/PM: person-years/months
+†: team calendar time
+Table 1: System adaptations and verification burden in nine systems. Arch. denotes architectural changes, and V/C ratio
+is verification LOC (specifications, invariants, and proofs) over implementation LOC.
+2
+Revisiting Formal Verification for Systems
+2.1
+Approaches to Verifying Systems
+Across verified storage systems, distributed services, and
+OS kernels (Tab. 1), existing approaches differ in manual
+proof effort, design freedom, and when the implementation
+is shaped relative to verification.
+Manual deductive verification. Interactive and SMT-
+assisted deductive verification require the heaviest manual
+proof effort. Developers implement the system, formalize
+its intended behavior, and prove that the code satisfies it,
+revising all three until they agree. In return, this approach
+preserves broad design freedom for complex system archi-
+tectures and expressive properties. With interactive theo-
+rem provers such as Coq and Isabelle/HOL, researchers have
+verified OS kernels and file systems, including seL4 [30],
+FSCQ [11], AtomFS [76], and RefFS [77], at the cost of tens
+to hundreds of thousands of lines of proof code.
+SMT-assisted verifiers such as Dafny [33] and Verus [31]
+ease this burden by integrating specifications and proof an-
+notations into the programming language and delegating
+routine steps to an SMT solver. Even so, developers still write
+pre-conditions, post-conditions, loop invariants, and proof
+hints by hand. Verification code therefore remains several
+times larger than the implementation, keeping verification
+slow and labor intensive.
+Push-button verification. This approach eliminates hand-
+written proof scripts by encoding correctness as SMT sat-
+isfiability queries, keeping verification inputs far smaller
+than the implementation. Systems such as Yggdrasil [61]
+and Hyperkernel [45] use this approach to verify crash-safe
+file systems and OS kernels automatically. To keep solver
+queries tractable, however, developers must constrain the
+system to fit what the solver can check. Alongside writing
+the formal specification, they reshape the design up front,
+for example by finitizing interfaces and avoiding unbounded
+loops. Push-button verification therefore trades design and
+language flexibility for proof automation.
+LLM-assisted verification. Recent LLM agents can gener-
+ate and check proofs for deductive verifiers to reduce man-
+ual proof effort. Most workflows for real systems still start
+from an existing codebase and treat its implementation as
+fixed. Automated pipelines directly infer formal specifica-
+tions or synthesize proofs over existing codebases, including
+AutoVerus [70], KVerus [38], and recent agentic verification
+frameworks [5,15,71]. Meanwhile, dedicated proof frame-
+works such as MachCSL [28] rely on developers to guide
+full-system verification of complex codebases like the xv6
+kernel, with AI agents assisting in proof generation. In ei-
+ther workflow, developers must still write or extract formal
+specifications from fixed code, have little room to reshape
+the implementation for provability, and must repair proofs
+whenever the system evolves. Emerging workflows instead
+co-generate code and proofs together [1,35], restoring free-
+dom to shape code during synthesis, yet they still expect pre-
+written formal specifications and target standalone libraries
+or self-contained protocols. Generating an entire multi-layer
+system alongside its formal specifications and proofs from
+high-level intent, and evolving it consistently, remains open.
+2.2
+Why Verifying Systems Remains Hard
+Across these approaches, three observations explain why
+verified systems remain difficult to build and maintain.
+Observation I: Correct code does not imply provable
+code. Two implementations can behave identically at run-
+time yet impose very different proof burdens. Because a ver-
+ifier tracks invariants across intermediate states and control
+paths, code written only for functionality or performance
+can stall solvers or inflate proofs. Making a system provable
+therefore requires adapting the implementation, as summa-
+3
+rized in Tab.1. At the architectural level, developers simplify
+system state, by partitioning storage or eliminating redun-
+dant metadata, and introduce layered abstractions that hide
+low-level details. For example, CortenMM [75] removes the
+software VMA tree so memory management verifies directly
+over transactional page-table operations without synchro-
+nizing two metadata structures. DaisyNFS [9] confines con-
+currency and crash recovery to a lower transaction layer so
+upper file-system operations can verify sequentially. At the
+code level, developers adapt implementation constructs to
+fit the verifier, such as avoiding pointers to local variables in
+seL4 [30] or splitting long procedures in Komodo [19].
+Observation II: Formal specifications must balance
+faithfulness and tractability. Even when an implementa-
+tion behaves correctly, its formal specification governs both
+what a proof guarantees and whether the verifier can finish.
+If the specification is too weak or omits environment behav-
+ior, verification can pass while serious bugs survive [20], for
+example when unverified boundary code violates environ-
+ment assumptions. Conversely, exposing excessive low-level
+detail or solver-hostile encodings inflates proof cost until
+verification times out or forces developers to add trusted
+assumptions. For instance, modeling disks with array the-
+ory stalled SMT solving in Yggdrasil [61] until developers
+switched to uninterpreted functions over block addresses
+and offsets. A faithful, tractable specification must therefore
+capture intended properties at the right abstraction level.
+However, inferring specifications backward from existing
+code rarely strikes this balance, because implementations
+mix intended guarantees with low-level mechanics and leave
+boundary assumptions implicit.
+Observation III: Evolution breaks the code-spec-proof
+triad. Real systems change continuously, and keeping them
+verified requires updating the implementation, formal spec-
+ification, and proofs together. Because machine-checked
+proofs tie implementation details to top-level guarantees,
+both functional changes and stronger guarantees affect all
+three. Adding features or optimizations can break existing
+proofs even when external behavior stays intact, and forces
+specification updates whenever semantics shift. For example,
+evolving FSCQ [11] into DFSCQ [10] to defer durability, by-
+pass the log for data writes, and support fsync and fdatasync
+required a new tree-sequence specification alongside exten-
+sive implementation and proof revisions. Conversely, prov-
+ing a stronger guarantee rarely leaves the implementation
+untouched; it often requires code changes (such as logging
+for crash safety), richer specifications, and widespread proof
+rework. Extending DFSCQ into SFSCQ [27] to prove data
+confidentiality required adding permission checks and adapt-
+ing the code for sealed blocks, along with a noninterference
+specification and tens of thousands of lines of proof repairs.
+Speciﬁcation DSL
+Pre := …, Post := …
+Sys Algorithm := …
+State: Abstract ≈ Concrete
+Op-1
+Op-2, Op-3 …
+Mod-1
+Mod-2
+Mod-4
+Mod-3
+Mod-5
+L1
+L2
+L3
+Guarantee
+Rely
+Correctness 
+:eorem
+Rust 
+Impl
+Verus 
+Spec+Proof
+Veriﬁer
+Reﬁne
+Intent
+Developer Review
+Veriﬁed System
+Runtime
+Invariant
+Revise Code & Proof
+Module
+System
+Figure 2: The Gyres framework. Its DSL specifies indi-
+vidual modules and composes them across layers under a
+correctness theorem. The runtime compiles them into Rust
+code and Verus proofs using verifier feedback, and develop-
+ers review the output to accept the system or refine intent.
+2.3
+Generative Verified Systems
+These three observations show that implementation, for-
+mal specification, and proof must be developed together as
+a system is built and evolves. We propose generative veri-
+fied systems, an approach that co-generates executable code
+alongside its formal specifications and proofs from a shared
+high-level specification of developer intent.
+With proof requirements explicit in this shared specification
+(Key Insight), verification guides implementation choices
+up front, and both code and formal specifications can be
+revised together until proofs pass while remaining faithful
+to that intent. Anchoring both initial generation and later
+updates to this shared intent keeps all three artifacts aligned
+and gives developers a clear reference for reviewing verified
+guarantees as the system evolves.
+3
+Design Overview
+This paper presents Gyres, which constructs system im-
+plementations and formal proofs together from a shared
+specification DSL. Fig.2 shows its two components: a Rust-
+embedded DSL and a compilation and verification runtime.
+Together,they compile checked specifications into executable
+Rust code with Verus [31] specifications and proofs, while de-
+velopers review the generated formal specifications against
+the intended behavior.
+Gyres DSL: Specifying code and proof. Developers write
+specifications in the DSL by combining statically checked
+structural declarations with semantic clauses that link di-
+rectly to Rust symbols. Each module uses a concrete state
+to define its runtime data structures and an abstract state to
+model the logical information needed for verification. Equiva-
+lence predicates describe the correspondence that operations
+must preserve between these states,covering both direct map-
+pings and set-based relations for nondeterminism such as
+4
+crash recovery. Over these states, Hoare-style pre-conditions
+and post-conditions specify operation behavior, while op-
+tional system algorithms guide multi-step implementations.
+Named invariants state well-formedness properties that ini-
+tial states satisfy and relevant operations preserve at call
+boundaries (§4.1).
+To build a complete system, the DSL divides it into mod-
+ules and uses rely-guarantee reasoning [18,36,76] to compose
+both code and proofs across module interfaces. A module’s
+public declarations form its guarantees, while its rely inter-
+face declares the modules it may depend on. To structure sys-
+tem design and reduce verification burden, layer abstraction
+groups modules into layers and permits acyclic dependen-
+cies only within the same layer or on lower layers. Visibility
+rules hide opaque representations and private definitions
+from upper-layer proofs, so higher layers can reason over
+logical interfaces instead of low-level details. Finally, to com-
+pose module proofs into a system-wide guarantee,developers
+write correctness theorems that state end-to-end properties
+over the whole system (§4.2).
+Gyres runtime: Compilation and verification. Starting
+from a specification in the DSL, a static front-end first vali-
+dates it to catch structural errors before synthesis. The run-
+time then compiles it into Rust code with Verus specifica-
+tions and proofs, runs post-verification checks against the
+input specification, and relies on developers to review the
+generated formal specifications. During compilation, Gyres
+extracts an acyclic dependency graph from the modules and
+processes them from the bottom up. For each module, it
+restricts the LLM input to the public interfaces of direct de-
+pendencies to preserve layer abstraction, then generates code
+and proofs and revises both from Verus feedback. Once post-
+verification checks confirm specification conformance and
+reject proof escapes, the module exposes its proved guaran-
+tees to dependent modules. After all required modules pass,
+Gyres checks the Verus proof functions for the system’s
+correctness theorems.
+The same pipeline handles incremental evolution, whether
+to prove stronger properties such as crash safety or to add
+functionality and optimizations. When the specification
+changes, the runtime compares the old and updated versions
+to keep private edits local and propagate interface or shared-
+state changes upward, freezing unaffected modules before
+re-checking the updated correctness theorems (§4.3).
+VeroFS: The formally verified generative file system.
+We use Gyres to build VeroFS, a single-threaded, crash-safe
+Rust file system verified with Verus from specifications writ-
+ten in the DSL. We first generate a minimal in-memory core
+verified for functional correctness. We then evolve it in two
+stages,adding persistent storage and a write-ahead log (WAL)
+layer for crash safety through layered crash refinement be-
+fore optimizing performance and persisting POSIX metadata.
+The verified core runs in Linux userspace through a FUSE
+adapter and supports unmodified applications such as git
+Construct
+Description
+Module semantics (§4.1)
+#[concrete_state]
+Runtime data structures for implementation
+#[abstract_state]
+Logical state and observers for verification
+#[equiv]
+Direct abstraction or set-based predicates
+#[op] @pre, @post
+Operation pre-conditions and post-conditions
+@algorithm
+Optional private implementation algorithm
+#[invariant]
+State well-formedness property across calls
+Module composition (§4.2)
+#[module(layer, rely)]
+Module boundary, layer, and rely dependencies
+#[opaque], #[internal]
+Opaque abstract types; module-private items
+#[assumption(allow_in)]
+External trusted premise and permitted
+modules
+#[theorem(depends)]
+End-to-end theorem over module guarantees
+Table 2: Constructs in the Gyres specification DSL.
+and gcc (§5).
+4
+The Gyres Framework
+4.1
+Specification DSL: Shared Semantics
+Gyres provides a typed specification DSL embedded in Rust
+for generating both concrete implementations and formal
+specifications. It unifies statically checked structural dec-
+larations with declarative, symbol-bound semantic clauses
+(Tab.2). By embedding directly into Rust’s syntax and type
+system, the DSL lets a static front-end type-check declara-
+tions, resolve symbol references, and enforce module bound-
+aries before synthesis begins. The Gyres runtime then com-
+piles each checked module through LLM-guided lowering
+and Verus verification into executable Rust implementations
+with Verus specifications and proofs.
+To connect code and proof within each module, the DSL
+is organized around states: concrete states for the runtime
+implementation and abstract states for formal verification.
+An equivalence predicate defines the abstraction relation be-
+tween these states. Fig.3(a) gives an example of these two
+representations for a directory inode. The concrete state
+stores a vector of entries, each pairing a name with a child
+inode, while the abstract state maps names to child inodes.
+The equivalence predicate dir_equiv requires both represen-
+tations to contain the same name-to-inode pairs with unique
+names.
+Over these states, we specify how operations behave. Fol-
+lowing SysSpec [37], we use Hoare-style pre-conditions and
+post-conditions to specify operation behavior, and system
+algorithms to guide implementation generation. Fig. 3(b)
+presents the DSL description of file-system insertion, which
+resolves the parent path and adds a new inode to the direc-
+tory.
+To keep generating large systems manageable for LLMs,
+the DSL follows a divide-and-conquer approach. It divides a
+system into small modules and guides the generation of an
+implementation and formal specification for each module.
+5
+#[module(layer = inode,
+rely = [types])]
+pub mod inode {
+#[concrete_state]
+pub struct Directory {
+entries: Vec<DirEntry>,
+}
+struct DirEntry {
+name: Name,
+inode: Box<Inode>,
+}
+#[abstract_state]
+pub mod model {
+pub type Directory =
+Map<Name, Inode>;
+}
+/// `c.entries` and `a` contain
+/// the exact same `(name, inode)`
+/// pairs, with unique names.
+#[equiv]
+pub fn dir_equiv(c: &Directory,
+a: model::Directory) -> bool;
+}
+#[module(layer = interface,
+rely = [inode, types])]
+pub mod verofs {
+/// 1. Root exists and is a directory.
+/// 2. Each dir has a unique root path.
+/// 3. Dirs respect their entry limit.
+#[invariant]
+pub fn valid_fs_tree(fs: &VeroFs)
+-> bool;
+impl VeroFs {
+/// @pre [`valid_fs_tree`];
+///
+valid `parent` and `name`.
+/// @post Preserves [`valid_fs_tree`].
+/// - Ok: Add empty [`Inode`] of `kind`
+///
+at `parent/name`; keep others.
+/// - Err: Leave state unchanged.
+#[op]
+pub fn insert(&mut self, parent: &Path,
+name: &Name, kind: NodeKind)
+-> Result<()>;
+}
+}
+1 pub fn insert(&mut self, parent: &Path,
+2
+name: &Name, kind: NodeKind) -> (res: Result<()>)
+3
+requires
+4
+valid_fs_tree(old(self)),
+5
+valid_path(parent@), valid_name(name@),
+6
+ensures
+7
+valid_fs_tree(final(self)),
+8
+match res {
+9
+Ok(()) => inserted(old(self)@, final(self)@,
+10
+parent@, name@, kind),
+11
+Err(_) => final(self)@ == old(self)@,
+12
+},
+13 {
+14
+// Proof steps omitted for brevity.
+15
+let dir = locate_dir(&mut self.root, parent)?;
+16
+if dir.contains(name) {
+17
+return Err(Error::Exists);
+18
+}
+19
+if dir.len() >= self.dir_limit {
+20
+return Err(Error::DirFull);
+21
+}
+22
+dir.put(name.clone(), Inode::new(kind));
+23
+Ok(())
+24 }
+(a) DSL: states and equivalence
+(b) DSL: invariant and insert operation
+(c) Generated Verus specification and Rust code
+Figure 3: Specifying and compiling the file-system insert operation in Gyres (simplified for clarity).
+Across these modules, the DSL combines rely-guarantee in-
+terfaces with module layering to specify dependencies and
+support composable proofs (§4.2).
+States. Each module declares both the concrete state of its
+implementation data structures and the abstract state used
+for verification. The concrete state fixes the runtime layout
+used by the module,while the choice of abstract state depends
+on the properties we aim to prove. For example, if we only
+want to prove name uniqueness, we can represent a directory
+as a sequence of names and require that no name appears
+more than once. However, this representation omits the child
+inodes associated with those names. To prove that inserting
+a new name preserves existing children, we instead model
+the directory as a map from names to child inodes.
+Equivalence predicates. After choosing the concrete and
+abstract states, we define equivalence predicates (#[equiv]) to
+specify the abstraction relation connecting a concrete state,
+or a lower layer’s abstract state, to the module’s abstract
+state. In the direct case, each well-formed concrete or lower-
+layer state corresponds to a single abstract state, as dir_equiv
+specifies in Fig.3(a). When execution or failure semantics
+introduce nondeterminism, however, such a state can yield
+multiple outcomes rather than mapping to one fixed abstract
+state. In such cases, the DSL generalizes #[equiv] to a set-
+based predicate [41,50], requiring every possible outcome of
+that state to be valid and correspond to an abstract state in a
+permitted set. For example, when an interrupted update may
+recover to either the pre-operation or post-operation state,
+the predicate requires every possible recovery outcome to
+match one of those two states. We describe how VeroFS lifts
+these predicates across layers for crash refinement in §5.3.
+Functional specifications. Once the states are defined, de-
+velopers attach pre-conditions (@pre) and post-conditions
+(@post) to operation declarations to specify how each opera-
+tion acts on them. Pre-conditions define the assumptions un-
+der which an operation may be called, while post-conditions
+relate its resulting state and return value to its initial state,
+including expected error cases. These conditions guide both
+implementation generation and proof development. For code
+generation, Gyres uses them to produce an implementa-
+tion with the specified behavior. For verification, it compiles
+them into Verus requires and ensures clauses over the ab-
+stract state so that Verus checks both the specified transition
+and preservation of the equivalence predicate. The runtime
+then uses verifier feedback to revise the implementation and
+proof until verification succeeds.
+The insert operation in Fig.3(b) uses its pre-condition to
+require valid input arguments and its post-condition to spec-
+ify the resulting file-system state for both success and failure.
+These clauses guide the generated Rust implementation and
+its Verus specification in Fig.3(c). When verifying stronger
+properties such as crash safety, post-conditions also spec-
+ify how each operation updates durability and permitted
+recovery outcomes (§5.3).
+Pre-conditions and post-conditions alone may leave com-
+plex multi-step operations underspecified for code genera-
+tion. The DSL therefore supports optional system algorithms
+(@algorithm) that let developers specify concrete implemen-
+tation steps to improve performance, make verification eas-
+ier, or enforce a specific execution order. For example, an
+algorithm can require flushing a write-ahead log before pub-
+lishing its commit marker (§5.3). Because these algorithms
+stay private, callers’ proofs rely only on the operation’s pre-
+conditions and post-conditions, while developers can refine
+internal execution without changing the module’s interface.
+Invariants. Developers can also declare named state in-
+variants (#[invariant]) to specify well-formedness properties
+at operation boundaries. These invariants guide implemen-
+tation generation by constraining the generated code and
+compile into Verus predicates for verification. Constructors
+6
+produce states satisfying these predicates, and operations
+assume the relevant invariants in their pre-conditions and
+preserve them in their post-conditions. Unlike Verus loop
+invariants, they describe module-level properties that opera-
+tions must preserve across calls. When an invariant check
+fails, verification feedback directly guides revisions to func-
+tion implementations until the property holds. For example,
+valid_fs_tree in Fig. 3(b) specifies the tree properties that
+public file-system operations must preserve.
+4.2
+Specification DSL: Module Composition
+Although the DSL describes both implementations and for-
+mal specifications, generating and verifying a complete file
+system in a single task becomes difficult as the number of
+operations and their interactions grows. We therefore divide
+the system into separate modules and compose their im-
+plementations and proofs through specified interfaces. This
+allows Gyres to construct a verified file system from modules
+that can be generated and proved separately.
+Module composition. We adapt rely-guarantee reasoning
+from SysSpec [37] and extend it so that a single module inter-
+face composes both implementation code and formal proofs.
+The DSL expresses these interfaces through typed module
+declarations (#[module]). A module’s public declarations au-
+tomatically form its guarantees: they expose the operations
+that callers invoke, together with the abstract states, invari-
+ants, and pre-conditions and post-conditions that callers’
+proofs use. Each module lists its allowed dependencies in a
+rely attribute and may reference only items exposed by those
+modules. Because callers import callee guarantees directly,
+code dependencies and proof assumptions stay aligned.
+For example, the file system’s insert operation uses the
+inode module’s state representations and relies on its lookup
+and new operations. To verify insert, the proof composes
+those operations’ guarantees with the inode well-formedness
+invariant to show that insert satisfies its specification. In
+turn, insert exposes its own interface and guarantees that
+the resulting file-system state satisfies its post-conditions.
+When Gyres compiles these modules to Verus, rely-
+guarantee interfaces carry this proof composition directly
+into verification. At each cross-module call, Verus checks
+that the caller satisfies the callee’s pre-conditions and makes
+the callee’s proved post-conditions available to the caller’s
+proof without inspecting the callee’s implementation. For-
+mal proofs thus confirm that composed implementations
+respect the same rely-guarantee interfaces that guided code
+generation.
+Layer abstraction. During code generation, rely-guarantee
+interfaces specify which types and operations a module may
+use. During verification, Verus incorporates the properties
+exposed by these interfaces into the caller’s proof conditions
+and submits them to the SMT solver. The abstraction level of
+these interfaces determines how much detail the solver must
+memory
+disk
+block
+wal
+page
+ﬁle
+dir
+fs_ops
+L1: Blo(
+Device
+L2: WAL L3: Logical
+Page
+L4: Inode L5: System
+Interface
+(a) Module
+Composition
+(b) Layer
+Abstraction
+Figure 4: Module composition and layer abstraction in
+VeroFS (simplified for clarity).
+reason about and directly affects verification difficulty. To
+prove insert correct, for example, we can use inode interfaces
+while abstracting away the on-disk format. If the dependen-
+cies instead require reasoning directly about physical disk
+blocks, verification can consume excessive solver resources
+or fail to complete.
+To address this issue, the DSL introduces layer abstraction,
+grouping modules by abstraction level: a module at layer k
+may rely only on modules at layer k or lower, with no cyclic
+dependencies (Fig.4). For example, the interface layer op-
+erates on inodes and obtains its guarantees from the inode
+layer instead of depending directly on the device layer.
+To keep lower-layer details out of upper-layer proofs, the
+DSL also provides two visibility attributes. An #[opaque]
+abstract state type remains visible to callers, but hides its un-
+derlying representation so they reason about it only through
+public observers and operations. By contrast, #[internal]
+keeps an entire definition, such as a module-private helper
+or representation predicate, out of the module’s guarantees
+so other modules cannot reference it at all.
+External assumptions. A verified system still depends on
+external hardware or host components outside the proof
+scope, such as atomic single-block writes or host file I/O.
+The DSL declares these trusted premises explicitly with
+#[assumption], specifying both the assumed behavior and
+the modules permitted to use it. This makes the trusted com-
+puting base explicit at the specification level and restricts
+where external assumptions may enter proofs.
+Correctness theorem. Rely-guarantee interfaces and layer
+abstraction verify individual operations, while whole-system
+correctness requires an end-to-end guarantee over complete
+executions. The DSL uses #[theorem] to declare a system-
+level property together with the modules whose proved guar-
+antees it combines. Once those modules pass verification,
+Gyres compiles each theorem into Verus proof functions to
+check the composed system as a whole. For example, a func-
+tional correctness theorem can require that every operation
+in any finite execution preserves inode-tree well-formedness,
+satisfies its specification, and keeps file and directory con-
+tents consistent with storage. As the system evolves, devel-
+opers can extend this theorem to stronger properties such
+as crash safety.
+Design guidelines. Choosing suitable state abstractions
+and module layers remains the developer’s responsibility,
+since these choices define the system’s architecture and tar-
+get properties. The DSL structures this effort around three
+guidelines: model only the abstract state needed for the tar-
+7
+get property, partition state across small modules to keep
+invariants and proofs local, and stack modules into layers
+to hide low-level layouts from callers. Developers can start
+from a minimal design and refine it iteratively using verifier
+feedback (§4.3).
+4.3
+Compilation and Verification Runtime
+The Gyres runtime builds deterministic checks around a
+specification intermediate representation (Spec IR) to com-
+pile and evolve verified Rust and Verus code.
+Development workflow. Before invoking an LLM, a static
+front-end parses these specifications into the Spec IR to type-
+check declarations and resolve symbol links. It also validates
+layering, acyclic dependencies, visibility rules, and assump-
+tion scopes so structural errors fail early. The runtime then
+compiles the checked IR with an LLM and Verus feedback,
+reporting failed checks or counterexamples if verification
+exceeds its budget so the developer can refine the specifica-
+tion.
+Once Verus accepts a module, the runtime checks the gen-
+erated code and proofs against the Spec IR to ensure that
+signatures match the input specification without violating
+layering or visibility rules. It also rejects proof escapes such
+as admit or assume, along with any undeclared external as-
+sumptions. With these automated checks in place, developer
+review focuses on confirming that the generated formal spec-
+ifications match the intended behavior in the DSL.
+Bottom-up compilation. To compile a complete system,
+Gyres extracts an acyclic module dependency graph from the
+Spec IR and processes modules from the bottom up. Before
+compiling a module, the runtime slices the input to the public
+interfaces of its direct rely dependencies and strips out their
+#[internal] items, #[opaque] representations, and algorithms.
+This isolation keeps lower-layer details out of the LLM input
+so generation respects layer abstraction.
+Within each module, the runtime co-generates the Rust im-
+plementation with Verus specifications and proofs, revising
+them from Verus diagnostics until verification succeeds while
+preserving the DSL behavior. Once a module passes Verus
+and post-verification checks, dependent modules can rely
+on its proved guarantees. If an upper-layer proof finds a de-
+pendency’s guarantees too weak or incomplete, the runtime
+can revisit that lower module to strengthen them without
+violating the DSL constraints and re-verify affected modules
+upward in bottom-up order. After all modules referenced
+by a #[theorem] pass, Gyres compiles and checks the cor-
+responding Verus proof functions to confirm that the com-
+posed system meets its end-to-end properties.
+Incremental evolution. The same pipeline handles spec-
+ification updates for stronger properties, new features, or
+optimizations. After the developer updates the specification
+in the DSL, the runtime diffs the old and new Spec IRs to
+classify the scope of each change. Edits confined to a mod-
+ule’s implementation algorithm or private representation
+trigger recompilation of that module alone, whereas changes
+to public interfaces or shared abstract states propagate up-
+ward along the dependency graph. Unaffected modules re-
+main frozen and reuse their existing verified code and proofs,
+while affected modules recompile from the bottom up. Fi-
+nally, Gyres re-checks the updated correctness theorems so
+that the evolved system meets its new guarantees without
+breaking earlier properties that still apply.
+Implementation. We implement the DSL as a standalone
+5.2K-line Rust crate (developed with LLM-agent [46] assis-
+tance) using attribute macros and abstract type stubs, reusing
+rustc and rustdoc to check types and symbol links statically.
+Because specifications compile independently, generated
+code carries no dependency on this crate, leaving the trusted
+computing base unchanged. The Rust runtime parses both
+input specifications and generated Rust and Verus modules
+to build and diff the Spec IR, enforce post-verification checks,
+and drive the LLM and Verus.
+5
+The VeroFS File System
+5.1
+System Overview
+VeroFS is a single-threaded, crash-safe userspace file system
+implemented in Rust, generated by Gyres from specifications
+in its DSL and exposed to Linux applications through a FUSE
+adapter. We develop VeroFS incrementally to mirror how real
+storage systems grow. We first generate an in-memory core
+verified for functional correctness. We then evolve VeroFS
+in two stages. First, we add persistent storage and a write-
+ahead log for crash safety, then extend the log with group
+commit. Second, we apply targeted optimizations for better
+performance and new features to support a wider range of
+applications.
+System complexity. VeroFS is implemented in Rust and
+verified with Verus. The verified core consists of 4.5K lines of
+Rust implementation code, 6.0K lines of Verus specifications,
+and 13.4K lines of Verus proofs, generated from 2.6K lines of
+specifications in the DSL.
+Trusted computing base. The correctness of VeroFS relies
+on the VFS and the FUSE adapter to correctly translate Linux
+file-system requests into calls to the verified core’s interface.
+The Rust toolchain and the Verus verifier are also part of the
+trusted computing base, as they compile the verified code
+and check its proofs, respectively.
+5.2
+Architecture and Functional Correctness
+Layered architecture. Following Gyres’s layer abstraction,
+VeroFS organizes its fifteen modules into five layers (Fig.4),
+where each layer exposes an abstract state and hides lower-
+level representations so upper-layer proofs stay tractable.
+Layer 1 (Block Device) abstracts storage behind a Rust trait
+8
+for 4 KB block reads, writes, and sync. The initial core uses
+an in-memory backend, and the trait lets later evolutions
+introduce persistent storage without changing upper lay-
+ers. Layer 2 (WAL) turns block writes into atomic multi-
+block transactions so upper layers do not need to reason
+about logging or recovery. The initial core omits this layer
+and runs directly over Layer 1 until crash-safety evolution
+(§5.3). Layer 3 (Logical Page) groups logical pages into object
+abstractions and maps them internally to physical blocks,
+hiding physical block mappings and storage locations from
+upper layers. Layer 4 (Inode) builds files and directories on
+top of logical pages, exposing each inode’s metadata, file byte
+sequences, and single-directory name-to-inode tables while
+hiding page and entry layouts. Layer 5 (System Interface)
+implements POSIX-like file and directory operations over
+Layer 4, resolves paths through the directory tree, and hosts
+the system’s end-to-end correctness theorems.
+Composing multi-step operations. To generate the in-
+memory core, the system interface layer specifies each op-
+eration over the inode layer’s logical inode image and re-
+quires every call to preserve the global valid_fs_tree invari-
+ant (Fig.3). We take rename as a representative example of
+a multi-step operation that chains unlink, destroy, and link
+calls. Its intermediate states temporarily violate valid_fs_tree:
+removing an overwritten target leaves a dangling reference,
+and unlinking the source detaches a subtree until the final
+link completes. The inode layer’s guarantees therefore spec-
+ify transitions over a flat logical inode image without assum-
+ing a valid directory tree. Each post-condition states both its
+update and what stays unchanged: link and unlink modify
+only the target parent directory, while destroy removes only
+the deleted inode and leaves all other inodes intact. Guided
+by these guarantees, Gyres co-generates rename’s code and
+proof, chaining the intermediate inode images to restore
+valid_fs_tree without unfolding lower-layer page mappings
+or entry layouts.
+Functional correctness theorem. Composing all veri-
+fied operations at the system interface layer, the func-
+tional correctness theorem proves that across any finite se-
+quence of calls from a valid initial state, every call preserves
+valid_fs_tree at its boundary and matches the return value,
+error, and logical state transition specified in the DSL.
+5.3
+Crash-Safety Evolution
+Starting from the functionally correct in-memory core, we
+evolve VeroFS to prove crash safety through layered crash
+refinement, following Yggdrasil [61].
+Asynchronous block device state. To model crashes over
+persistent storage, we assume atomic 4 KB block writes and
+ordered sync barriers and generalize the block device layer’s
+abstract state to S = (Cache,Durable,Pending). Here Cache
+is the readable image, Durable is the flushed image, and
+Pending[a] holds the complete blocks that may persist at
+address a. A write updates Cache and adds the new block to
+Pending (a failed write may still leave the new block pend-
+ing), while sync sets Durable to Cache and narrows each
+Pending[a] to {Cache[a]}. A crash discards volatile mem-
+ory and Cache, picks any image I with I[a] ∈Pending[a]
+independently per block, and enters (I,I,a ↦→{I[a]}); hence
+crash-visible state changes only at block-device calls.
+WAL and persistent ordering. Above the block device, we
+add the WAL layer to turn multi-block updates into atomic
+transactions. To capture mid-operation crashes, commit and
+recover witness a ghost trace over each block-device call
+(both Ok and Err) in their post-conditions, with induction
+proving every prefix remains recoverable under a set-based
+equivalence predicate. When developing this layer, we find
+that this specification leaves commit’s write order open dur-
+ing generation, so a candidate may write the redo log and
+commit marker before sync, risking an incomplete log on
+crash. Gyres rejects this candidate at the marker write, even
+with a trailing sync, because the trace’s publish step requires
+singleton Pending sets for all redo and descriptor blocks (just
+as replay requires a durable marker). We then use a system
+algorithm to constrain the commit sequence, requiring sync
+to flush the redo log before writing the commit marker so
+Gyres generates and verifies a crash-safe implementation.
+Lifting transactions across layers. Layer abstraction
+keeps upper-layer proofs independent of the WAL, its in-
+ternal traces, and device state. At runtime, each call at the
+system interface layer stages its updates inside a single WAL
+transaction, discarding them on error and committing them
+together on success. For verification, each layer lifts the set-
+based equivalence predicate from block images at Layer 2 to
+logical pages at Layer 3 and logical inode images at Layers 4
+and 5. Because all updates of a call commit in one transaction,
+the system interface layer proves that recovery yields either
+the original or the complete updated inode image without
+unfolding physical block mappings or pending device writes.
+Group commit. To avoid synchronous I/O on every update,
+we next evolve the WAL layer to buffer completed transac-
+tions across calls and serve subsequent reads from memory.
+When the caller invokes sync or a new transaction would ex-
+ceed the WAL’s deduplicated block capacity, the WAL layer
+flushes the accumulated batch through the same commit pro-
+tocol. Because its transactional interface remains unchanged,
+upper-layer functional proofs carry over untouched while
+only the top-level durability guarantee adapts to batched
+commits.
+Crash-safety correctness theorem. We evolve the correct-
+ness theorem from §5.2 in two stages. With synchronous
+commits, we prove end-to-end crash refinement over any
+finite execution interleaving completed calls, mid-operation
+commit prefixes, crashes, and finite recovery traces: every
+reachable state refines a set of permitted healthy states from
+an abstract atomic execution, every returned update sur-
+vives crashes, and recovery tolerates repeated crashes across
+9
+Change
+Description
+∆DSL ∆C+S (×∆DSL) ∆P ∆M
+Crash safety
+Add persistent storage and
+a WAL for crash recovery.
+1,014
+3,602 (3.6×) 4,145
+9
+Group commit
+Buffer transactions and
+batch WAL flushes across
+calls.
+87
+753 (8.7×)
+936
+3
+Zero mappings
+Skip decoding all-zero
+page-mapping blocks.
+3
+6 (2.0×)
+33
+1
+Inode cursor
+Track where to resume
+free-inode allocation scans.
+9
+112 (12.4×)
+97
+1
+Directory cache Cache indexed directory
+snapshots for fast lookups.
+57
+306 (5.4×)
+130
+1
+Extents
+Replace flat page maps with
+on-demand extent leaves.
+122
+997 (8.2×) 1,550
+3
+POSIX metadata Persist inode attributes and
+add atomic setattrs.
+299
+951 (3.2×)
+807
+6
+Table 3: Evolution of VeroFS from the in-memory core.
+DSL, C+S, and P denote specifications written in the Gyres
+DSL, generated Rust code and Verus specifications (with ra-
+tios to ∆DSL),and Verus proofs,respectively,with ∆counting
+added and deleted lines relative to the previous stage. ∆M
+reports the number of modified DSL modules.
+replay and header-clear steps to restore a healthy file sys-
+tem once uninterrupted. With group commit, we adapt this
+guarantee to prefix crash consistency, proving that recovery
+yields a healthy state matching a prefix of completed updates
+and that every successful sync makes all preceding updates
+durable.
+5.4
+Performance and Feature Evolution
+After proving crash safety, we apply the remaining five evo-
+lutions in Tab.3 to improve runtime performance and POSIX
+compatibility. Three optimizations, such as caching indexed
+directory snapshots, refine internal execution without chang-
+ing a module’s abstract state or interface, so Gyres regener-
+ates and re-verifies only a single module while reusing all
+other proofs. The remaining two evolutions, such as adding
+persisted POSIX metadata, alter shared representations or
+public interfaces, so Gyres recompiles only the affected mod-
+ules bottom-up and re-checks the crash-safety theorem while
+reusing proofs of unchanged layers.
+6
+Evaluation
+6.1
+Generation and Evolution
+Workflow and models. Starting from specifications in the
+Gyres DSL, we first generate an initial in-memory implemen-
+tation of VeroFS with 64 functions. We then evolve VeroFS to
+support crash safety by adding a persistent storage backend
+and a WAL layer, expanding the system to 129 functions. Fi-
+nally, we apply six further evolution steps to reach the final
+system of 15 modules and 171 functions.
+To evaluate Gyres across language models with differ-
+ent formal-verification reasoning capabilities [58], we run
+0
+5
+10
+15
+(a)
+0
+400
+800
+1,200
+Cumulative
+tokens (M)
+DS
+Sol
+Astra
+0
+4
+8
+(b)
+0
+200
+400
+Qwen
+GLM
+Cumulative time (h)
+Initial
+Crash-safe
+Further evolution
+Figure 5: Cumulative cost of the full workflow for
+stronger models (a) and initial generation for weaker
+models (b). Crosses mark timeouts.
+the same specifications and workflow on five models: three
+stronger models—DeepSeek-V4.1-Flash [16] (DS) on Pi [51],
+and GPT-6.1-Sol [47] (Sol) and GPT-6-Astra [48] (Astra) on
+Codex [46], ordered from lower to higher capability—and
+two weaker models, GLM-5.3-Flash [74] (GLM) and Qwen-
+3.8-Flash [57] (Qwen) on Pi.
+All verification and evaluation experiments run on a Linux
+desktop with 12 CPU cores, 16 GiB of RAM and an SSD, using
+Verus 0.2026.11.02 [66] and Rust 1.99.0 [65].
+Generation correctness. As Fig. 5(a) shows, all three
+stronger models complete the entire end-to-end generation
+and evolution workflow through the final 171-function sys-
+tem. For each model, Verus verifies every generated module,
+its invariants, and the system-level correctness theorems. We
+also manually review the generated formal specifications and
+theorem statements to confirm that they faithfully reflect
+the functional behavior, module invariants, and system-level
+properties specified in the DSL without weakening or omit-
+ting requirements. Verus checks the entire generated system,
+including its end-to-end correctness theorems, in under one
+minute.
+By contrast, the two weaker models fail to complete the
+task: as Fig. 5(b) shows, both time out and exit partway
+through initial generation without producing a complete
+verified implementation. Their runs show that these time-
+outs occur because the models stall when they cannot con-
+struct valid proofs or repair verification errors from Verus
+feedback. End-to-end verified generation with Gyres there-
+fore currently requires models with strong formal-reasoning
+capabilities.
+Development effort. With Gyres, one PhD student built
+and evolved VeroFS in about three weeks, including writing
+and updating the DSL specifications, running generation and
+verification, and reviewing the generated formal specifica-
+tions. By contrast,the manually verified systems in Tab.1 take
+months to multiple person-years (e.g., roughly 18 months
+by a team for FSCQ). In lines of code, 2.6K lines in the DSL
+produce 23.9K lines of verified Rust and Verus code (about
+9×), automating all 13.4K lines of proofs.
+10
+Workflow
+Total tokens (M)
+Correctness
+DS
+Sol Astra
+DS
+Sol
+Astra
+Func
+Inv Thm Func
+Inv Thm Func
+Inv Thm
+Phase I: Initial generation (functional correctness)
+Functional 153.0 17.9
+16.3
+59/64
+3/5
+0/1
+63/64
+4/5
+0/1
+63/64
+4/5
+0/1
+Two-stage
+232.6 52.8
+20.1
+62/64
+4/5
+0/1
+63/64
+4/5
+0/1
+64/64
+5/5
+1/1
+Gyres
+94.2
+21.1
+17.1
+64/64
+5/5
+1/1
+64/64
+5/5
+1/1
+64/64
+5/5
+1/1
+Phase II: System evolution (crash safety)
+Functional 142.6 89.2
+92.8
+80/129 5/14
+0/4 115/129 7/14
+0/4 119/129 7/14
+0/4
+Two-stage 4832.0 373.0 448.1 87/129 5/14
+0/4 118/129 7/14
+0/4 121/129 9/14
+2/4
+Gyres
+912.6 211.9 165.6 129/129 14/14 4/4 129/129 14/14 4/4 129/129 14/14 4/4
+Table 4: Workflow comparison across two phases. DS,
+Sol, and Astra denote DeepSeek-V4.1-Flash, GPT-6.1-Sol, and
+GPT-6-Astra. Func, Inv, and Thm report verified functions,
+module invariants, and system-level theorems out of each
+phase total.
+6.2
+Method Comparison
+Baseline workflows. To evaluate Gyres’s co-generation
+from its DSL, we compare it against two baseline workflows
+across two representative phases from § 6.1. Phase I rep-
+resents initial generation by building the in-memory core
+for functional correctness, whereas Phase II represents sys-
+tem evolution by extending it to crash safety, the broadest
+change in evolution. The first baseline (Two-stage) follows
+the decoupled workflow in Fig.1 (II): it first generates an ex-
+ecutable Rust implementation from the specification in the
+DSL without proofs, and then runs KVerus [38], a state-of-
+the-art Verus proof-automation harness, to construct Verus
+specifications and proofs for that code. The second baseline
+(Functional) omits the DSL’s abstract states and layer abstrac-
+tions while keeping co-generation and the same operational
+and system-level correctness targets, modeling purely func-
+tional specification workflows such as SysSpec [37] under a
+stronger verification-enabled setting.
+Comparison results. Tab.4 summarizes the comparison
+results. We check each generated implementation with Verus
+and manual review to verify whether (i) each function be-
+haves as specified, (ii) each module preserves its invariants,
+and (iii) the composed system satisfies the correctness the-
+orems without omissions. Gyres is the only workflow that
+achieves complete verification across both phases and all
+three models, while using 43%–81% fewer tokens than Two-
+stage in Phase II. In Phase I, both baselines verify most indi-
+vidual functions locally, and GPT-6-Astra proves the system-
+level theorem underTwo-stage. When evolving to cross-layer
+crash safety in Phase II, however, both baselines break down,
+whereas Gyres completes full verification on every model.
+Design ablation and root-cause analysis. Inspecting the
+baseline runs reveals how three core mechanisms in Gyres
+drive both verification completeness and cost savings. First,
+comparing Functional with Gyres evaluates the impact of
+explicit proof requirements such as abstract states: with-
+out them, even a co-generation agent cannot reliably infer
+the required logical states and module invariants, failing
+every system-level theorem across all models. Second, com-
+large
+small
+xv6
+qemu
+(a) Baselines
+0.001
+0.01
+0.1
+1
+10
+100
+1000
+Time (s)
+FSCQ
+Yxv6
+DFSCQ
+ext4
+VeroFS
+large
+small
+xv6
+qemu
+(b) Evolution
+Initial
+Crash Safe
+GC
+Mapping
+Inode
+Dir Cache
+Extents
+Figure 6: Runtime performance of VeroFS against base-
+line file systems (a) and across evolution stages (b).
+large and small run mixed read and write operations on
+large and small files, xv6 compiles xv6 [43], and qemu copies
+QEMU [56] files. Lower is better. The y-axis uses a log scale.
+paring Two-stage with Gyres highlights the impact of co-
+generation: generating code before verification locks in im-
+plementation choices that are neither tuned for proving nor
+cleanly isolated across layers, forcing costly rewrites during
+verification and inflating proof complexity. On DS in Phase II,
+for example, because proving starts from code that leaves
+storage internals exposed, Two-stage lets physical-block de-
+tails leak into upper-layer inode proofs instead of reasoning
+over logical pages, requiring 4.2× the verification time and
+over 2× the solver resource count while still failing to verify
+the full system. Third, during evolution, Gyres limits code
+regeneration and proof updates to affected modules while
+reusing unchanged verified layers, avoiding system-wide re-
+work and substantially reducing both token consumption
+and verification overhead.
+6.3
+Real-World Applications
+To evaluate whether VeroFS is correct and usable in prac-
+tice, we run file-system test suites and real-world applica-
+tions on the generated implementation. On xfstests [69], a
+widely used suite for file-system functionality, VeroFS fails 36
+out of 809 tests, all because of unsupported features such as
+hard links, symbolic links, and files that exceed its maximum
+file size. On pjdfstest [52], which checks POSIX compliance,
+VeroFS fails 53 out of 238 tests, all due to unimplemented
+features. Evolving VeroFS with POSIX metadata (Tab.3) lets
+it pass 49 additional tests, showing that Gyres lets developers
+incrementally broaden POSIX compatibility while preserving
+end-to-end verification. To test crash safety and recovery, we
+also run CrashMonkey [44], which finds no bugs across all
+supported one- and two-operation tests. Finally, we run git,
+make, and gcc on VeroFS and confirm that each application
+completes and produces the expected outputs.
+6.4
+Runtime Performance
+To evaluate the runtime performance of VeroFS, we measure
+its execution time across four workloads on an SSD and com-
+pare it with four baseline file systems (Fig.6(a)): the produc-
+11
+System (Prior Verifier)
+Component
+Verified Properties
+DSL
+C+S (×DSL)
+P
+pKVM [14] (CN [55])
+Early allocator
+Returns zeroed contiguous pages within bounds, never re-allocates a
+page, and leaves other bytes unchanged.
+85
+120 (1.4×)
+33
+ARM64 KVM [12] (RefinedC [59])
+PTE encoding
+Encodes exact PTE bits, never overwrites valid entries, rejects illegal
+permissions, and ignores unused bits.
+82
+151 (1.8×)
+133
+Hyperkernel [45] (Irpy/Z3 [13])
+FD table
+Keeps exact FD and file reference counts, shares file offsets across
+aliases, and clears file slots on last close.
+149
+472 (3.2×)
+217
+NrOS [6] (Verus [31])
+Two-level page table
+Matches map, unmap, and lookup to a VA-to-PA map, tracks active
+leaves per root, and keeps mapped physical frames unique.
+147
+335 (2.3×)
+274
+Table 5: Generalizability across four OS components. DSL, C+S, and P follow Tab.3 as total source lines.
+tion file system ext4 (data=journal,async) and three veri-
+fied research file systems, FSCQ [11], Yggdrasil (Yxv6) [61],
+and DFSCQ [10]. We run each workload with a single client
+thread. Across all four workloads, VeroFS outperforms both
+FSCQ and Yxv6. Compared with DFSCQ, VeroFS performs
+comparably and runs slightly slower on some workloads be-
+cause DFSCQ implements optimizations such as log-bypass
+writes. Compared with ext4, VeroFS remains slower because
+it runs in userspace through FUSE and lacks ext4’s mature
+in-kernel optimizations.
+Next, we measure VeroFS across its evolution stages on the
+same four workloads (Fig.6(b)). Moving from the in-memory
+version to the crash-safe SSD-backed version sharply in-
+creases runtime because of synchronous logging and flush-
+ing. Subsequent optimization steps (Tab.3) steadily recover
+this overhead and improve runtime performance on their
+targeted workloads. Overall, these results show that Gyres
+lets developers evolve a verified file system for better perfor-
+mance while preserving crash safety.
+6.5
+Generalizability Across OS Components
+To evaluate whether Gyres generalizes beyond file systems,
+we select four sequential OS components originally verified
+under four distinct frameworks (Tab.5). From each compo-
+nent’s target functional properties, we write its specification
+in the Gyres DSL, generate and verify its Rust and Verus
+implementation end-to-end, and manually review the gen-
+erated formal specifications against the input specification.
+Verus verifies every module and proof with zero errors. As
+in VeroFS, code and formal specifications (C+S) contain 1.4–
+3.2× as many lines as Gyres’s specifications (DSL), while
+proofs (P) are generated and machine-checked automatically.
+Across these components, the DSL expresses varied se-
+quential functional-correctness properties: it layers state re-
+finement across rely modules,checks exact bit-level encoding,
+preserves global invariants, and proves multi-step properties
+across calls. None of the original artifacts involves concur-
+rency; in the two C cases, Rust’s borrow types enforce the
+exclusive pointer ownership previously written in sequen-
+tial separation logic, while the DSL specifies that unmodified
+memory stays intact and allocated regions do not overlap.
+Because Gyres targets safe Rust, it does not support features
+from the original systems that require unsafe code, such as
+raw-pointer ownership transfer.
+7
+Discussion
+Specification design and review. Developers still define
+intent in the Gyres DSL and inspect the generated formal
+specifications so verifier-guided revisions do not weaken re-
+quired behavior. Because Verus checks implementation and
+proof bodies, Gyres blocks proof escapes and undeclared
+assumptions, and theorem-level composition exposes incon-
+sistent intermediate interfaces, human review focuses pri-
+marily on confirming that state models, invariants, external
+assumptions, and top-level specifications match the DSL. Fu-
+ture work can further reduce this review effort by formaliz-
+ing more of the DSL semantics or automating faithfulness
+checks [22].
+Towards high-performance and concurrent systems.
+VeroFS currently runs single-threaded in userspace over
+FUSE and omits optimizations such as log-bypass writes
+or fine-grained locking that raise proof complexity, limiting
+its performance and scalability. More broadly, Gyres tar-
+gets sequential functional correctness and crash safety in
+safe Rust, and does not yet support concurrent correctness,
+liveness, or unsafe low-level code. Future work can extend
+the DSL so developers track shared-state access with ghost
+permissions [32] and specify linearization points for concur-
+rent operations [25,76]. It can also support liveness proofs
+showing that each operation eventually completes under fair
+scheduling [77].
+8
+Related Work
+LLM-generated systems. Recent LLM agents can construct
+complete system software, including C compilers [4], op-
+erating systems [60], analytical databases [68], and model-
+serving engines [29]. Specification-driven frameworks such
+as SysSpec [37] and SpecDB [39] further use structured spec-
+ifications to build file systems and customized databases.
+However, these systems provide no formal correctness guar-
+antees, whereas Gyres produces a formally verified system.
+LLM-assisted verification. Beyond the system-level work-
+flows, other work focuses on individual functions, modules,
+12
+or standalone programs. One line infers specifications or
+generates and repairs proofs for existing functions and data-
+structure modules [34,42,64,72], while another co-generates
+code and proofs in a verification loop for standalone pro-
+grams and benchmarks [2,7,21,63,73]. In contrast, Gyres
+generates and continuously evolves an entire verified system
+from its structured DSL.
+Correct-by-construction program synthesis. This ap-
+proach relies on formal languages and derivation rules to
+guarantee that synthesized code meets its specification, us-
+ing constrained search [49,53], deductive synthesis [54,67],
+or explicit refinement [17,62]. For file systems, Cogent [3]
+verifies translation from a restricted language, yet still re-
+quires manual implementation and proofs. Instead, Gyres
+automates code and proof generation, reducing manual effort
+while retaining machine-checked guarantees.
+9
+Conclusion
+This paper presents Gyres, a framework for generative ver-
+ified systems that co-generates code, formal specifications,
+and proofs from its DSL. Our case study with VeroFS shows
+that Gyres can build and evolve a file system verified for func-
+tional correctness and crash safety with substantially less
+manual effort. More broadly, proving a system as it is built
+points to a future where formal verification moves from a
+costly afterthought to a routine part of systems engineering.
+References
+[1] Shubham Agarwal, Alexander Krentsel, Shu Liu, Mert
+Cemri, Audrey Cheng, Rui Meng, Tomas Pfister, Chun-
+Liang Li, Sylvia Ratnasamy, Aditya Parameswaran,
+et al. Inductive deductive synthesis: Enabling ai to
+generate formally verified systems.
+arXiv preprint
+arXiv:2605.23109, 2026.
+[2] Pranjal Aggarwal, Bryan Parno, and Sean Welleck. Al-
+phaverus: Bootstrapping formally verified code gener-
+ation through self-improving translation and treefine-
+ment. arXiv preprint arXiv:2412.06176, 2024.
+[3] Sidney Amani, Alex Hixon, Zilin Chen, Christine
+Rizkallah, Peter Chubb, Liam O’Connor, Joel Beeren,
+Yutaka Nagashima, Japheth Lim, Thomas Sewell, Joseph
+Tuong, Gabriele Keller, Toby Murray, Gerwin Klein, and
+Gernot Heiser. Cogent: Verifying high-assurance file
+system implementations. In Proceedings of the Twenty-
+First International Conference on Architectural Support
+for Programming Languages and Operating Systems, AS-
+PLOS ’16, page 175–188, New York, NY, USA, 2016. As-
+sociation for Computing Machinery.
+[4] Anthropic. Building a c compiler with a team of parallel
+claudes.
+https://www.anthropic.com/research/
+building-c-compiler, 2026.
+[5] Anthropic. Llms are making formal software verifi-
+cation feasible at a much larger scale. https://www.
+anthropic.com/research/formal-verification,
+2026.
+[6] Ankit Bhardwaj, Chinmay Kulkarni, Reto Achermann,
+Irina Calciu, Sanidhya Kashyap, Ryan Stutsman, Amy
+Tai, and Gerd Zellweger. NrOS: Effective replication
+and sharing in an operating system. In 15th USENIX
+Symposium on Operating Systems Design and Implemen-
+tation (OSDI 21), pages 295–312. USENIX Association,
+July 2021.
+[7] Sergiu Bursuc, Theodore Ehrenborg, Shaowei Lin,
+Lacramioara Astefanoaei, Ionel Emilian Chiosa, Jure
+Kukovec, Alok Singh, Oliver Butterley, Adem Bizid,
+Quinn Dougherty, et al. A benchmark for vericoding:
+formally verified program synthesis. arXiv preprint
+arXiv:2509.22908, 2025.
+[8] Tej Chajed, Joseph Tassarotti, Mark Theng, Ralf Jung,
+M. Frans Kaashoek, and Nickolai Zeldovich. Gojournal:
+a verified, concurrent, crash-safe journaling system. In
+15th USENIX Symposium on Operating Systems Design
+and Implementation (OSDI 21), pages 423–439. USENIX
+Association, July 2021.
+[9] Tej Chajed, Joseph Tassarotti, Mark Theng, M. Frans
+Kaashoek, and Nickolai Zeldovich.
+Verifying the
+DaisyNFS concurrent and crash-safe file system with
+sequential reasoning. In 16th USENIX Symposium on
+Operating Systems Design and Implementation (OSDI
+22), pages 447–463, Carlsbad, CA, July 2022. USENIX
+Association.
+[10] Haogang Chen, Tej Chajed, Alex Konradi, Stephanie
+Wang, Atalay İleri, Adam Chlipala, M. Frans Kaashoek,
+and Nickolai Zeldovich. Verifying a high-performance
+crash-safe file system using a tree specification. In
+Proceedings of the 26th Symposium on Operating Systems
+Principles, SOSP ’17, page 270–286, New York, NY, USA,
+2017. Association for Computing Machinery.
+[11] Haogang Chen, Daniel Ziegler, Tej Chajed, Adam Chli-
+pala, M. Frans Kaashoek, and Nickolai Zeldovich. Using
+crash hoare logic for certifying the fscq file system. In
+Proceedings of the 25th Symposium on Operating Systems
+Principles, SOSP ’15, page 18–37, New York, NY, USA,
+2015. Association for Computing Machinery.
+[12] Christoffer Dall and Jason Nieh. KVM/ARM: The de-
+sign and implementation of the Linux ARM hypervisor.
+In Proceedings of the 19th International Conference on
+13
+Architectural Support for Programming Languages and
+Operating Systems, ASPLOS ’14, pages 333–348, New
+York, NY, USA, 2014. Association for Computing Ma-
+chinery.
+[13] Leonardo De Moura and Nikolaj Bjørner. Z3: An ef-
+ficient SMT solver. In Proceedings of the Theory and
+Practice of Software, 14th International Conference on
+Tools and Algorithms for the Construction and Analysis
+of Systems, TACAS’08/ETAPS’08, pages 337–340, Berlin,
+Heidelberg, 2008. Springer-Verlag.
+[14] Will Deacon. Virtualisation for the masses: Exposing
+KVM on Android. https://mirrors.edge.kernel.
+org/pub/linux/kernel/people/will/slides/
+kvmforum-2020-edited.pdf, 2020.
+[15] Google DeepMind.
+Introducing alphaproof code:
+a
+breakthrough in
+verifying
+complex software
+at
+depth.
+https://deepmind.google/blog/
+introducing-alphaproof-code/, 2026.
+[16] DeepSeek. DeepSeek-V4.1-Flash: Smarter, faster, more
+efficient. https://api-docs.deepseek.com/news/
+news260910/, 2026.
+[17] Benjamin Delaware, Clément Pit-Claudel, Jason Gross,
+and Adam Chlipala. Fiat: Deductive synthesis of ab-
+stract data types in a proof assistant. In Proceedings of
+the 42nd Annual ACM SIGPLAN-SIGACT Symposium on
+Principles of Programming Languages, POPL ’15, page
+689–700,New York,NY,USA,2015. Association forCom-
+puting Machinery.
+[18] Xinyu Feng. Local rely-guarantee reasoning. SIGPLAN
+Not., 44(1):315–327, January 2009.
+[19] Andrew Ferraiuolo, Andrew Baumann, Chris Haw-
+blitzel, and Bryan Parno. Komodo: Using verification to
+disentangle secure-enclave hardware from software. In
+Proceedings of the 26th Symposium on Operating Systems
+Principles, SOSP ’17, page 287–305, New York, NY, USA,
+2017. Association for Computing Machinery.
+[20] Pedro Fonseca, Kaiyuan Zhang, Xi Wang, and Arvind
+Krishnamurthy. An empirical study on the correctness
+of formally verified distributed systems. In Proceedings
+of the Twelfth European Conference on Computer Systems,
+EuroSys ’17, page 328–343, New York, NY, USA, 2017.
+Association for Computing Machinery.
+[21] Fabian Gloeckle, Mantas Baksys, Darius Feher, Kunhao
+Zheng, Amaury Hayat, Sean B Holden, Gabriel Syn-
+naeve, and Peter O’Hearn. Wybecoder: Verified imper-
+ative code generation. arXiv preprint arXiv:2603.29088,
+2026.
+[22] Eli Goldweber, Weixin Yu, Seyed Armin Vakil Ghahani,
+and Manos Kapritsos. IronSpec: Increasing the reliabil-
+ity of formal specifications. In 18th USENIX Symposium
+on Operating Systems Design and Implementation (OSDI
+24), pages 875–891, Santa Clara, CA, July 2024. USENIX
+Association.
+[23] Travis Hance, Andrea Lattuada, Chris Hawblitzel, Jon
+Howell,Rob Johnson,and Bryan Parno. Storage systems
+are distributed systems (so verify them that Way!). In
+14th USENIX Symposium on Operating Systems Design
+and Implementation (OSDI 20), pages 99–115. USENIX
+Association, November 2020.
+[24] Chris Hawblitzel, Jon Howell, Manos Kapritsos, Jacob R.
+Lorch, Bryan Parno, Michael L. Roberts, Srinath Setty,
+and Brian Zill. Ironfleet: proving practical distributed
+systems correct. In Proceedings of the 25th Symposium
+on Operating Systems Principles, SOSP ’15, page 1–17,
+New York, NY, USA, 2015. Association for Computing
+Machinery.
+[25] Maurice P. Herlihy and Jeannette M. Wing. Lineariz-
+ability: a correctness condition for concurrent objects.
+ACM Trans. Program. Lang. Syst., 12(3):463–492, July
+1990.
+[26] C. A. R. Hoare. An axiomatic basis for computer pro-
+gramming. Commun. ACM, 12(10):576–580, October
+1969.
+[27] Atalay Ileri,Tej Chajed,Adam Chlipala,Frans Kaashoek,
+and Nickolai Zeldovich. Proving confidentiality in a file
+system using DiskSec. In 13th USENIX Symposium on
+Operating Systems Design and Implementation (OSDI 18),
+pages 323–338, Carlsbad, CA, October 2018. USENIX
+Association.
+[28] M Frans Kaashoek and Nickolai Zeldovich. Extending
+concurrent separation logic to the hardware level to
+verify the xv6 os kernel on risc-v with ai agents. arXiv
+preprint arXiv:2609.04043, 2026.
+[29] Keisuke Kamahori, Shihang Li, Simon Peter, and Baris
+Kasikci. Vibeserve: Can ai agents build bespoke llm
+serving systems? arXiv preprint arXiv:2605.06068, 2026.
+[30] Gerwin Klein, Kevin Elphinstone, Gernot Heiser, June
+Andronick, David Cock, Philip Derrin, Dhammika Elka-
+duwe, Kai Engelhardt, Rafal Kolanski, Michael Norrish,
+Thomas Sewell, Harvey Tuch, and Simon Winwood.
+sel4: formal verification of an os kernel. In Proceedings
+of the ACM SIGOPS 22nd Symposium on Operating Sys-
+tems Principles, SOSP ’09, page 207–220, New York, NY,
+USA, 2009. Association for Computing Machinery.
+14
+[31] Andrea Lattuada, Travis Hance, Jay Bosamiya, Matthias
+Brun,Chanhee Cho,Hayley LeBlanc,Pranav Srinivasan,
+Reto Achermann, Tej Chajed, Chris Hawblitzel, Jon
+Howell, Jacob R. Lorch, Oded Padon, and Bryan Parno.
+Verus: A practical foundation for systems verification.
+In Proceedings of the ACM SIGOPS 30th Symposium on
+Operating Systems Principles, SOSP ’24, page 438–454,
+New York, NY, USA, 2024. Association for Computing
+Machinery.
+[32] Andrea Lattuada, Travis Hance, Chanhee Cho, Matthias
+Brun, Isitha Subasinghe, Yi Zhou, Jon Howell, Bryan
+Parno, and Chris Hawblitzel.
+Verus: Verifying rust
+programs using linear ghost types. Proc. ACM Program.
+Lang., 7(OOPSLA1), April 2023.
+[33] K Rustan M Leino. Dafny: An automatic program veri-
+fier for functional correctness. In International confer-
+ence on logic for programming artificial intelligence and
+reasoning, pages 348–370. Springer, 2010.
+[34] Shangyu Li, Juyong Jiang, Tiancheng Zhao, and Jiasi
+Shen. Osvbench: Benchmarking llms on specification
+generation tasks for operating system verification. In
+Proceedings of the AAAI Conference on Artificial Intelli-
+gence, volume 40, pages 31698–31707, 2026.
+[35] Zenan Li, Ziran Yang, Peiyang Song, Zhaoyu Li, and
+Kaiyu Yang.
+P3: Joint program-and-proof plan-
+ning for verified code generation.
+arXiv preprint
+arXiv:2608.09277, 2026.
+[36] Hongjin Liang, Xinyu Feng, and Ming Fu.
+A rely-
+guarantee-based simulation for verifying concurrent
+program transformations. In Proceedings of the 39th An-
+nual ACM SIGPLAN-SIGACT Symposium on Principles
+of Programming Languages, POPL ’12, page 455–468,
+New York, NY, USA, 2012. Association for Computing
+Machinery.
+[37] Qingyuan Liu, Mo Zou, Hengbin Zhang, Dong Du, Yu-
+bin Xia, and Haibo Chen. Sharpen the spec, cut the
+code: A case for generative file system with SYSSPEC.
+In 24th USENIX Conference on File and Storage Technolo-
+gies (FAST 26),pages 291–311,Santa Clara,CA,February
+2026. USENIX Association.
+[38] Yuwei Liu, Xinyi Wan, Yanhao Wang, Minghua Wang,
+Lin Huang, and Tao Wei. Kverus: Scalable and resilient
+formal verification proof generation for rust code. In
+Proceedings of the 41st IEEE/ACM International Confer-
+ence on Automated Software Engineering, ASE ’26, page
+4139–4151, New York, NY, USA, 2026. Association for
+Computing Machinery.
+[39] Yunkai Lou, Longbin Lai, Shunyang Li, Zhengping Qian,
+and Ying Zhang. Specdb: Llm-generated customized
+databases via feature-oriented decomposition. arXiv
+preprint arXiv:2605.31097, 2026.
+[40] Lanyue Lu, Andrea C. Arpaci-Dusseau, Remzi H.
+Arpaci-Dusseau, and Shan Lu. A study of linux file
+system evolution. In 11th USENIX Conference on File
+and Storage Technologies (FAST 13), pages 31–44, San
+Jose, CA, February 2013. USENIX Association.
+[41] Nancy Lynch and Frits Vaandrager. Forward and back-
+ward simulations. Inf. Comput., 128(1):1–25, July 1996.
+[42] Lezhi Ma, Shangqing Liu, Yi Li, Xiaofei Xie, and Lei
+Bu. Specgen: Automated generation of formal program
+specifications via large language models. In Proceed-
+ings of the IEEE/ACM 47th International Conference on
+Software Engineering, ICSE ’25, page 16–28. IEEE Press,
+2025.
+[43] MIT Parallel and Distributed Operating Systems Group.
+xv6 for RISC-V.
+https://github.com/mit-pdos/
+xv6-riscv.
+[44] Jayashree Mohan, Ashlie Martinez, Soujanya Ponna-
+palli, Pandian Raju, and Vijay Chidambaram. Finding
+Crash-Consistency bugs with bounded Black-Box crash
+testing. In 13th USENIX Symposium on Operating Sys-
+tems Design and Implementation (OSDI 18), pages 33–50,
+Carlsbad, CA, October 2018. USENIX Association.
+[45] Luke Nelson, Helgi Sigurbjarnarson, Kaiyuan Zhang,
+Dylan Johnson, James Bornholt, Emina Torlak, and
+Xi Wang. Hyperkernel: Push-button verification of
+an os kernel. In Proceedings of the 26th Symposium on
+Operating Systems Principles, SOSP ’17, page 252–269,
+New York, NY, USA, 2017. Association for Computing
+Machinery.
+[46] OpenAI. Codex CLI. https://github.com/openai/
+codex.
+[47] OpenAI. GPT-6.1 Sol model. https://developers.
+openai.com/api/docs/models/gpt-6.1-sol.
+[48] OpenAI. GPT-6 Astra: A new generation of intelligence.
+https://openai.com/index/gpt-6-astra/, 2026.
+[49] Saswat
+Padhi,
+Elizabeth
+Polgreen,
+Mukund
+Raghothaman, Andrew
+Reynolds, and
+Abhishek
+Udupa. The sygus language standard version 2.1. arXiv
+preprint arXiv:2312.06001, 2023.
+[50] Matthew Parkinson and Gavin Bierman. Separation
+logic and abstraction. In Proceedings of the 32nd ACM
+SIGPLAN-SIGACT Symposium on Principles of Program-
+ming Languages, POPL ’05, page 247–258, New York,
+NY, USA, 2005. Association for Computing Machinery.
+15
+[51] Pi contributors. Pi coding agent. https://pi.dev/.
+[52] pjdfstest contributors. pjdfstest: A file system test suite.
+https://github.com/pjd/pjdfstest.
+[53] Nadia Polikarpova, Ivan Kuraj, and Armando Solar-
+Lezama. Program synthesis from polymorphic refine-
+ment types. In Proceedings of the 37th ACM SIGPLAN
+Conference on Programming Language Design and Im-
+plementation, PLDI ’16, page 522–538, New York, NY,
+USA, 2016. Association for Computing Machinery.
+[54] Nadia Polikarpova and Ilya Sergey. Structuring the
+synthesis of heap-manipulating programs. Proc. ACM
+Program. Lang., 3(POPL), January 2019.
+[55] Christopher Pulte, Dhruv C. Makwana, Thomas Sewell,
+Kayvan Memarian, Peter Sewell, and Neel Krish-
+naswami.
+CN: Verifying systems C code with
+separation-logic refinement types. Proc. ACM Program.
+Lang., 7(POPL), January 2023.
+[56] QEMU Project. QEMU: A generic and open source
+machine emulator and virtualizer. https://www.qemu.
+org/.
+[57] QwenCloud.
+Qwen3.8-Flash model documenta-
+tion.
+https://docs.qwencloud.com/models/
+qwen3-8-flash.
+[58] Reasonable. Verus proof index. https://reasonable.
+io/benchmarks/verus-proof-index/, 2026.
+[59] Michael Sammler, Rodolphe Lepigre, Robbert Krebbers,
+Kayvan Memarian, Derek Dreyer, and Deepak Garg.
+RefinedC: Automating the foundational verification of
+C code with refined ownership types. In Proceedings of
+the 42nd ACM SIGPLAN International Conference on Pro-
+gramming Language Design and Implementation, PLDI
+2021, pages 158–174, New York, NY, USA, 2021. Associ-
+ation for Computing Machinery.
+[60] Kaan Senol.
+A completely vibecoded operating
+system targeting aarch64.
+https://github.com/
+kaansenol5/vibeos, 2026.
+[61] Helgi Sigurbjarnarson, James Bornholt, Emina Torlak,
+and Xi Wang. Push-button verification of file systems
+via crash refinement. In Proceedings of the 12th USENIX
+Conference on Operating Systems Design and Implemen-
+tation, OSDI’16, page 1–16, USA, 2016. USENIX Associ-
+ation.
+[62] Yellamraju V Srinivas and Richard Jüllig. Specware: For-
+mal support for composing software. In International
+Conference on Mathematics of Program Construction,
+pages 399–422. Springer, 1995.
+[63] Chuyue Sun, Ying Sheng, Oded Padon, and Clark Bar-
+rett. Clover: Closed-loop verifiable code generation.
+In Guy Avni, Mirco Giacobbe, Taylor T. Johnson, Guy
+Katz, Anna Lukina, Nina Narodytska, and Christian
+Schilling, editors, AI Verification, pages 134–155, Cham,
+2024. Springer Nature Switzerland.
+[64] Chuyue Sun, Yican Sun, Daneshvar Amrollahi, Ethan
+Zhang, Shuvendu Lahiri, Shan Lu, David Dill, and Clark
+Barrett. Veristruct: Ai-assisted automated verification
+of data-structure modules in verus. In Tools and Algo-
+rithms for the Construction and Analysis of Systems: 32nd
+International Conference, TACAS 2026, Held as Part of the
+International Joint Conferences on Theory and Practice
+of Software, ETAPS 2026, Turin, Italy, April 11–16, 2026,
+Proceedings, Part II, page 109–128, Berlin, Heidelberg,
+2026. Springer-Verlag.
+[65] The Rust Release Team.
+Announcing Rust 1.99.0.
+https://blog.rust-lang.org/2026/10/01/
+Rust-1.99.0/, 2026.
+[66] Verus contributors. Verus release 0.2026.11.02.8bf68ee.
+https://github.com/verus-lang/verus/
+releases/tag/release%2F0.2026.11.02.
+8bf68ee, 2026.
+[67] Yasunari Watanabe, Kiran Gopinathan, George Pîrlea,
+Nadia Polikarpova, and Ilya Sergey.
+Certifying the
+synthesis of heap-manipulating programs. Proc. ACM
+Program. Lang., 5(ICFP), August 2021.
+[68] Johannes Wehrstein, Timo Eckmann, Matthias Jasny,
+and Carsten Binnig.
+Bespoke olap: Synthesizing
+workload-specific one-size-fits-one database engines.
+Proc. VLDB Endow., 19(11):3759–3771, September 2026.
+[69] xfstests contributors. xfstests: A regression test suite for
+Linux file systems. https://git.kernel.org/pub/
+scm/fs/xfs/xfstests-dev.git/.
+[70] Chenyuan Yang, Xuheng Li, Md Rakib Hossain Misu,
+Jianan Yao,Weidong Cui,Yeyun Gong,Chris Hawblitzel,
+Shuvendu Lahiri, Jacob R. Lorch, Shuai Lu, Fan Yang,
+Ziqiao Zhou, and Shan Lu. Autoverus: Automated proof
+generation for rust code. Proc. ACM Program. Lang.,
+9(OOPSLA2), October 2025.
+[71] Chenyuan Yang, Natalie Neamtu, Chris Hawblitzel, Ja-
+cob R Lorch, and Shan Lu. Verusage: A study of agent-
+based verification for rust systems.
+arXiv preprint
+arXiv:2512.18436, 2025.
+[72] Jun Yang, Yuechun Sun, Yi Wu, Rodrigo Caridad, Yong-
+wei Yuan, Jianan Yao, Shan Lu, and Kexin Pei. Exverus:
+Verus proof repair via counterexample reasoning. arXiv
+preprint arXiv:2603.25810, 2026.
+16
+[73] Zhe Ye, Zhengxu Yan, Jingxuan He, Timothe Kasriel,
+Kaiyu Yang, and Dawn Song. Verina: Benchmarking
+verifiable code generation. In International Conference
+on Learning Representations, volume 2026, pages 38933–
+38972, 2026.
+[74] Z.ai. GLM-5.3-Flash: Frontier intelligence, flash cost.
+https://z.ai/blog/glm-5.3-flash, 2026.
+[75] Junyang Zhang, Xiangcan Xu, Yonghao Zou, Zhe
+Tang, Xinyi Wan, Kang Hu, Siyuan Wang, Wenbo Xu,
+Di Wang, Hao Chen, Lin Huang, Shoumeng Yan, Yuval
+Tamir, Yingwei Luo, Xiaolin Wang, Huashan Yu, Zhen-
+lin Wang, Hongliang Tian, and Diyu Zhou. Cortenmm:
+Efficient memory management with strong correctness
+guarantees. In Proceedings of the ACM SIGOPS 31st Sym-
+posium on Operating Systems Principles, SOSP ’25, page
+1082–1098, New York, NY, USA, 2025. Association for
+Computing Machinery.
+[76] Mo Zou, Haoran Ding, Dong Du, Ming Fu, Ronghui
+Gu, and Haibo Chen. Using concurrent relational logic
+with helpers for verifying the atomfs file system. In
+Proceedings of the 27th ACM Symposium on Operating
+Systems Principles, SOSP ’19, page 259–274, New York,
+NY, USA, 2019. Association for Computing Machinery.
+[77] Mo Zou, Dong Du, Mingkai Dong, and Haibo Chen. Us-
+ing dynamically layered definite releases for verifying
+the RefFS file system. In 18th USENIX Symposium on
+Operating Systems Design and Implementation (OSDI
+24), pages 629–648, Santa Clara, CA, July 2024. USENIX
+Association.
+17
+
