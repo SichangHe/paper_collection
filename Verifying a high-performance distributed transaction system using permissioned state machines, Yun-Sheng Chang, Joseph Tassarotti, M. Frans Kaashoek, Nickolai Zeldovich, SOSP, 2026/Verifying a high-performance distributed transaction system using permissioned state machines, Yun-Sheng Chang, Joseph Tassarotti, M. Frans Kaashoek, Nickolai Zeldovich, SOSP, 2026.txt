@@ -1,0 +1,2910 @@
+Verifying a high-performance distributed transaction system
+using permissioned state machines
+Yun-Sheng Chang, Joseph Tassarotti,† M. Frans Kaashoek, and Nickolai Zeldovich
+MIT CSAIL
+† New York University
+Abstract
+Tulip is a high-performance distributed transaction system
+that uses sharding for scalability, replication within each
+shard for fault tolerance, and TAPIR-style inconsistent repli-
+cation for high performance. Tulip comes with a machine-
+checked proof of correctness showing that its implementa-
+tion meets a simple specification identical to a local strictly
+serializable transaction system, abstracting away implemen-
+tation details such as crash recovery, multi-versioning, repli-
+cation, sharding, and coordinator recovery.
+The contribution of this paper is the permissioned state
+machine (PSM) approach, which extends TLA-style protocol
+reasoning with ideas from concurrent separation logic. PSM
+enables the developer to specify and verify complex pro-
+tocols, such as Tulip, by breaking them down into smaller
+modules. PSM makes all dependencies between modules
+explicit using permissions, which limits the ways these mod-
+ules can interact, and thereby reduces proof effort.
+The prototype of Tulip consists of 3,956 lines of Go code,
+achieving performance competitive with that of TAPIR.
+Tulip’s proof is decomposed into 10 types of modules; the
+majority of logical proof steps (“actions”) involve just one
+module, demonstrating that PSM enables local reasoning.
+1
+Introduction
+A common approach to formally verify the correctness of a
+distributed system implementation is to specify the protocol
+as a state machine, in the style of TLA+. This specification
+consists of the protocol’s abstract state variables, an initial
+state assigning values to those variables, and a step function
+that describes legal transitions from one abstract state to an-
+other. For example, IronFleet [6] shows how this approach
+can be used to verify distributed system implementations
+written in Dafny. The core proof of protocol correctness
+with this approach rests on proving invariants about the sys-
+tem’s abstract state. After the developer formulates a precise
+Permission to make digital or hard copies of part or all of this work for
+personal or classroom use is granted without fee provided that copies
+are not made or distributed for profit or commercial advantage and that
+copies bear this notice and the full citation on the first page. Copyrights for
+third-party components of this work must be honored. For all other uses,
+contact the owner/author.
+Copyright is held by the owner/author(s).
+SOSP ’26, September 29–October 2, 2026, Prague, Czech Republic
+ACM ISBN 979-8-4007-2585-2/26/09.
+http://dx.doi.org/10.1145/3830418.3843873
+invariant, they must prove that every legal step preserves
+this invariant.
+This paper’s goal is to scale up this approach to verify
+complex distributed systems, with the driving example be-
+ing Tulip, a high-performance sharded replicated transac-
+tion system that uses inconsistent replication in the style of
+TAPIR [31]. A key challenge in verifying a complex protocol
+using the state-machine approach is that the state and in-
+variants are global, even if the protocol itself is composed of
+largely independent sub-protocols, which makes it difficult
+for the developer to verify the sub-protocols in isolation. For
+example, Multi-Paxos is a sub-protocol used by Tulip for
+executing consistent operations across a group of replicas.
+In a state-machine specification, the invariants of both Tulip
+and Multi-Paxos refer to the shared variable representing the
+list of pending operations, which were submitted by Tulip
+and are now waiting for Multi-Paxos to linearize them. This
+means that, when either Tulip or Multi-Paxos updates this
+variable, all of these invariants might be affected, and the de-
+veloper must prove that the invariant is preserved by every
+such update. The same modularity issue arises inside the
+Multi-Paxos library as well, where proposers and acceptors
+share the variables representing proposals and votes.
+This paper presents the permissioned state machine (PSM)
+approach for making state-machine reasoning about dis-
+tributed systems more modular. The contribution of PSM
+lies in adopting ideas from concurrent separation logic (CSL)
+to reason about shared state in TLA-style state machine spec-
+ifications: instead of allowing every invariant to refer to the
+entire abstract state (such as the shared variables described
+in the above paragraph), PSM requires each invariant to ex-
+plicitly declare what part of the shared state it depends on
+(called a permission). For example, the invariant of the Multi-
+Paxos library depends on a prefix of the pending operations;
+the invariant of the Paxos proposer depends on a prefix of
+the votes; and the invariant of the Paxos acceptor depends
+on specific proposal numbers, rather than all of the propos-
+als. This, in turn, allows updating the shared state in a way
+that does not violate the invariants of other modules. For
+instance, Tulip can append a new pending operation without
+breaking the current invariant of Multi-Paxos (since it only
+depends on a prefix), and a Paxos acceptor can issue a new
+vote without invalidating the proposer’s invariant (which
+depends only on a prefix of the votes).
+A second advantage of PSM is that it provides a modu-
+lar approach to verifying a concurrent implementation of
+a distributed system. Proving the correctness of an imple-
+mentation requires establishing a correspondence between
+implementation state, such as the contents of memory, and
+the protocol state. In the presence of concurrent operations,
+this correspondence can be complicated, because the imple-
+mentation state has partial updates for many in-progress
+operations, but the protocol state typically performs atomic
+execution of protocol steps, one at a time. PSM’s use of CSL
+enables developers to state this correspondence in a modular
+fashion. For example, in a key-value store, the developer
+can relate the implementation state owned by a given thread
+(such as a particular key currently locked by that thread) to
+the corresponding protocol state (such as the logical value
+of that key) in the proof of that thread, without having to
+mention the other threads or other keys (it will be up to other
+threads and invariants to establish their correspondence).
+To demonstrate the PSM approach, we developed and ver-
+ified Tulip, a transactional storage system that implements
+sharding, replication, crash recovery, multi-versioning, and
+coordinator recovery, using ideas similar to those in Span-
+ner [5], TAPIR [31], and other state-of-the-art systems. Tulip
+implements inconsistent replication (IR), in the style of
+TAPIR, which cuts across the replicated-state-machine ab-
+straction, but allows Tulip to commit in one network round-
+trip, with Tulip clients directly contacting all servers in each
+replica group. Inconsistent replication further complicates
+crash recovery: since there is no consistent snapshot of cor-
+rect replica state, IR requires replicas to follow a complex
+protocol to obtain the correct state after recovery. The key
+novelty of Tulip is that it comes with a machine-checked
+proof of correctness for its executable implementation, as
+written in Go, including crash recovery. Our verification
+evaluation reports on how PSM allowed us to decompose the
+specs and proofs of Tulip into smaller components with only
+the necessary dependencies between them. Tulip is the first
+verified distributed transaction system implementation, and
+no other verified distributed system implementations match
+Tulip’s level of complexity, both in terms of its protocol-level
+features (inconsistent replication, Multi-Paxos replication,
+sharding, transactions) as well as its implementation features
+(crash recovery, concurrency, network failures, timestamps,
+multi-versioning).
+The Tulip implementation consists of ∼4,000 lines of Go
+code, including multi-version concurrency control, crash-
+safe on-disk storage, Paxos replication, RPC handling, co-
+ordinator recovery, and a client library for writing trans-
+actional applications. The client library provides a simple
+specification to the application—any code running in a Tulip
+transaction will execute with strict serializability—which is
+the same specification that has been previously proven for a
+single-node MVCC-based database [4]. We used Goose [3],
+Perennial [2], and Grove [25] to formally verify that Tulip
+meets this specification; the proof consists of ∼42,000 lines of
+Rocq code developed with the Iris Proof Mode (IPM) [10, 12].
+The proof is about 11× the number of lines of executable
+code, which is comparable to verified distributed systems
+that have strong layering [25]; this shows that the PSM ap-
+proach makes it possible to verify sophisticated distributed
+transaction systems, such as Tulip, without an explosion in
+the proof effort.
+To summarize, the contributions of this paper are:
+• The PSM approach for combining concurrent separation
+logic ideas with state-machine reasoning, which enables
+modular decomposition of the proofs of complex dis-
+tributed systems.
+• Case studies of using the PSM approach to verify dis-
+tributed system implementations in a modular fashion,
+including the single-decree Paxos protocol, which we use
+as a running example, and the Tulip distributed transac-
+tional storage system.
+• A detailed analysis of the benefit of PSM in verifying
+Tulip, including a breakdown of Tulip’s components and
+the dependencies between them as captured by PSM.
+• A performance evaluation of Tulip demonstrating that
+it is competitive with TAPIR and implements the same
+sophisticated optimizations (but formally verified).
+One of the limitations of Tulip is that its specification does
+not capture liveness: Tulip’s proof does not guarantee that,
+for example, all transactions will eventually either commit or
+abort. Like TAPIR, Tulip does not support reconfiguration.
+2
+Related work
+To the best of our knowledge, PSM is the first to integrate
+the idea of permissions, from concurrent separation logic,
+into TLA-style protocol reasoning.
+Verification. TLA+ has been widely used to verify proto-
+cols, including Paxos [14] and TAPIR [30]. PSM combines
+CSL’s techniques for modular verification with TLA-style
+protocol proofs. This allows developers to precisely capture
+the dependencies between sub-protocols in a complex sys-
+tem such as Tulip, and then verify these sub-protocols largely
+independently of one another, which makes it possible to
+scale verification to sophisticated protocols. PSM further
+connects protocol-level proofs to proofs of concurrent code.
+This ensures the absence of implementation bugs, such as the
+timestamp inversion bug that was present in TAPIR despite
+its TLA+ proof [18].
+CSL is widely used for verifying concurrent software,
+and has been used to verify concurrent distributed sys-
+tems [13, 25]. However, the challenge in applying CSL di-
+rectly to a complex system like Tulip is the lack of structure.
+Going directly from code to Hoare-triple specifications, as is
+normally done with CSL, means constantly mixing reasoning
+about protocol correctness with reasoning about implemen-
+tation details. PSM separates protocol-level reasoning from
+code-level reasoning, but retains CSL’s benefits in supporting
+reasoning about fine-grained implementation concurrency.
+Variables Proposals, Votes
+EqLatest (𝑛, 𝑣, 𝑚) ≜
+∃𝑄∈Quorum, 𝑐∈−1 .. (𝑛−1).
+∧∀𝑑∈(𝑐+ 1) .. (𝑛−1), 𝑎∈𝑄. 𝑚[𝑎][𝑑] = None
+∧(𝑐≠−1) ⟹∃𝑎∈𝑄. 𝑚[𝑎][𝑐] = Some (𝑣)
+Inv2a† ≜∀⟨𝑛, 𝑣⟩∈Proposals. EqLatest (𝑛, 𝑣, Votes)
+C1
+C2
+Inv2b† ≜∀𝑎, 𝑛, 𝑣. Votes [𝑎][𝑛] = Some (𝑣) ⟹⟨𝑛, 𝑣⟩∈Proposals
+Action2a†(𝑛, 𝑣) ≜
+∧EqLatest (𝑛, 𝑣, Votes)
+∧𝑛∉dom (Proposals)
+∧Proposals ′ = Proposals ∪{⟨𝑛, 𝑣⟩}
+E1
+E2
+A1
+Action2b†(𝑎, 𝑛, 𝑣) ≜
+∧len (Votes [𝑎]) ≤𝑛
+∧⟨𝑛, 𝑣⟩∈Proposals
+∧Votes ′ = [Votes except ![𝑎] = extend (Votes [𝑎], 𝑛, 𝑣)]
+E3
+E4
+A2
+PaxosMach
+Figure 1: A monolithic Paxos state-machine specification adapted from
+Lamport written in a TLA-like language. Proposals and Votes are global state
+variables. This partial specification shows two safety invariants and two
+actions in Paxos. The function extend (𝑙, 𝑛, 𝑣) fills the list 𝑙with None up to
+index 𝑛, then appends Some (𝑣) at index 𝑛. The expression [𝑚except ![𝑖] = 𝑣]
+denotes 𝑚with its entry at 𝑖set to 𝑣.
+Tulip builds on ideas from prior distributed systems with
+machine-checked proofs [6, 8, 9, 13, 23, 25, 26, 28], and in
+particular, uses Grove [25] for its verification. This paper’s
+key contribution lies in articulating PSM for modular de-
+composition of distributed system proofs, and applying it to
+verify a high-performance distributed transaction system.
+Monotonic states and stable permissions. PSM allows
+developers to capture stable dependencies of monotonic
+states, such as knowing a prefix of the votes in a Paxos library.
+Prior work has explored monotonic states and stable permis-
+sions in type systems [21], their use in distributed comput-
+ing [1, 7, 24], and their use in mechanized proofs [26, 32]
+including work on resource algebras [10, 25, 27]. PSM’s key
+benefit is using permissions more generally, including stable
+permissions as a special case, to enable modular verifica-
+tion of protocols and to integrate protocol-level proofs with
+proofs of concurrent code.
+Distributed transactions. Tulip is inspired by TAPIR and
+its inconsistent-replication optimization. The main differ-
+ence is that Tulip uses Paxos to consistently replicate commit
+decisions, which simplifies the task of replica synchroniza-
+tion. If replicas get out-of-sync with each other (e.g., due
+to network partitions, crashes, etc.), TAPIR requires the use
+of a specialized reconciliation protocol (which the TAPIR
+prototype did not implement), whereas Tulip simply applies
+the longest global log from the highest Paxos term (which
+we did implement and verify).
+3
+Motivating example: single-decree Paxos
+To motivate the need for the PSM approach, consider single-
+decree Paxos as a running example. Single-decree Paxos
+is a distributed consensus algorithm that allows a set of
+processes to agree on a single value. Processes performing
+the algorithm are divided into roles, including proposers and
+acceptors. At a high level, a proposer makes a proposal,
+which consists of a proposal number and a proposed value, to
+acceptors. Once a majority of acceptors vote for a proposal,
+the proposed value is agreed upon.
+Figure 1 shows an excerpt of Lamport’s Paxos TLA+ spec-
+ification [16], with modifications for ease of presentation. In
+particular, we store proposals and votes separately in two
+variables, Proposals and Votes, as opposed to storing them in
+a single set of network messages. Also, we use a map of lists,
+rather than sets, to represent the votes. Each element in the
+list Votes [𝑎] is an optional value with the following meaning:
+Some (𝑣) at index 𝑛means: “proposal ⟨𝑛, 𝑣⟩accepted by the
+acceptor 𝑎”, and None at index 𝑛means: “no proposal num-
+bered 𝑛accepted by the acceptor 𝑎”. We will explain in §4.6
+why representing votes this way helps achieve modularity.
+Given a state-machine specification like the one shown in
+Figure 1, the standard way to reason about its correctness is
+to show that every transition described by the actions takes
+a state satisfying the invariants to another state that also
+satisfies them. Below, we discuss two invariants and two
+actions central to single-decree Paxos.
+Inv2a† requires that, in order to make a proposal ⟨𝑛, 𝑣⟩,
+a proposer must first obtain promises from a quorum 𝑄of
+acceptors not to vote for any proposal numbered below 𝑛.
+Additionally, there must exist a number 𝑐that is either the
+highest proposal number any acceptor 𝑎∈𝑄has voted for,
+or −1 if no acceptor has voted (conjunct C1); if 𝑐is not −1,
+then 𝑣must match the value voted for by some acceptor with
+number 𝑐(conjunct C2). Inv2b† requires each acceptor to
+only vote for proposals that have actually been proposed.
+Action2a†(𝑛, 𝑣) models the act of making a proposal ⟨𝑛, 𝑣⟩
+(conjunct A1) provided that the proposal satisfies Inv2a†
+(conjunct E1) and that the proposal number 𝑛is fresh (con-
+junct E2). Action2b†(𝑎, 𝑛, 𝑣) captures acceptor 𝑎voting for
+⟨𝑛, 𝑣⟩(conjunct A2) provided that it has not voted for, or
+promised not to vote for, any proposal numbered 𝑛(conjunct
+E3), and that ⟨𝑛, 𝑣⟩has indeed been proposed (conjunct E4).
+Challenge 1: action-invariant cross-product. Reasoning
+about state-machine correctness is formulated as invariance
+proofs: proving that each invariant is preserved by each
+action. In our example above, all of the actions and invariants
+depend on the global variables Proposals and Votes. The
+example showed two invariants and two actions, requiring
+four (2 × 2) invariance proofs in total. In Lamport’s complete
+formulation of Paxos, there are several more actions and
+invariants. As the protocol grows in complexity, the number
+of action-invariant pairs grows quadratically. Adding, or
+even modifying, an action or invariant becomes increasingly
+costly. This presents a scalability challenge for verifying
+Tulip, which has many more actions and invariants.
+Challenge 2: modularity. A monolithic specification like
+the one in Figure 1 imposes both cognitive load on the devel-
+oper and processing burden on the proof assistant. Ideally,
+we would like to group variables, invariants, and actions into
+modules around a common concern. Consider Figure 1 as
+an example. Inv2a† constrains which proposals are valid;
+Action2a† models the creation of a new proposal; naturally,
+these two, together with the variable Proposals, belong to a
+“proposers” module. Similarly, Inv2b† requires each acceptor
+to vote only for proposals in the proposal set; Action2b†
+captures an acceptor casting a vote for a given proposal;
+together with Votes, they belong to an “acceptor” module.
+However, this natural modular boundary is undermined by
+the fact that all these invariants and actions directly depend
+on both Proposals and Votes.
+Verifying Tulip using a monolithic specification would
+be impractical. Tulip has a naturally modular design: each
+replica group handles a partition of the database; within a
+group, each replica server maintains a copy of that parti-
+tion to achieve fault tolerance; each key maps to multiple
+versions for improved concurrency; the transaction system
+coordinates concurrent transactions. Separate network and
+file modules handle message passing and crash recovery. We
+would like to take advantage of the natural modularity, while
+still capturing the dependencies between the modules.
+4
+Approach: permissioned state machine
+In this section, we introduce the permissioned state machine
+(PSM) approach to address the two challenges from the previ-
+ous section, by integrating ideas from concurrent separation
+logic (CSL) [10, 20, 25] into TLA-style protocol reasoning.
+Figure 2 shows an overview of the PSM approach. In PSM,
+developers start by defining the PSM specification for each
+module, including the state variables, permissions, invari-
+ants, and actions. Then, developers prove validity of the
+actions as lemmas that serve as the interface between proto-
+col and code. Finally, developers prove the implementation
+code against Hoare triples using those action lemmas.
+This section starts by introducing the necessary back-
+ground on CSL, and then explains each layer of the PSM
+approach in more detail, using the same single-decree Paxos
+example we saw in §3.
+4.1
+Background: concurrent separation logic
+In CSL, the behavior of a function fn is specified as a Hoare
+triple in the form of {𝑃} fn {𝑄}, where 𝑃is called the pre-
+condition and 𝑄the postcondition. The precondition asserts
+what the function requires before its execution, while the
+postcondition asserts what the function establishes after its
+return. CSL extends Hoare logic with the notion of resources
+and their ownership. For instance, a common resource is the
+heap points-to, denoted as 𝑥↦𝑣, which gives the owning
+thread full access to the heap cell located at 𝑥.
+PSM permissions (§4.2) and specs (§4.3)
+Action lemma
+Hoare triple
+Reasoning about state machine (§4.4)
+Reasoning about code (§4.5)
+Figure 5
+Action2b
+{𝑃} RecvMessage2a {𝑄}
+Figure 6
+Figure 7
+Logical Layer
+Paxos Example
+Figure 2: A layering overview of the permissioned state machine approach.
+Each layer above an arrow is proved using the layer below it.
+Requiring full access to certain resources limits the kinds
+of concurrency that a specification can express. We often
+want to impose certain permissions that restrict some forms
+of access while making others possible. For example, by
+limiting accesses to read-only, we enable multiple concurrent
+readers. As another example, by requiring the writer never
+to decrement an integer, we allow infinitely many readers to
+observe lower bounds on that integer. Resource algebras [10]
+provide a generic way to construct resources equipped with
+such permissions.
+The principle underlying CSL’s modularity is the frame
+rule. The rule enables using a subset of resources connected
+with the separating conjunction, denoted as ∗, to reason about
+a code fragment, while keeping the other unused resources
+intact. For instance, say we have 𝑥↦𝑣𝑥∗𝑦↦𝑣𝑦before
+invoking a function that mutates only 𝑥. In this case, we
+can “frame away” the unused resource 𝑦↦𝑣𝑦, pass 𝑥↦𝑣𝑥
+to that function, and obtain the updated resource back on
+the function return. The frame rule ensures that 𝑦↦𝑣𝑦
+is unchanged without the need to explicitly specify it for
+the function. Such “minimalism” is the key to modularity
+because it allows us to prove each module locally and later
+combine them into the overall system.
+4.2
+Defining permissions
+To make the main ideas of PSM concrete, we reformulate the
+single-decree Paxos example presented earlier in PSM terms.
+The first step is to add permissions on the same abstract
+state variables—the proposal set and the voted lists. Figure 3
+summarizes the permissions we choose for the example.
+For the proposal set, we use the permission
+psls to
+encode the full view of the proposal set, and
+⟨𝑛, 𝑣⟩for
+the point-wise view at number 𝑛. The two permissions are
+owned by separate parties.
+psls is owned by the protocol
+state machine and is used to construct global invariants on
+the entire proposal set. By contrast,
+⟨𝑛, 𝑣⟩is owned by
+the implementation in the lock invariant and connects the
+implementation state to the protocol state in a fine-grained
+fashion, allowing for implementation-level concurrency.
+Importantly, for this pair of permissions to be sound, own-
+ing just one of them should not permit the owner to mod-
+ify the proposal set, as that would otherwise invalidate the
+contract of the other permission. We must update both per-
+Abstract state
+Permission
+Semantics
+Owner
+Stable?
+Proposal set
+psls
+The proposal set is psls
+ProposersMach
+No
+⟨𝑛, 𝑣⟩
+The proposal numbered 𝑛has value 𝑣
+LockInv (px, 𝑎)
+No
+⟨𝑛, 𝑣⟩
+The proposal numbered 𝑛has value fixed to 𝑣
+AcceptorMach (𝑎)
+Yes
+Voted lists
+𝑎↪
+𝑙
+The acceptor 𝑎’s voted list is 𝑙, and it can be further extended
+No owner
+No
+𝑎↪
+𝑙
+The acceptor 𝑎’s voted list is 𝑙
+AcceptorMach (𝑎)
+No
+𝑎↪
+𝑙
+The acceptor 𝑎’s voted list is 𝑙
+LockInv (px, 𝑎)
+No
+𝑎↪
+𝑙
+The acceptor 𝑎’s voted list is at least 𝑙
+ProposersMach
+Yes
+Figure 3: Permissions on the abstract state of our single-decree Paxos example. This table focuses on the meaning of a permission; Figure 4 details the rules
+for updates using permissions. ProposersMach and AcceptorMach (𝑎), defined in Figure 5, are the PSM protocol-level specifications for all proposers and for an
+individual acceptor 𝑎, respectively. LockInv (px, 𝑎) is the lock invariant of our Paxos implementation, which contains the facts that the implementation proof
+can assume upon obtaining the lock (mutex) and must re-establish before releasing it. Its parameter px is a pointer to the Go struct that implements both
+acceptor and proposer roles.
+UpdateProposal
+psls
+⟨𝑛, 𝑣⟩
+[psls except ![𝑛] = 𝑣′]
+⟨𝑛, 𝑣′⟩
+FixProposal
+⟨𝑛, 𝑣⟩
+⟨𝑛, 𝑣⟩
+(a) Interaction rules for permissions on the proposal set.
+MergeVoted
+𝑎↪
+̄𝑙
+𝑎↪
+𝑙
+̄𝑙= 𝑙
+𝑎↪
+𝑙
+SplitVoted
+𝑎↪
+𝑙
+𝑎↪
+𝑙
+𝑎↪
+𝑙
+ExtendVoted
+𝑎↪
+𝑙
+𝑙⪯𝑙′
+𝑎↪
+𝑙′
+WitnessVoted
+𝑎↪
+𝑙
+𝑎↪
+𝑙
+(b) Interaction rules for permissions on the voted lists. WitnessVoted
+can accept 𝑎↪
+𝑙
+or 𝑎↪
+𝑙
+as input as well. Unlike other rules,
+WitnessVoted does not consume its input permission.
+Figure 4: Permission interaction rules for the single-decree Paxos example.
+Each rule takes in one or more input permissions and produces one or more
+output permissions.
+missions in synchrony to set the value of proposal 𝑛. The
+interaction rule UpdateProposal, shown in Figure 4(a), for-
+malizes this requirement.
+The last kind of permission on the proposal set,
+⟨𝑛, 𝑣⟩,
+is similar to the point-wise view
+⟨𝑛, 𝑣⟩, except that it ad-
+ditionally asserts that the value has been fixed to 𝑣.
+⟨𝑛, 𝑣⟩
+can be obtained from
+⟨𝑛, 𝑣⟩using the FixProposal rule
+shown in Figure 4(a). Converting
+⟨𝑛, 𝑣⟩into
+⟨𝑛, 𝑣⟩
+illustrates an important tradeoff: we forfeit the ability to fur-
+ther update the proposal value, but in return, since the value
+is fixed to 𝑣, the resulting permission is no longer exclusive—
+meaning it can now be owned by arbitrarily many parties at
+the same time. We refer to these kinds of non-exclusive per-
+missions like
+⟨𝑛, 𝑣⟩as stable permissions. As we discuss
+later, stable permissions play a crucial role in PSM.
+Similarly to the proposal set, we use a pair of permissions
+on the voted lists: 𝑎↪
+𝑙and 𝑎↪
+𝑙represent the
+two half-ownerships of 𝑎’s voted list, with 𝑎↪
+𝑙owned
+by the protocol state machine and 𝑎↪
+𝑙by the imple-
+mentation. Having just one of them grants read access, while
+owning both allows mutation. Moreover, such mutation is
+restricted to append-only updates. This additional restric-
+tion is useful, as it in turn enables another stable permission,
+𝑎↪
+𝑙, which asserts that 𝑎’s voted list is at least 𝑙.
+Figure 4(b) shows the interaction rules governing these
+voted-list permissions.
+We can merge half-ownerships
+𝑎↪
+𝑙and 𝑎↪
+𝑙into full ownership 𝑎↪
+𝑙us-
+ing MergeVoted, or vice versa using SplitVoted. With full
+ownership, we have the right to extend the voted list, as cap-
+tured by ExtendVoted. We can further use WitnessVoted
+to extract 𝑎↪
+𝑙. In §4.4 and §4.5, we illustrate the use
+of these interaction rules in concrete proofs.
+4.3
+Specifying protocols using permissions
+Figure 5 shows the PSM specifications for the same Paxos
+invariants and actions as those shown in Figure 1. One im-
+mediate difference is that we now have two separate PSM
+specifications: one for the proposers, ProposersMach, which
+contains Inv2a and Action2a; and one for each individual
+acceptor 𝑎, AcceptorMach (𝑎), which contains Inv2b and Ac-
+tion2b. We use the keyword Invariants to declare the in-
+variants of each specification, including permissions it owns.
+Let us first consider ProposersMach, as shown in Figure 5(a).
+Instead of referring directly to the global variable Proposals,
+the specification asserts that it has the permission
+psls ,
+which permits the holder of the permission to conclude that
+psls is the set of all proposals. The invariant Inv2a has a
+similar structure to its TLA+ counterpart Inv2a†. The key
+difference is that, unlike Inv2a†, Inv2a does not depend on
+the exact value of Votes, but merely on some lower bounds
+votes existentially quantified within the invariant. The fact
+that votes are lower bounds of the actual votes is expressed
+with the permission 𝑎↪
+𝑙, which permits the holder to
+conclude that 𝑙is a prefix of acceptor 𝑎’s voted list.
+PSM also uses permissions to describe how actions up-
+date state. A PSM action is defined using the ⇛notation,
+which says that the action requires the permissions on the
+left of ⇛and returns the permissions on the right of ⇛,
+while preserving the invariants of its PSM specification (for-
+mally, ⇛is the Iris view shift [10]). For example, Action2a
+Variables psls
+Invariants
+psls , Inv2a
+Inv2a ≜
+∀⟨𝑛, 𝑣⟩∈psls. ∃votes. EqLatest (𝑛, 𝑣, votes) ∗∗𝑎↪
+𝑙
+⟨𝑎, 𝑙⟩∈votes
+Action2a (𝑛, 𝑣) ≜
+∃𝑚. EqLatest (𝑛, 𝑣, 𝑚) ∗∗𝑎↪
+𝑙∗
+⟨𝑛, −⟩⇛
+⟨𝑛, 𝑣⟩
+⟨𝑎, 𝑙⟩∈𝑚
+ProposersMach
+(a) PSM specification for Paxos proposers. In contrast to Inv2a†, Inv2a
+does not depend on the exact value of Votes. Rather, votes is existentially
+quantified within the invariant. It is accompanied by the stable permis-
+sion 𝑎↪
+𝑙witnessing that votes are lower bounds of the actual votes.
+EqLatest, defined in Figure 1, requires the proposed value 𝑣to agree with
+the latest prior vote, if one exists. The symbol∗denotes separating con-
+junction over a collection of permissions (or resources more generally).
+Variables voted
+Invariants 𝑎↪
+voted , Inv2b
+Inv2b ≜∀𝑛, 𝑣. voted [𝑛] = Some (𝑣) −∗
+⟨𝑛, 𝑣⟩
+Action2b (𝑛, 𝑣, 𝑙) ≜
+len(𝑙) ≤𝑛∧
+⟨𝑛, 𝑣⟩∗𝑎↪
+𝑙⇛𝑎↪
+extend (𝑙, 𝑛, 𝑣)
+AcceptorMach (𝑎)
+(b) PSM specification for an individual acceptor. Each acceptor PSM
+owns its voted list. Defined using the magic wand −∗(i.e., implication
+in separation logic), Inv2b says that if the acceptor votes for ⟨𝑛, 𝑣⟩, then
+⟨𝑛, 𝑣⟩must have been proposed.
+Figure 5: PSM specifications for single-decree Paxos. A PSM specification
+is formally defined in our Rocq proof as a separation-logic resource in which
+variables are existentially quantified and invariants are internal resources
+connected by separating conjunctions (∗). Aside from their pre- and post-
+conditions, actions declared within a PSM specification take and give the
+PSM invariants.
+in Figure 5(a) takes the 𝑎↪
+𝑙permissions required to
+re-establish Inv2a and updates
+⟨𝑛, −⟩to
+⟨𝑛, 𝑣⟩, where
+−denotes any value.
+Figure 5(b) shows the PSM specification for each individ-
+ual acceptor 𝑎. The permission 𝑎↪
+voted allows the
+holder to conclude that acceptor 𝑎’s voted list is voted. The
+invariant Inv2b again has a similar form to its TLA+ coun-
+terpart Inv2b†, except in two respects. First, Inv2b refers to
+the voted list of the specific acceptor 𝑎, rather than to the
+global variable Votes, which stores the votes of all acceptors.
+Second, Inv2b uses the permission
+⟨𝑛, 𝑣⟩as evidence that
+⟨𝑛, 𝑣⟩belongs to the proposal set, thereby eliminating the
+need for the global assertion ⟨𝑛, 𝑣⟩∈Proposals required by
+Inv2b†. This permission allows the holder to conclude that
+the value of proposal 𝑛was 𝑣(and will remain so forever),
+but does not allow updating it.
+The action Action2b, as shown in Figure 5(b), has two
+preconditions similar to its TLA+ counterpart Action2b†, ex-
+cept that it avoids global references using the techniques
+discussed above. The rest of Action2b requires passing in the
+permission 𝑎↪
+𝑙
+and returns 𝑎↪
+extend (𝑙, 𝑛, 𝑣) ,
+capturing the same transition as Action2b†.
+PSM benefit 1: avoiding the cross-product. A key benefit
+of PSM’s permission-based approach is that it avoids the
+need to consider the quadratic combination of every action
+and invariant. In the Paxos example, we no longer need
+to prove Action2a against Inv2b or Action2b against Inv2a,
+reducing the number of invariance proofs from four to two.
+The reason this is possible is that, in PSM, invariants can be
+defined over stable permissions: for instance, Inv2a is defined
+over 𝑎↪
+𝑙, and Inv2b over
+⟨𝑛, 𝑣⟩. Stable permissions
+refer to parts of the state that must remain unchanged, so
+invariance holds by construction.
+PSM benefit 2: modular organization. PSM also enables
+modular organization. Variables are assigned ownership
+permissions, and cross-module dependencies are expressed
+through stable permissions. In the Paxos example, we orga-
+nize the system into two PSM specifications: ProposersMach
+and AcceptorMach, as we saw in Figure 5. ProposersMach
+owns the proposal set via
+psls , while AcceptorMach may
+refer to individual fixed proposals through the stable per-
+mission
+⟨𝑛, 𝑣⟩in its actions and invariants. Conversely,
+AcceptorMach owns the votes via 𝑎↪
+𝑙, while Proposers-
+Mach may refer to their prefixes through 𝑎↪
+𝑙.
+While the advantages of PSM may seem less important
+with the small Paxos example, they become significant when
+verifying Tulip. As we discuss later, the mechanized proof
+of Tulip involves 25 actions, more than 50 abstract state vari-
+ables, and numerous invariants relating them. Keeping these
+in a single monolithic specification would be impractical.
+It would also be overwhelming to have to consider the full
+cross-product of each action and invariant to see if the action
+preserves that invariant—particularly because it increases
+the effort required to make changes to invariants or actions,
+thereby impeding incremental and modular development.
+4.4
+Proving validity of actions
+The bulk of the effort required to prove a protocol in PSM lies
+in proving that the protocol’s actions are valid. Mechanically,
+this takes the form of spelling out the steps that an action
+performs in order to satisfy its definition—that is, starting
+from the supplied permissions and arriving at the resulting
+permissions, as exemplified in Figure 5(b) for Action2b.
+Figure 6 shows a diagram of the steps involved in proving
+Action2b. The proof of Action2b first opens AcceptorMach (𝑎)
+to obtain the PSM invariants: 𝑎↪
+̄𝑙and Inv2b (̄𝑙). It then
+uses a sequence of rules to manipulate the permissions (la-
+beled “permission reasoning” in Figure 6): MergeVoted
+combines
+with the supplied
+permission to obtain the
+permission; ExtendVoted extends 𝑎’s voted list to 𝑙′ by
+filling the old list with None up to index 𝑛and then append-
+ing Some (𝑣) at index 𝑛; SplitVoted splits
+back into
+and
+. Finally, the proof returns the 𝑎↪
+𝑙′ permission,
+reflecting the updated voted list.
+In addition, the proof must also restore the PSM in-
+variants of AcceptorMach (𝑎). The main proof obligation,
+𝑙𝑒𝑛(𝑙) ≤𝑛
+⟨𝑛, 𝑣⟩
+𝑎↪
+𝑙
+AcceptorMach (𝑎)
+𝑎↪
+̄𝑙
+Inv2b (̄𝑙)
+MergeVoted
+̄𝑙= 𝑙
+𝑎↪
+𝑙
+ExtendVoted
+𝑎↪
+𝑙′
+where
+𝑙′ = extend (𝑙, 𝑛, 𝑣)
+SplitVoted
+𝑎↪
+𝑙′
+𝑎↪
+𝑙′
+Invariance2b (𝑙, 𝑙′)
+Inv2b (𝑙)
+Inv2b (𝑙′)
+AcceptorMach (𝑎)
+Invariance
+Reasoning
+Permission
+Reasoning
+Preconditions
+Postconditions
+Figure 6: Proving validity of Action2b. The action is defined in Figure 5(b).
+Invariance2b (𝑙, 𝑙′), is to re-establish Inv2b for the newly ex-
+tended list 𝑙′. In particular, it requires showing that ⟨𝑛, 𝑣⟩
+was indeed a valid proposal, which is established using the
+permission
+⟨𝑛, 𝑣⟩supplied to Action2b.
+Re-establishing Inv2b using
+⟨𝑛, 𝑣⟩demonstrates a key
+benefit of PSM: an action proof does not require considering
+other invariants or actions, unless explicitly needed for the
+proof itself. For instance, the proof of Action2b does not have
+to consider Inv2a or any other invariants, except for Inv2b,
+which it needs to justify its steps. The use of stable permis-
+sions allows actions to precisely capture their requirements
+without global references. For example, Action2b requires
+that ⟨𝑛, 𝑣⟩be a valid proposal, represented by the stable per-
+mission
+⟨𝑛, 𝑣⟩, which can be obtained by first applying
+Action2a to get
+⟨𝑛, 𝑣⟩followed by the FixProposal rule.
+In essence, the permission
+⟨𝑛, 𝑣⟩captures the fact that
+once ⟨𝑛, 𝑣⟩was a valid proposal, it will always remain a
+valid proposal, and hence indirectly connects Action2b with
+Action2a. This allows the developer to decompose the over-
+all proof of Paxos into smaller proofs that consider just one
+part of the system at a time: one proof that reasons about
+Action2a and Inv2a (and nothing else) to obtain
+⟨𝑛, 𝑣⟩,
+justifying that ⟨𝑛, 𝑣⟩is a valid proposal, and another proof,
+that of Action2b and Inv2b, described above, which does not
+consider Inv2a.
+4.5
+Integrating PSM into code proof
+PSM allows developers to specify and verify their protocol
+separately from the implementation, and to then use the
+proven protocol actions in the proof of their concurrent
+implementation. This works well because PSM’s notion of
+permissions corresponds directly to the notion of resources
+⟨𝑛, 𝑣⟩∗AcceptorMach (𝑎) ∗LockInv (px, 𝑎)
+func (px *Paxos) RecvMessage2a(n uint64, v string) {
+1
+px.mu.Lock()
+2
+len (voted) = 𝑐∗𝑎↪
+voted ∗px.termc ↦𝑐∗⋯
+if n < px.termc {
+3
+px.mu.Unlock()
+4
+return
+5
+}
+6
+𝑐≤𝑛∗len (voted) = 𝑐∧𝑎↪
+voted ∗px.termc ↦𝑐∗⋯
+⇓merge the two leftmost conjuncts
+len (voted) ≤𝑛∗𝑎↪
+voted ∗px.termc ↦𝑐∗⋯
+⇓both
+⟨𝑛, 𝑣⟩and AcceptorMach (𝑎) are stable
+len (voted) ≤𝑛∗𝑎↪
+voted ∗
+⟨𝑛, 𝑣⟩∗AcceptorMach (𝑎) ∗⋯
+OpenInv
+CloseInv
+AcceptorMach (𝑎)
+Action2b (𝑎, 𝑛, 𝑣, voted)
+𝑎↪
+voted ′
+∗px.termc ↦𝑐∗⋯
+px.termc = n + 1
+7
+px.termp = n
+8
+px.v = v
+9
+len (voted ′) = 𝑛+ 1 ∗𝑎↪
+voted ′
+∗px.termc ↦𝑛+ 1 ∗⋯
+px.mu.Unlock()
+10
+voted ′[𝑛] = Some (𝑣) ∗𝑎↪
+voted ′
+∗⋯
+px.SendMessage2b(n)
+11
+}
+12
+WitnessVoted
+Figure 7: Proving RecvMessage2a using Action2b. Permissions established
+at each program point are shown in the figure. Stable permissions are shown
+in blue; non-stable permissions are shown in red. For clarity, details such
+as integer overflow and namespace management for program invariants
+are omitted.
+in concurrent separation logic (CSL), and thus allows a CSL-
+based proof of a concurrent implementation to directly refer
+to PSM permissions and actions.
+For example, consider the Go function RecvMessage2a that
+corresponds to Action2b in our running Paxos example, as
+shown in Figure 7. This function has three preconditions.
+The first,
+⟨𝑛, 𝑣⟩, is the stable permission established by
+the caller of RecvMessage2a. The second, AcceptorMach (𝑎) ,
+is the PSM acceptor specification sealed as a program invari-
+ant, representing facts that hold at every program step. The
+third, LockInv (px, 𝑎), is a lock invariant that holds except
+while the lock is held by some thread.
+At line 2, the function starts by acquiring the lock to guard
+against race conditions. On acquiring the lock, the proof ob-
+tains the implementation permission px.termc ↦𝑐, which
+asserts that the struct field px.termc has value 𝑐; the protocol
+permission 𝑎↪
+voted ; and the relationship between the
+two, len (voted) = 𝑐. Between lines 3–6, the code checks
+whether the acceptor has promised not to vote for any pro-
+posal numbered below 𝑛, and returns early if it has. Other-
+wise, the proof obtains 𝑐≤𝑛. Together with the equality
+len (voted) = 𝑐from the lock invariant, the proof obtains
+len (voted) ≤𝑛.
+At this program point (after line 6), the proof has all the
+permissions required to invoke Action2b. The proof therefore
+opens the program invariant AcceptorMach (𝑎) , passes the
+required permissions to Action2b, recovers AcceptorMach (𝑎)
+from its result, seals it back into the program invariant, and
+obtains 𝑎↪
+voted ′ for the updated voted list.
+Between lines 7–9, the code updates the px struct to catch
+up with the permission 𝑎↪
+voted ′
+so that the proof
+can re-establish the lock invariant and release the lock at
+line 10. In addition, using the permission interaction rule
+WitnessVoted, the proof extracts the stable permission
+𝑎↪
+voted ′
+from 𝑎↪
+voted ′
+as evidence that this
+acceptor has voted for the current proposal ⟨𝑛, 𝑣⟩. Since the
+function released the lock on line 10, other threads might
+be modifying the voted abstract state (and the physical state
+in px) concurrently with SendMessage2b on line 11. How-
+ever, the proof does not need to explicitly consider this, be-
+cause the proof holds the stable permission 𝑎↪
+voted ′ ,
+which is sufficient to allow the acceptor to reply by calling
+SendMessage2b.
+4.6
+Applicability of PSM
+Using PSM requires the developer to express their protocol
+specification in terms of a permissioned state machine. In
+terms of generality, PSM can reason about any protocol that
+can be represented as a state machine, which is the same
+set of protocols that TLA+ can handle. However, the key
+advantage of PSM is that it improves modularity when the
+developer chooses suitable permissions that decompose the
+protocol into smaller modules. To this end, the two types
+of permissions that we have found particularly useful are
+stable permissions and fractional permissions.
+Stable permissions. Distributed systems are commonly
+designed for a network that can arbitrarily delay and dupli-
+cate messages, so the system must be prepared to handle any
+transmitted message arbitrarily many times in the future.
+This typically requires each message to have an unambiguous
+stable meaning regardless of when the message is received in
+the future, which can be expressed using stable permissions.
+Distributed systems are often built around the notion of a
+log, such as a set of replicas agreeing on a log of operations,
+or a per-key log of actions issued by applications in a key-
+value store. Such logs are a natural fit for stable permissions
+of log prefixes, since they grow only by appending.
+Distributed systems sometimes have mutable state that
+does not grow monotonically (e.g., the contents of a dis-
+tributed key-value store). However, we have found it useful
+to introduce an abstract state variable representing the mono-
+tonic history of operations over time, logically capturing the
+order of operations that have executed. A history abstract
+state allows developers to both use stable permissions of
+a history prefix (e.g., to capture the fact that the result of
+a key-value get observed by a client corresponds to some
+prefix of the history) as well as connect the abstract state to
+the physical mutable state (e.g., the physical key-value store
+corresponds to the latest version of the history).
+Small changes to the protocol definitions can unlock mono-
+tonicity. For instance, Lamport’s original definition of Inv2b†
+in TLA+ is formulated in terms of the complete set of net-
+work messages, rather than a voted list for each acceptor. As
+a result, Inv2b† is not monotonic with respect to the set of
+network messages because it requires that votes with certain
+proposal numbers are not present in the set. However, re-
+formulating the action in terms of a monotonically growing
+voted list, with None values representing votes that will never
+be cast, unlocks the underlying monotonicity.
+Finally, we have found a small set of data types that work
+well for representing monotonic states: namely, monotonic
+integers (such as transaction timestamps or proposal num-
+bers in Paxos), monotonic lists (such as logs), monotonic
+maps (such as commit decisions), monotonic sets (such as a
+set of prepared shards in two-phase commit), and monotonic
+option types (which can change from None to Some (𝑣) but
+not the other way around). §5 shows how these types of
+monotonic states are used in the Tulip case study.
+Fractional permissions. When module boundaries are
+within a single machine, we often find that fractional per-
+missions are a good fit to represent the sharing pattern. For
+example, fractional permissions are a good fit for connecting
+protocol-level reasoning to code-level reasoning, such as the
+𝑎↪
+𝑙and 𝑎↪
+𝑙permissions connecting the accep-
+tor protocol invariant to the implementation state protected
+by a mutex lock. Similarly, fractional permissions show up
+in our Tulip case study when connecting the implementa-
+tion of the Tulip protocol to the file library, which saves the
+implementation’s state to persistent storage.
+Limitations. PSM requires a framework that supports rea-
+soning about ownership of permissions; our prototype is
+built on top of Iris and Grove. For projects where switching
+to such a framework requires substantial effort, the benefits
+might not be worth it if (1) there is no aim to connect the
+protocol to a concurrent implementation, and (2) either the
+protocol in question has a small number of actions and in-
+variants, or the protocol stack has clean layering that can
+be captured through coarse-grained refinement rather than
+PSM’s fine-grained sharing. For instance, clean abstractions,
+such as IronFleet’s IronRSL [6] or Verdi’s VST [28], pro-
+vide modularity without PSM-style reasoning. On the other
+hand, verifying replication protocols with sophisticated op-
+timizations, such as TAPIR [31] or EPaxos [19], would likely
+benefit from using PSM-style reasoning. Finally, we have
+not explored the applicability of PSM to liveness reasoning.
+5
+Design and verification of Tulip
+Tulip provides a library for writing transactional applications
+on top of a multi-version key-value store sharded across
+many replica groups for scalability, and replicated within
+each replica group for fault tolerance. Applications run on
+Operation
+Description
+db.Begin() -> txn
+Start a transaction on database db
+txn.Commit() -> ok
+Commit transaction txn
+txn.Abort()
+Abort transaction txn
+txn.Read(k) -> v
+Read current value of key k
+txn.Write(k, v)
+Write v as new value of key k
+txn.Delete(k)
+Delete current value of key k
+Figure 8: Tulip client library API.
+client machines and invoke the Tulip client library to be-
+gin, abort, and commit transactions, and to read, write, and
+delete key-value pairs within each transaction, as shown in
+Figure 8. The client’s job is to interact with the Tulip servers
+to execute this transaction in a way that achieves strict se-
+rializability. Tulip proves a top-level theorem that captures
+strict serializability [4: §3.2]: that is, any transactional code
+executed under Tulip appears to execute atomically at some
+point between its start and end time, observing a database
+state where all of the transactions before this one have com-
+mitted, and none of the transactions after this one have made
+any changes.
+Each Tulip server is part of a replica group, whose job is to
+maintain a shard of the database (an MVCC key-value store).
+The replica group agrees on a consistent view of its shard us-
+ing a Paxos log, which records transaction commit and abort
+decisions, as shown in Figure 9. Each replica also maintains
+state about active transactions that have not yet committed
+or aborted—namely, which keys those transactions have read
+and what writes a transaction may be attempting to commit.
+This state is potentially inconsistent across a replica group,
+since each replica has its own version of this inconsistent-
+replication (IR) log. Both the Paxos and IR logs are stored
+durably on disk to handle crashes.
+Figure 9 illustrates the overall client-server interaction in
+Tulip. To execute read operations, clients directly contact
+all servers in the target replica group, to execute the request
+in a single network round-trip (e.g., 𝑐1 in Figure 9). On re-
+ceiving a read request for some key, the replica immediately
+executes it and replies with the result. The replica also needs
+to remember that this transaction read a particular version of
+this key, so that logically earlier transactions cannot commit
+a conflicting earlier write. To do this, the replica records in
+its IR log an entry consisting of the request and the point at
+which the request is executed, illustrated by the with a
+downward-pointing arrow in Figure 9. This entry is incon-
+sistent because it might not appear on every replica, or it
+might appear at different positions relative to the Paxos log.
+When the application is ready to commit, the client ini-
+tiates a two-phase commit (2PC) process. The client first
+computes the participant groups—the set of replica groups
+hosting the data shards to be modified by the transaction. It
+then issues a prepare request to each group, and if all are
+willing to commit, follows up with a commit request to all
+participant groups.
+𝑐1
+client
+𝑠1
+𝑠2
+𝑠3
+replica group
+𝑐2
+(Paxos leader)
+
+
+
+MVCC database state
+Paxos log
+
+
+
+IR log
+𝑠1 state
+1
+4
+2
+2
+3
+3
+12
+1,2
+1,2
+Figure 9: Client-server interaction in Tulip. Each replica server maintains
+a Paxos log and an IR log, where each IR log entry is logically ordered
+after some Paxos log entry. Both logs are durably stored on disk. As an
+optimization, each replica maintains an MVCC database state, which is a
+function of the Paxos and IR logs and can be reconstructed after a crash.
+Tulip uses inconsistent replication for prepare requests,
+allowing the prepare phase to complete in a single round-trip
+in the common case. In the commit phase, the client (e.g., 𝑐2
+in Figure 9) interacts with the Paxos leader of each group,
+which in turn executes the commit request in a consistent
+order across all replicas in that group. Importantly, repli-
+cating and executing commit requests in the commit phase
+is not on the critical path for transaction latency: once a
+transaction has prepared on all participant groups, it is guar-
+anteed to commit, even if the client crashes. As a result, the
+commit phase happens in the background, after the client
+has returned to the application.
+If the client fails after preparing at least one group, but
+before committing or aborting the transaction, servers in the
+prepared groups take over as backup 2PC coordinators for
+the transaction, and either commit or abort it as appropriate.
+In this section, we give an example of how Tulip’s proof
+uses PSM. Appendix A gives a more complete description of
+Tulip’s design and proof.
+5.1
+Verifying Tulip using PSM
+Tulip makes extensive use of permissioned state machines to
+break up the overall Tulip system into many largely indepen-
+dent modules, both at the code level and at the specification
+and proof level. There are 10 types of modules in Tulip:
+6 types for different parts of the transaction system, and
+4 types for different parts of the Multi-Paxos library. The
+transaction-level modules are: a separate module for each
+replica, a separate module for the persistent on-disk state of
+each replica, a separate module for each group of replicas,
+a separate module for each key in the key-value store, one
+module for the Tulip network messages, and one module for
+the overall transaction system. The Multi-Paxos library mod-
+ules are: one module for all the proposers, a separate module
+for each acceptor, a separate module for the persistent on-
+disk state of each participant machine, and one module for
+the Multi-Paxos network messages. The dependencies be-
+tween these modules are represented by monotonic states
+as shown in Figure 10.
+Since we do not have space to describe all of Tulip’s mod-
+ules, we focus on one illustrative example below, to show
+how Tulip’s proofs use PSM. Other examples, as well as more
+details on the Tulip protocol, can be found in Appendix A.
+Abstract state
+Semantics
+Owner module
+Prepare map (§5.2)
+Group’s decision to prepare a given transaction
+Each group
+Validation set (§5.2)
+Replica’s decision to validate transaction’s write-set at its timestamp
+Each replica
+Ranked prepare decisions (§5.2)
+Replica’s decision to prepare or unprepare a transaction at each rank
+Each replica
+Transaction result map (§A.1)
+Coordinator’s decision to commit or abort a given transaction
+Txn system
+Prepare proposal map (§A.2)
+Coordinator’s proposal to prepare or unprepare a transaction in a group
+Each group
+Value history (§A.3)
+History of values for a given key across timestamps
+Each key + group
+Validation history (§A.3)
+Replica’s validation decisions for transactions modifying a given key
+Each replica
+Command pool (§A.4)
+Set of commands submitted to the Paxos library for appending to the log
+Paxos + group
+Command log (§A.4)
+Append-only log of commands agreed upon by a replica group
+Paxos + group
+Figure 10: Selected abstract state variables introduced by Tulip to enable stable permissions.
+5.2
+Preparing to commit in a single round-trip
+The prepare phase in Tulip’s 2PC protocol serves two pur-
+poses: ensuring mutual exclusion, meaning that at any point
+in time, no more than one committing transaction may mod-
+ify a given key; and achieving stable prepare decisions, where
+all 2PC coordinators—including the client and any backup
+coordinators—are guaranteed to reach the same decision. We
+now describe Tulip’s 2PC prepare procedure, including a fast
+path and a slow path.
+Fast-path prepare. The client for transaction 𝑡serves as
+the initial coordinator and begins the prepare phase by send-
+ing ⟨FastPrepare, 𝑡, 𝑤𝑔, 𝐺⟩as an inconsistent operation to
+all replicas in each participant group 𝑔∈𝐺, where 𝑤𝑔is
+the transaction’s write-set on group 𝑔(𝐺is included in the
+message for coordinator recovery; see §A.2).
+On receiving ⟨FastPrepare, 𝑡, 𝑤𝑔, 𝐺⟩, each replica first
+checks locally if 𝑡has already committed or aborted (which
+can happen when a backup coordinator becomes live and
+proceeds to commit or abort 𝑡). If so, the replica simply
+responds with ⟨Committed, 𝑡⟩or ⟨Aborted, 𝑡⟩. The transac-
+tion client immediately reports the result and terminates on
+receiving these messages.
+Otherwise, each replica performs the following checks to
+validate transaction 𝑡: for each 𝑘∈dom (𝑤𝑔), (1) 𝑘is not
+locked by another transaction, and (2) 𝑘has not been read
+or validated by any transaction 𝑡′ > 𝑡. If these checks pass,
+𝑡acquires the lock for each 𝑘∈dom (𝑤𝑔) and is said to be
+validated on this replica. Validating on a classic quorum of
+replicas (i.e., ⌈𝑛+1
+2 ⌉in our setup, where 𝑛is the number of
+replicas in the replica group) ensures mutual exclusion, as
+no two quorums of replicas can simultaneously grant the
+same lock to two distinct transactions. The replica replies
+⟨FastResult, 𝑡, 𝑝, 𝑏⟩, normally with 𝑝= 𝑏= ⊤if validation
+succeeds and 𝑝= 𝑏= ⊥otherwise; 𝑝and 𝑏may diverge if
+the replica previously processed another FastPrepare for 𝑡.
+In the common case where transaction 𝑡obtains positive
+fast-prepare responses ⟨FastResult, 𝑡, 𝑝= ⊤, 𝑏= ⊤⟩from
+some fast quorum (i.e., ⌈3
+4𝑛⌉in our setup), 𝑡is said to have
+successfully prepared on the target group.
+Slow-path prepare. Tulip also allows progress with just a
+classic quorum of replicas; we call this the slow path for pre-
+pare. The slow path runs in parallel with the fast path: the
+client proceeds to the slow path once the following two pre-
+conditions are met: (1) mutual exclusion has been achieved,
+and (2) the fast path has not—and will not—agree to unpre-
+pare. The client fulfills the first condition by waiting until it
+has validated the transaction on a classic quorum of replicas.
+To fulfill the second condition, the client must exhibit a clas-
+sic quorum in which no more than half (i.e., ⌊𝑐
+2⌋where 𝑐is
+the size of the classic quorum) of the replicas have agreed to
+unprepare. Contingent upon the two conditions above, the
+client sends ⟨Prepare, 𝑡, 𝑟= 1⟩to all replicas in the target
+group. The parameter 𝑟denotes the rank of the transaction
+coordinator. Tulip unifies the prepare interface for transac-
+tion clients and backup coordinators: rank 0 corresponds
+(implicitly) to the client’s fast-path prepare, 1 to the slow-
+path prepare, and higher ranks to backup coordinators. We
+provide a more detailed discussion about ranks in §A.2.
+On receiving ⟨Prepare, 𝑡, 𝑟= 1⟩, each replica records
+transaction 𝑡as prepared at rank 1—provided it has
+not seen a higher-rank coordinator—and responds with
+⟨Prepared, 𝑡, 𝑟= 1⟩. Once a classic quorum responds posi-
+tively, the client concludes the slow-path prepare.
+Verification using PSM. Recall that the two main correct-
+ness conditions to establish in Tulip’s 2PC prepare phase are
+mutual exclusion and stability of prepare decisions. We cap-
+ture these conditions with the invariant InvPrepared defined
+in Figure 11(a). The invariant is centered on the per-group
+state variable prepare map, whose value is a map from trans-
+action timestamps to their corresponding prepare decisions
+on a certain group. Each prepare decision can either be “pre-
+pared” (⊤) or “unprepared” (⊥). The invariant requires that
+each prepared entry in the prepare map (i.e., ∀⟨𝑡, ⊤⟩∈prepm)
+be accompanied by certain forms of stable permissions speci-
+fied by the Exclusive (𝑡) and Stable (𝑡) predicates. Figure 11(b)
+visualizes an example set of stable permissions satisfying
+the two predicates separately on group 𝑔. Below, we explain
+what the stable permissions are and the intuition behind
+why they achieve their respective goals.
+For mutual exclusion, Exclusive (𝑡) requires the stable per-
+mission ⟨𝑔, 𝑠⟩↪
+𝑡for 𝑠in some classic quorum of repli-
+cas. This stable permission is defined over the per-replica
+validation set, a monotonic set of transaction timestamps.
+Variables prepm
+Invariants 𝑔↪
+prepm , InvPrepared
+Exclusive (𝑡) ≜∃𝑄∈Quorum. ∗⟨𝑔, 𝑠⟩↪
+𝑡
+𝑠∈𝑄
+Fast (𝑚) ≜∃𝑄∈FastQuorum. ∀𝑠∈𝑄. 𝑚[𝑠][0] = Some (⊤)
+Slow (𝑚) ≜∃𝑄∈Quorum, 𝑟> 0. ∀𝑠∈𝑄. 𝑚[𝑠][𝑟] = Some (⊤)
+Stable (𝑡) ≜∃𝑚. (Fast (𝑚) ∨Slow (𝑚)) ∗∗⟨𝑔, 𝑠, 𝑡⟩↪
+𝑑
+⟨𝑠, 𝑑⟩∈𝑚
+InvPrepared ≜∀⟨𝑡, ⊤⟩∈prepm. Exclusive (𝑡) ∗Stable (𝑡)
+ActionPrepare (𝑡) ≜Exclusive (𝑡) ∗Stable (𝑡) ⇛𝑔↪
+⟨𝑡, ⊤⟩
+GroupMach (𝑔)
+Variables vds, decs
+Invariants ⟨𝑔, 𝑠⟩↪
+vds , ⟨𝑔, 𝑠, 𝑡⟩↪
+decs
+ReplicaMach (𝑔, 𝑠)
+(a) Partial PSM specifications for replica groups and replica servers. The
+action ActionPrepare is simplified to omit permissions orthogonal to Tulip’s
+2PC prepare, such as MVCC linearization [4] and crash recovery. Quorum
+and FastQuorum indicate classic and fast quorums [15], respectively.
+ts
+prep
+𝑡
+⊤
+𝑔↪
+prepm
+⟨𝑔, 𝑠1, 𝑡⟩↪
+𝑑1
+⟨𝑔, 𝑠2, 𝑡⟩↪
+𝑑2
+rank
+𝑟
+⊤
+⊤
+⟨𝑔, 𝑠1⟩↪
+𝑡
+⟨𝑔, 𝑠2⟩↪
+𝑡
+∀⟨𝑡, ⊤⟩∈prepm.
+Exclusive (𝑡)
+Stable (𝑡)
+∗
+(b) An example state satisfying the InvPrepared invariant. Each part of the
+invariant definition shown above the gray horizontal line is paired with a
+concrete visual representation below it. It assumes the group consists of
+three servers 𝑠1, 𝑠2, and 𝑠3; hence, {𝑠1, 𝑠2} forms a classic quorum.
+Figure 11: PSM specifications capturing correctness of Tulip’s 2PC prepare.
+Intuitively, 𝑡in the validation set of replica 𝑠means that 𝑡
+has passed timestamp validation and acquired the locks at 𝑠.
+One subtle but important question arises: how can the
+validation set be monotonic when each transaction must
+release its locks on commit or abort? The trick is to assign
+history semantics to the validation set. That is, instead of
+defining ⟨𝑔, 𝑠⟩↪
+𝑡to mean “𝑡is currently holding the
+locks on replica 𝑠”, we define the stable permission to mean
+“𝑡has, at some point, obtained its required locks on replica 𝑠”.
+This small change allows us to formulate stable permissions
+about the fact that 𝑡had acquired the necessary locks, rather
+than referring to the transient contents of the lock table. This
+validation set is purely logical, introduced only for proof
+purposes; the program does not physically store it.
+For prepare stability, Stable (𝑡) requires the stable permis-
+sion ⟨𝑔, 𝑠, 𝑡⟩↪
+𝑙
+from some classic quorum of servers
+such that each list 𝑙in the quorum contains Some (⊤) at some
+index 𝑟> 0, or a fast quorum such that each list in the
+quorum contains Some (⊤) at index 0. The classic-quorum
+part maps to the slow path in Tulip’s 2PC prepare and is
+specified by the Slow disjunct, whereas the fast-quorum part
+represents the fast path and is specified by the Fast disjunct
+(Figure 11(b) shows only the slow path).
+The stable permission ⟨𝑔, 𝑠, 𝑡⟩↪
+𝑙
+is defined over an-
+other per-replica state variable called ranked prepare deci-
+sions. Its value is a map from transaction timestamps to the
+Component
+Impl (Go)
+Proof (Rocq)
+Code
+Protocol
+Transaction
+882
+6177
+4442
+Backup coordinator
+674
+4445
+Replica
+669
+5719
+2501
+Transaction log
+76
+306
+678
+Multi-Paxos
+748
+4929
+4148
+MVCC tuple
+88
+863
+1862
+Message
+517
+1186
+-
+Misc
+302
+1613
+-
+Common definitions
+-
+-
+1491
+General lemmas
+-
+-
+1771
+Total
+3956
+25238
+16893
+Figure 12: Summary of Tulip’s development in lines of code.
+replica’s decisions to prepare or unprepare a certain trans-
+action at each rank. The decisions are maintained as a list
+of optional booleans, a structure similar to the voted list we
+saw in the Paxos example in §4: Some (⊤) (or ⊥) at index 𝑟
+means “prepared” (or “unprepared”) at rank 𝑟, and None at 𝑟
+means no prepare decision at that rank. In fact, Tulip uses a
+special case of Fast Paxos [15] to achieve prepare stability.
+We conclude by describing the main actions used in Tulip’s
+2PC protocol, including ActionPrepare, shown in Figure 11(a).
+As reflected in its definition, the purpose of ActionPrepare is
+to insert an entry ⟨𝑡, ⊤⟩into the prepare map and extract the
+stable permission 𝑔↪
+⟨𝑡, ⊤⟩. The invariant InvPrepared
+requires that we do so in a way that ensures exclusivity and
+stability. Therefore, Exclusive and Stable also appear as pre-
+conditions of ActionPrepare. The stable permissions required
+to establish these requirements, including ⟨𝑔, 𝑠⟩↪
+𝑡and
+⟨𝑔, 𝑠, 𝑡⟩↪
+𝑙
+as discussed above, come from applying
+replica-level actions and are associated with messages such
+as FastResult. Finally, by applying ActionPrepare and ob-
+taining 𝑔↪
+⟨𝑡, ⊤⟩for each participant group 𝑔, we can
+proceed to Tulip’s commit phase.
+6
+Verification evaluation
+As summarized in Figure 12, the implementation of Tulip
+consists of 3,956 lines of Go, and the proof consists of 42,131
+lines of Rocq (both excluding comments and blanks). The
+implementation and proof build on the Grove framework
+for verifying distributed systems [25], and in particular use
+Grove’s network, file system, and RPC libraries.
+Protocol proof. Tulip’s protocol proof uses 21 state vari-
+ables shared across modules; 13 of them are shared via stable
+permissions over monotonic states (such as the ones shown
+in Figure 10), and 8 of them are shared via fractional per-
+missions (such as fractional ownership of on-disk replica
+state) or other kinds of permissions. (We denoted fractional
+permissions using
+and
+in §4.) Figure 13 illustrates how
+Tulip’s state is shared between different types of modules.
+Each box represents a type of module (even if that module
+might be then instantiated many times, such as a module
+representing one of the replicas). A full circle on the side of a
+Tulip
+Network
+Transaction
+System
+Key
+Group
+Replica
+Tulip File
+Multi-Paxos
+Proposers
+Multi-Paxos
+Acceptor
+Multi-Paxos
+File
+Multi-Paxos
+Network
+Figure 13: Diagram illustrating how state is shared among Tulip’s modules.
+box indicates that full ownership of a state variable belongs
+to that module; an empty circle indicates that some invariant
+in that module is defined over the stable permission of that
+variable; a half circle indicates half ownership.
+The benefit of Tulip’s modularity is shown in Figure 14,
+which reports the number of actions that need to access the
+states and invariants of different combinations of modules.
+Of the 25 actions in total, 13 depend on a single module,
+which achieves ideal modularity: proving these actions re-
+quires purely local reasoning within their own module. Even
+for actions that depend on multiple modules, permissioned
+state machine is still helpful, in two ways. First, actions de-
+pend on a small number of modules (e.g., 6 out of 25 actions
+depend on two modules, so their proofs need to consider
+just those two modules out of all 10 types of modules). Sec-
+ond, in many cases developers can prove the validity of
+actions module-by-module, without simultaneously opening
+multiple modules. Sometimes the developer needs to open
+multiple modules, but they can take just the required permis-
+sions out of the module, rather than moving all the variables
+and invariants into their proof context.
+The use of stable permissions enabled us to verify Tulip in
+a largely modular fashion. Once we established the abstract
+states and stable permissions at the boundary of certain com-
+ponents, we verified their implementations independently
+of one another. As one example, the Multi-Paxos library
+provides a specification stated in terms of its command pool
+and agreed-upon log abstract state variables, and its proof is
+independent of the rest of Tulip. Although Tulip’s 2PC pro-
+tocol uses the library, the library’s proof is not dependent on
+the details of the commands and predicates that 2PC needs.
+Code proof. Code proofs account for about 60% of the total
+proof by line count. A substantial portion of the code proof
+consists of mechanical steps, such as symbolic execution of
+program statements. The most time-consuming part of the
+code proof is in identifying the right lock and loop invariants.
+Bugs caught during verification. One bug that we dis-
+covered during verification is related to transactional reads.
+Initially, we designed the replica-level read to use timestamp
+0 as an indicator for hitting the fast path, with the goal of
+returning one fewer boolean value. This design, however,
+Transaction
+System
+Key
+Group
+Replica
+Multi-Paxos
+Proposers
+Multi-Paxos
+Acceptor
+3
+3
+1
+2
+4
+1
+1 1
+1
+1
+1
+3
+3
+Figure 14: Each number denotes the number of actions that depend on
+a certain combination of modules. Network modules are updated only by
+single-module actions. File modules are updated in tandem with either the
+Tulip replica or the Multi-Paxos acceptor module.
+was unable to distinguish a fast read from a quorum read
+that reads the very first version, and was hence incorrect.
+Another bug was due to transactions releasing locks that
+they had not acquired. Unlike running 2PC over Paxos,
+where each prepared transaction must have obtained locks
+on all replicas by the time the transaction commits, running
+2PC over IR requires transactions to obtain locks only on
+some classic quorum of replicas. Our initial implementa-
+tion of Tulip (which was derived from an implementation
+of running 2PC over Paxos) missed the essential check to
+test whether the transaction had actually been prepared on a
+certain replica, violating correctness of concurrency control.
+Finally, we discuss the “timestamp-inversion” bug [18]
+discovered in some transaction systems, including TAPIR.
+Timestamp inversions happen when a transaction linearizes
+(i.e., applies its effect to the logical state) before another
+smaller-timestamp transaction. This violates a core principle
+of timestamp-based concurrency control: linearization order
+should respect timestamp order. Had Tulip been affected by
+timestamp inversions, the proof would have gotten stuck
+when extending the MVCC value history.
+6.1
+Developer experience
+In the remainder of this section, we reflect on our experience
+of applying PSM to Tulip.
+Understanding the system. Applying PSM begins with
+identifying the abstract state, which requires understanding
+the sub-protocols that make up the system and their inter-
+actions. For instance, when verifying Tulip’s 2PC prepare,
+as discussed in §5.2, we initially overlooked two entangled
+properties—mutual exclusion and prepare stability—that the
+2PC protocol should achieve; moreover, stability can be mod-
+eled as a special case of Fast Paxos [15]. Once we had these
+insights, it became clear what abstract state we needed.
+Breaking protocols into actions. In the proof planning
+stage, the most important task is to break the protocol into
+several actions, with each action fulfilling a specific purpose
+in the overall protocol. For instance, we break the Tulip
+2PC process (the successful case) roughly into the follow-
+ing actions: (1) the transaction client initiates the prepare
+phase by contacting replicas in the participant group; (2) a
+replica promises to prepare the transaction; (3) once obtain-
+ing enough promises from replicas in a group, the client sets
+that group as prepared (i.e., ActionPrepare in Figure 11); (4)
+once all participant groups are prepared, the client sets the
+transaction as committed; (5) the client submits a commit
+record to the underlying Multi-Paxos library. Furthermore,
+each action often produces one or two stable permissions that
+clarify the purpose of the action. For instance, ⟨𝑔, 𝑠⟩↪
+𝑡,
+mentioned in §5.2, encodes the promise by replica 𝑠in group
+𝑔that it has validated 𝑡.
+Implementation-guided proof planning. In our expe-
+rience, protocol proofs often take more time than program
+proofs, which are mostly mechanical and require less design
+and planning. To avoid committing too early to an incorrect
+PSM protocol formulation, we find it useful to first write an
+implementation and annotate where in the code each action
+would be used before actually proving the action lemmas
+(e.g., between lines 6 and 7 in Figure 7), which suggests how
+the action lemmas will be consumed. When the program
+proofs get stuck, we can often fix just the implementation
+without having to revise the PSM formulation. Occasion-
+ally, we did go back to fix the PSM formulation while doing
+program proofs, but the fixes were often localized to a few
+actions or invariants without affecting the remaining proofs.
+7
+Performance evaluation
+To confirm that Tulip’s design indeed implements a high-
+performance sharded transactional key-value store with so-
+phisticated optimizations mirroring those of TAPIR, we per-
+formed several experiments to demonstrate the following:
+1. Tulip achieves throughput and latency that are at least
+as good as TAPIR’s.
+2. Tulip achieves low latency in a wide-area setting, where
+the latency between replicas is significant.
+3. Tulip also achieves low latency in a datacenter setting,
+where the network latency is low.
+4. Tulip continues executing despite replica failures, and
+resumes executing on a replica after recovery.
+7.1
+Experimental setup
+To evaluate Tulip’s performance, we run experiments on
+AWS, measuring performance in two different settings: wide-
+area and single-datacenter. In the wide-area setting, we used
+instances in three different regions (Northern Virginia in the
+US, Stockholm in Europe, and Singapore in Asia Pacific). The
+datacenter experiments run all instances in the US region.
+The latency between servers in the three wide-area regions
+is shown in Figure 15, as measured by ping. The latency be-
+tween servers within the same datacenter is 200–400 𝜇s. We
+run all of the experiments with Tulip’s storage in a ramdisk
+(tmpfs), in order to focus on protocol overheads, even though
+Tulip does have a verified crash-safe storage implementa-
+tion. We use r7a/i.4xlarge EC2 instances for both clients and
+servers; each instance has 16 vCPUs and 128 GiB of main
+memory. We run all the clients on the same instance. In a
+US
+Europe
+Asia Pacific
+US
+<1 ms
+109 ms
+218 ms
+Europe
+<1 ms
+178 ms
+Asia Pacific
+<1 ms
+Figure 15: Round-trip latency between AWS regions used in the evaluation.
+0
+2
+4
+6
+8
+10
+0
+1
+2
+3
+Throughput (K txns / sec)
+Latency (msec)
+TAPIR
+Tulip (no wait for clock skew = 40 𝜇sec)
+Tulip
+Figure 16: Throughput versus latency for the Retwis workload with Tulip
+clients and servers located in the same datacenter. The Retwis workload
+models a Twitter-like application.
+given replica group (shard), each replica runs on a different
+instance; replicas from different groups share instances.
+We compare Tulip with a baseline system resembling Span-
+ner that we call “2PC+Paxos,” which we implemented. For
+the purposes of our experiments, the Paxos leader in this
+baseline system always runs in the US region. We also com-
+pare Tulip with TAPIR, using the code provided by the TAPIR
+authors at https://github.com/UWSysLab/tapir.
+7.2
+Datacenter latency
+To evaluate Tulip’s performance in a datacenter, we compare
+it to TAPIR, using the Retwis workload [17] in the configura-
+tion used by the TAPIR authors [31]. We used three servers,
+all in the same datacenter and availability zone. We use 24
+Retwis clients, with keys and values both 64 bytes long, as in
+the TAPIR paper. Keys are drawn from a uniform distribution.
+Each run of the benchmark takes 10 seconds.
+One difference between Tulip and TAPIR is that Tulip
+implements strict serializability, while TAPIR implements
+(non-strict) serializability. To provide strict serializability,
+Tulip waits for the maximum clock skew to elapse before
+returning from transaction commit, which TAPIR does not
+do. To provide a fair comparison, we implement and evaluate
+a variant of Tulip that does not perform this wait, achieving
+the same (non-strict) serializability guarantee as TAPIR.
+Figure 16 shows the results, measuring latency at differ-
+ent throughputs. Tulip’s non-strict serializability variant
+achieves effectively the same performance as TAPIR. Tulip’s
+strict-serializability variant achieves slightly higher latency,
+due to the clock-skew wait; the maximum clock skew for
+the AWS instances used in our experiment is 40 𝜇s.
+7.3
+Wide-area latency
+To evaluate the latency benefits of Tulip’s protocol, we con-
+sidered a scenario with five total replicas: two in the US,
+two in Europe, and one in Asia Pacific. We evaluate a mi-
+crobenchmark transaction that writes to a single key and
+commits. We repeatedly execute the same transaction for 30
+seconds, and report the average observed latency. Both keys
+US
+Europe
+Asia Pacific
+0
+100
+200
+300
+1 US-EU RTT
+1 EU-AP RTT
+=1 US-AP RTT
+2 US-EU RTTs
+1 US-AP + 1 US-EU RTTs
+Client Location
+Latency (msec)
+2PC+Paxos
+TAPIR
+Tulip
+Figure 17: Latency for committing a single-key write transaction across
+geographically distributed datacenters.
+and values are 64 bytes. Since only one key is involved in the
+microbenchmark, only one shard participates in the transac-
+tion. We compare Tulip’s latency to that of 2PC+Paxos and
+TAPIR. For 2PC+Paxos, the leader is on a server in the US
+region. We measure the latency observed by clients running
+in each of the three regions.
+Figure 17 shows the latency of committing a write transac-
+tion, as a function of the client location. Tulip achieves much
+lower latency for commit than 2PC+Paxos when the client
+is in a different datacenter than the Paxos leader. When the
+client is in the US region, both 2PC+Paxos and Tulip achieve
+the same latency, because both wait for a response from
+Europe to achieve quorum. When the client is in the Eu-
+rope or Asia Pacific region, Tulip allows the client to directly
+contact other datacenters and collect a quorum, whereas
+2PC+Paxos requires going through the leader in the US re-
+gion; the differences correspond directly to the latencies seen
+in Figure 15. This shows that both our Tulip implementa-
+tion and the 2PC+Paxos implementation are bounded by the
+underlying wide-area network latency, and Tulip’s protocol
+reduces the overall transaction latency.
+Tulip also achieves lower latency for commit than TAPIR,
+when the client is in the US or Europe regions. To the best
+of our understanding, TAPIR could in principle commit in
+a single US-EU round-trip, because that provides enough
+replicas to form a fast quorum. However, TAPIR does not
+seem to implement this optimization, and instead waits for all
+replicas to reply (hence the 1 US/EU-AP RTT latency). Tulip
+does implement this optimization, allowing it to commit in
+a single US-EU RTT. When the client is in the Asia Pacific
+region, this optimization does not matter since no quorum
+can be reached before 1 US/EU-AP RTT, and after that time,
+all replicas are reached.
+7.4
+Failure recovery
+To demonstrate Tulip’s performance as replicas crash and
+recover, we continuously execute a single-write transaction
+(as in the wide-area latency experiment above), and monitor
+its latency. We start in the same configuration as the wide-
+area experiments above: five total replicas, with two in the
+US, two in Europe, and one in Asia Pacific. The client is
+always in the US region. We then perform the following
+actions at 10-second increments: crash a US replica; crash
+an EU replica; recover the US replica; crash an AP replica;
+recover the EU replica; recover the AP replica.
+0
+10
+20
+30
+40
+50
+60
+70
+0
+100
+200
+300
+400
+1 US-EU RTT
+2 US-EU RTTs / 1 US-AP RTT
+2 US-AP RTTs
+US US
+EU EU
+AP
+US US
+EU EU
+AP
+US US
+EU EU
+AP
+US US
+EU EU
+AP
+US US
+EU EU
+AP
+US US
+EU EU
+AP
+US US
+EU EU
+AP
+Replicas
+Status
+Time
+(sec)
+Latency (msec)
+Figure 18: Latency of a single-write transaction over time with replicas
+crashing and recovering, as shown in the bottom status row.
+Figure 18 shows the results. At 𝑡= 10 s, the latency goes
+up because the client must now wait for a response from the
+AP replica to form a fast quorum. At 𝑡= 20 s, with only 3 live
+replicas left, no fast quorum can be formed, forcing Tulip to
+execute in two round-trips, with each round-trip requiring a
+US-AP RTT to reach a full classic quorum. At 𝑡= 30 s, the US
+replica recovers, allowing the client to observe a fast quorum
+from 4 replicas in a single US-AP RTT. At 𝑡= 40 s, the AP
+replica crashes, leaving the system with just 3 live replicas
+again. This forces Tulip to again fall back to committing
+in two round-trips, with each round-trip requiring a US-EU
+RTT. It so happens that two US-EU RTTs are almost the same
+as a single US-AP RTT, which is why the latency appears
+not to change. At 𝑡= 50 s, the EU replica recovers, allowing
+Tulip to again commit in a single US-EU RTT. At 𝑡= 60 s,
+the AP replica recovers, which does not change the latency
+because a fast quorum does not require the US client to wait
+for a response from the AP replica.
+We do not compare TAPIR’s handling of replica crashes
+because its implementation lacks support for replica recovery
+and synchronization, as confirmed by TAPIR’s authors.
+8
+Conclusion
+Tulip is a transactional key-value store that supports shard-
+ing, replication, crash-safe storage, MVCC, and coordinator
+recovery, achieves performance competitive with that of
+TAPIR, and comes with a machine-checked proof of correct-
+ness (strict serializability) for its implementation written in
+Go. To verify Tulip, we introduced the PSM approach, which
+combines TLA-style state-machine reasoning with permis-
+sions. PSM allowed us to decompose Tulip’s proof into 10
+types of modules, with explicit permissions capturing the
+dependencies between the modules. Permissions eliminate
+the need for the developer to consider the full cross-product
+of all actions and invariants: most actions in Tulip’s protocol
+proof depend on just one module.
+Acknowledgments
+We thank Tej Chajed, Baltasar Dinis, Jon Howell, Dongjae
+Lee, Derek Leung, Natalie Neamtu, Bryan Parno, the anony-
+mous reviewers, and especially our anonymous shepherd,
+for feedback that improved this paper. This work was sup-
+ported by NSF awards 2319167 and 2524668, and by a gift
+from Amazon.
+References
+[1] O. Babaoğlu and K. Marzullo. Consistent global states of
+distributed systems: Fundamental concepts and mech-
+anisms. Technical report, Laboratory for Computer
+Science, University of Bologna, Italy, 1993.
+[2] T. Chajed, J. Tassarotti, M. F. Kaashoek, and N. Zel-
+dovich. Verifying concurrent, crash-safe systems with
+Perennial. In Proceedings of the 27th ACM Symposium
+on Operating Systems Principles (SOSP), pages 243–258,
+Huntsville, Ontario, Canada, Oct. 2019.
+[3] T. Chajed, J. Tassarotti, M. F. Kaashoek, and N. Zel-
+dovich. Verifying concurrent Go code in Coq with
+Goose. In Proceedings of the 6th International Work-
+shop on Coq for Programming Languages (CoqPL), New
+Orleans, LA, Jan. 2020.
+[4] Y.-S. Chang, R. Jung, U. Sharma, J. Tassarotti, M. F.
+Kaashoek, and N. Zeldovich. Verifying vMVCC, a high-
+performance transaction library using multi-version
+concurrency control. In Proceedings of the 17th USENIX
+Symposium on Operating Systems Design and Implemen-
+tation (OSDI), Boston, MA, July 2023.
+[5] J. C. Corbett, J. Dean, M. Epstein, A. Fikes, C. Frost,
+J. Furman, S. Ghemawat, A. Gubarev, C. Heiser,
+P. Hochschild, W. Hsieh, S. Kanthak, E. Kogan, H. Li,
+A. Lloyd, S. Melnik, D. Mwaura, D. Nagle, S. Quin-
+lan, R. Rao, L. Rolig, D. Woodford, Y. Saito, C. Tay-
+lor, M. Szymaniak, and R. Wang. Spanner: Google’s
+globally-distributed database. In Proceedings of the 10th
+USENIX Symposium on Operating Systems Design and
+Implementation (OSDI), Hollywood, CA, Oct. 2012.
+[6] C. Hawblitzel, J. Howell, M. Kapritsos, J. R. Lorch,
+B. Parno, M. L. Roberts, S. Setty, and B. Zill.
+Iron-
+Fleet: Proving practical distributed systems correct. In
+Proceedings of the 25th ACM Symposium on Operating
+Systems Principles (SOSP), pages 1–17, Monterey, CA,
+Oct. 2015.
+[7] J. M. Hellerstein and P. Alvaro. Keeping CALM: when
+distributed consistency is easy. Communications of the
+ACM, 63(9):72–81, Aug. 2020.
+[8] W. Honoré, J. Kim, J. Shin, and Z. Shao. Much ADO
+about failures: a fault-aware model for compositional
+verification of strongly consistent distributed systems.
+In Proceedings of the 36th Annual ACM Conference on
+Object-Oriented Programming, Systems, Languages, and
+Applications (OOPSLA), Chicago, IL, Oct. 2021.
+[9] W. Honoré, J.-Y. Shin, J. Kim, and Z. Shao.
+Adore:
+Atomic distributed objects with certified reconfigura-
+tion. In Proceedings of the 43rd ACM SIGPLAN Confer-
+ence on Programming Language Design and Implemen-
+tation (PLDI), San Diego, CA, June 2022.
+[10] R. Jung, R. Krebbers, J. Jourdan, A. Bizjak, L. Birkedal,
+and D. Dreyer. Iris from the ground up: a modular foun-
+dation for higher-order concurrent separation logic.
+Journal of Functional Programming, 28:e20, 2018.
+[11] T. Kraska, G. Pang, M. J. Franklin, S. Madden, and
+A. Fekete. MDCC: multi-data center consistency. In
+Proceedings of the 8th ACM EuroSys Conference, Prague,
+Czech Republic, Apr. 2013.
+[12] R. Krebbers, J. Jourdan, R. Jung, J. Tassarotti, J. Kaiser,
+A. Timany, A. Charguéraud, and D. Dreyer. MoSeL:
+a general, extensible modal framework for interactive
+proofs in separation logic. In Proceedings of the 23rd
+ACM SIGPLAN International Conference on Functional
+Programming (ICFP), pages 77:1–30, St. Louis, MO, Sept.
+2018.
+[13] M. Krogh-Jespersen, A. Timany, M. E. Ohlenbusch, S. O.
+Gregersen, and L. Birkedal. Aneris: A mechanised logic
+for modular reasoning about distributed systems. In
+Proceedings of the 29th European Symposium on Pro-
+gramming (ESOP), pages 336–365, Dublin, Ireland, Apr.
+2020.
+[14] L. Lamport. The part-time parliament. ACM Transac-
+tions on Computer Systems, 16(2):133–169, 1998.
+[15] L. Lamport. Fast Paxos. Distributed Computing, 19(2):
+79–103, 2006.
+[16] L. Lamport. The Paxos algorithm, or how to win a Tur-
+ing award, 2024. https://lamport.azurewebsites.
+net/tla/paxos-algorithm.html.
+[17] C. Leau.
+Spring Data Redis - Retwis-J, 2013.
+https://docs.spring.io/spring-data/
+data-keyvalue/examples/retwisj/current/.
+[18] H. Lu, S. Mu, S. Sen, and W. Lloyd. NCC: Natural con-
+currency control for strictly serializable datastores by
+avoiding the timestamp-inversion pitfall. In Proceedings
+of the 17th USENIX Symposium on Operating Systems
+Design and Implementation (OSDI), Boston, MA, July
+2023.
+[19] I. Moraru, D. G. Andersen, and M. Kaminsky. There is
+more consensus in egalitarian parliaments. In Proceed-
+ings of the 24th ACM Symposium on Operating Systems
+Principles (SOSP), pages 358–372, Farmington, PA, Nov.
+2013.
+[20] P. W. O’Hearn. Resources, concurrency, and local rea-
+soning. Theoretical Computer Science, 375(1):271–307,
+2007.
+[21] A. Pilkiewicz and F. Pottier. The essence of monotonic
+state. In Proceedings of the 7th ACM SIGPLAN Workshop
+on Types in Language Design and Implementation (TLDI),
+page 73–86, New York, NY, 2011.
+[22] D. P. Reed. Naming and Synchronization in a Decentral-
+ized Computer System. PhD thesis, Massachusetts Insti-
+tute of Technology, Sept. 1978. http://hdl.handle.
+net/1721.1/16279.
+[23] I. Sergey, J. R. Wilcox, and Z. Tatlock. Programming and
+proving with distributed protocols. In Proceedings of
+the 45th ACM Symposium on Principles of Programming
+Languages (POPL), pages 28:1–28:30, Los Angeles, CA,
+Jan. 2018.
+[24] M. Shapiro, N. Preguiça, C. Baquero, and M. Zawirski.
+Conflict-free replicated data types. In Proceedings of the
+13th International Conference on Stabilization, Safety,
+and Security of Distributed Systems (SSS), page 386–400,
+Berlin, Heidelberg, 2011. Springer-Verlag.
+[25] U. Sharma, R. Jung, J. Tassarotti, M. F. Kaashoek, and
+N. Zeldovich. Grove: a separation-logic library for
+verifying distributed systems. In Proceedings of the
+29th ACM Symposium on Operating Systems Princi-
+ples (SOSP), Koblenz, Germany, Oct. 2023.
+[26] J. Shin, J. Kim, W. Honoré, H. Vanzetto, S. Radhakr-
+ishnan, M. Balakrishnan, and Z. Shao. WormSpace: A
+modular foundation for simple, verifiable distributed
+systems. In Proceedings of the 10th ACM Symposium on
+Cloud Computing (SOCC), pages 299–311, Santa Cruz,
+CA, Nov. 2019.
+[27] A. Timany and L. Birkedal. Reasoning about monotonic-
+ity in separation logic. In Proceedings of the 10th Inter-
+national Conference on Certified Programs and Proofs,
+pages 91–104, Virtual conference, Jan. 2021.
+[28] J. R. Wilcox, D. Woos, P. Panchekha, Z. Tatlock,
+X. Wang, M. D. Ernst, and T. Anderson.
+Verdi: A
+framework for implementing and formally verifying
+distributed systems. In Proceedings of the 36th ACM
+SIGPLAN Conference on Programming Language Design
+and Implementation (PLDI), pages 357–368, Portland,
+OR, June 2015.
+[29] Y. Wu, J. Arulraj, J. Lin, R. Xian, and A. Pavlo. An
+empirical evaluation of in-memory multi-version con-
+currency control. Proceedings of the VLDB Endowment,
+10(7):781–792, Mar. 2017.
+[30] I. Zhang, N. K. Sharma, A. Szekeres, A. Krishnamurthy,
+and D. R. K. Ports. Building consistent transactions with
+inconsistent replication (extended version). Technical
+Report UW-CSE-14-12-01 (v2), University of Washing-
+ton, School of Computer Science and Engineering, Seat-
+tle, WA, Dec. 2014. https://syslab.cs.washington.
+edu/papers/tapir-tr-v2.pdf.
+[31] I. Zhang, N. K. Sharma, A. Szekeres, A. Krishnamurthy,
+and D. R. K. Ports. Building consistent transactions
+with inconsistent replication.
+In Proceedings of the
+25th ACM Symposium on Operating Systems Princi-
+ples (SOSP), Monterey, CA, Oct. 2015.
+[32] T. N. Zhang, K. Singh, T. Chajed, M. Kapritsos, and
+B. Parno. Basilisk: Using provenance invariants to au-
+tomate proofs of undecidable protocols. In Proceedings
+of the 19th USENIX Symposium on Operating Systems
+Design and Implementation (OSDI), Boston, MA, July
+2025.
+A
+Other aspects of Tulip’s design
+(not peer-reviewed)
+This appendix explains other important aspects of Tulip’s
+design. Following the structure of §5.2, we first discuss the
+mechanics of each sub-protocol and then explain the main
+permissions, invariants, and actions used in its formalization.
+Note that the descriptions are inevitably incomplete—and
+at times imprecise—with respect to the actual Rocq develop-
+ment; our goal is to highlight some of Tulip’s design decisions
+and explain how they support correctness proofs in PSM. Re-
+fer to https://github.com/mit-pdos/tulip for Tulip’s code
+and https://github.com/mit-pdos/tulip-proof for its full
+Rocq development.
+A.1
+Committing a transaction
+Once a client successfully prepares transaction 𝑡on all par-
+ticipant groups, it sends ⟨Commit, 𝑡, 𝑤𝑔⟩to the Paxos leader
+of each group, where 𝑤𝑔is transaction 𝑡’s partial write-set
+on group 𝑔. Otherwise, if preparation fails on any group, it
+sends ⟨Abort, 𝑡⟩. Tulip (as in prior work [11, 31]) adopts an
+optimization to reduce the transaction latency by eliminating
+commit replication from the critical path.
+This optimization is enabled by the commit requirement,
+which demands that the outcome of transaction 𝑡be a func-
+tion of the prepare decisions of all 𝑡’s participant groups 𝐺.
+More specifically, 𝑡commits if every group 𝑔∈𝐺prepares;
+𝑡aborts if some 𝑔∈𝐺unprepares.
+An important implication of this requirement is that, after
+making all prepare decisions stable, a transaction client can
+immediately report the outcome while replicating it in the
+background. Even if the client fails before the outcome is suc-
+cessfully replicated, any backup coordinator will eventually
+derive the same outcome and finalize the transaction.
+Verification using PSM. We capture the commit require-
+ment by introducing the transaction result map, a new ab-
+stract state variable whose value is a map from transaction
+timestamps to their corresponding outcomes: committed (⊤)
+or aborted (⊥). As shown in Figure 20, full ownership of this
+map, denoted as
+resm , is assigned to the PSM module
+TxnSystemMach. We formulate the commit requirement by
+Abstract state
+Permission
+Semantics
+Owner
+Stable?
+Prepare map
+𝑔↪
+prepm
+Group 𝑔’s prepare map is prepm
+GroupMach (𝑔)
+No
+𝑔↪
+⟨𝑡, 𝑝⟩
+Group 𝑔’s prepare decision for transaction 𝑡is fixed to 𝑝
+TxnSystemMach
+Yes
+Validation set
+⟨𝑔, 𝑠⟩↪
+vds
+Replica 𝑠’s validation set is vds
+ReplicaMach (𝑔, 𝑠)
+No
+⟨𝑔, 𝑠⟩↪
+vds
+Replica 𝑠’s validation set is vds
+LockInv (rp, 𝑔, 𝑠)
+No
+⟨𝑔, 𝑠⟩↪
+𝑡
+Transaction 𝑡has been validated on replica 𝑠
+GroupMach (𝑔)
+Yes
+Ranked prepare decisions
+⟨𝑔, 𝑠, 𝑡⟩↪
+decs
+Replica 𝑠’s ranked prepare decisions for transaction 𝑡are decs and can be extended
+No owner
+No
+⟨𝑔, 𝑠, 𝑡⟩↪
+decs
+Replica 𝑠’s ranked prepare decisions for transaction 𝑡are decs
+ReplicaMach (𝑔, 𝑠)
+No
+⟨𝑔, 𝑠, 𝑡⟩↪
+decs
+Replica 𝑠’s ranked prepare decisions for transaction 𝑡are decs
+LockInv (rp, 𝑔, 𝑠)
+No
+⟨𝑔, 𝑠, 𝑡⟩↪
+𝑑
+Replica 𝑠’s ranked prepare decisions for transaction 𝑡have prefix 𝑑
+GroupMach (𝑔)
+Yes
+Transaction result map
+resm
+The transaction result map is resm
+TxnSystemMach
+No
+⟨𝑡, 𝑐⟩
+Transaction 𝑡’s result is fixed to 𝑐
+GroupMach (𝑔)
+Yes
+Prepare proposal map
+⟨𝑔, 𝑡⟩↪
+ppm
+Transaction 𝑡’s prepare proposal map on group 𝑔is ppm
+GroupMach (𝑔)
+No
+⟨𝑔, 𝑡⟩↪
+⟨𝑟, 𝑝⟩
+Transaction 𝑡’s prepare proposal at rank 𝑟is fixed to 𝑝
+ReplicaMach (𝑔, 𝑠)
+Yes
+Value history
+𝑘↪
+hist
+Key 𝑘’s value history is hist
+KeyMach (𝑘)
+No
+𝑘↪
+hist
+Key 𝑘’s value history is hist
+GroupMach (𝑔)
+No
+𝑘↪
+ℎ
+Key 𝑘’s value history has prefix ℎ
+Network
+Yes
+Validation history
+⟨𝑔, 𝑠, 𝑘⟩↪
+vdhist
+Replica 𝑠’s validation history for key 𝑘is vdhist
+ReplicaMach (𝑔, 𝑠)
+No
+⟨𝑔, 𝑠, 𝑘⟩↪
+vdhist
+Replica 𝑠’s validation history for key 𝑘is vdhist
+LockInv (rp, 𝑔, 𝑠)
+No
+⟨𝑔, 𝑠, 𝑘⟩↪
+𝑙
+Replica 𝑠’s validation history for key 𝑘has prefix 𝑙
+Network
+Yes
+Command pool
+cpool
+Group 𝑔’s command pool is cpool
+MultiPaxosMach
+No
+cpool
+Group 𝑔’s command pool is cpool
+GroupMach (𝑔)
+No
+Command log
+log
+Group 𝑔’s command log is log
+MultiPaxosMach
+No
+log
+Group 𝑔’s command log is log
+GroupMach (𝑔)
+No
+Figure 19: Permissions on selected abstract state variables introduced by Tulip. For value-history ownership, 𝑔denotes the group handling key 𝑘. For
+command-pool and command-log ownership, GroupMach (𝑔) is the caller of the corresponding Multi-Paxos instance. Stable permissions are duplicable and
+might have multiple owners; the table highlights a selected owner.
+constructing two invariants, InvCommit and InvAbort, over
+the map.
+Figure 20(b) and Figure 20(c) illustrate example states sat-
+isfying the two invariants, respectively. InvCommit requires
+each committed transaction 𝑡𝑐to be accompanied by the sta-
+ble permission 𝑔↪
+⟨𝑡𝑐, ⊤⟩for every participant group
+𝑔of 𝑡𝑐. The permission encodes 𝑡𝑐being prepared on 𝑔and
+is the result of applying ActionPrepare discussed in §5.2 and
+shown in Figure 11(a). Likewise, for each aborted transaction
+𝑡𝑎, InvAbort requires the stable permission 𝑔↪
+⟨𝑡𝑎, ⊥⟩
+for some participant group 𝑔of 𝑡𝑎.
+The transaction result map grows monotonically: once an
+entry ⟨𝑡, 𝑐⟩is inserted into the map, it must stay there forever.
+This monotonicity captures the promise that a transaction
+commit or abort decision must be irreversible. On the proof
+side, it enables the stable permission
+⟨𝑡, 𝑐⟩that can be
+used by other PSM modules to refer to the transaction result
+without depending on the entire transaction result map.
+Figure 21 shows the stable permissions required to send
+the ⟨Commit, 𝑡, 𝑤𝑔⟩and ⟨Abort, 𝑡⟩messages, respectively.
+For commit, the transaction coordinator for 𝑡must establish
+⟨𝑡, ⊤⟩, which can be obtained by applying ActionCommit,
+defined in Figure 20, if the condition to preserve InvCommit
+is met. The same reasoning principle works for abort as well.
+A.2
+Coordinator recovery
+Tulip employs backup 2PC coordinators to clean up leftover
+locks acquired by transaction clients that fail in the middle of
+2PC. Unilaterally aborting these transactions would achieve
+this goal, but could lead to inconsistent outcomes if the client
+has already reported the transaction as committed after the
+prepare phase completed, but before the commit command
+has actually been replicated. Moreover, we must account for
+the possibility of backup coordinator failures, as well as con-
+current coordinators arising from network partitions. Hence,
+the core challenge is to achieve a stable transaction outcome
+in the presence of failed and concurrent coordinators.
+With the commit requirement discussed in §A.1, we can
+reduce the problem of achieving a stable transaction out-
+come to that of achieving a stable prepare decision for each
+participant group—a problem we formulate as a special case
+of Fast Paxos [15], as we describe below.
+Fast Paxos introduces the notions of classic rounds and
+fast rounds. In a classic round, proposers send their proposed
+value to the leader. The leader then picks a single value that is
+“safe”—in the sense that it preserves the value chosen, if any,
+in a lower-numbered round—and asks acceptors to accept
+it. In a fast round, proposers directly propose (potentially
+different) values to acceptors, bypassing the leader to cut
+one network round-trip from the consensus latency. A value
+is considered chosen if it is accepted by a classic quorum
+Variables resm
+Invariants
+resm , InvCommit, InvAbort
+InvCommit ≜∀⟨𝑡, ⊤⟩∈resm. ∀𝑔∈𝐺𝑡. 𝑔↪
+⟨𝑡, ⊤⟩
+InvAbort ≜∀⟨𝑡, ⊥⟩∈resm. ∃𝑔∈𝐺𝑡. 𝑔↪
+⟨𝑡, ⊥⟩
+ActionCommit (𝑡) ≜(∀𝑔∈𝐺𝑡. 𝑔↪
+⟨𝑡, ⊤⟩) ⇛
+⟨𝑡, ⊤⟩
+ActionAbort (𝑡) ≜(∃𝑔∈𝐺𝑡. 𝑔↪
+⟨𝑡, ⊥⟩) ⇛
+⟨𝑡, ⊥⟩
+TxnSystemMach
+(a) Partial PSM specification for the transaction system.
+ts
+cmt
+𝑡
+⊤
+resm
+ts
+prep
+ts
+prep
+𝑡
+⊤
+𝑡
+⊤
+𝑔1 ↪
+⟨𝑡, ⊤⟩
+𝑔2 ↪
+⟨𝑡, ⊤⟩
+∀⟨𝑡, ⊤⟩∈resm.
+∀𝑔∈𝐺𝑡. 𝑔↪
+⟨𝑡, ⊤⟩
+(b) An example state satisfying InvCommit, with 𝐺𝑡= {𝑔1, 𝑔2}.
+ts
+cmt
+𝑡
+⊥
+resm
+ts
+prep
+𝑔1 ↪
+⟨𝑡, ⊥⟩
+𝑡
+⊥
+∀⟨𝑡, ⊥⟩∈resm.
+∃𝑔∈𝐺𝑡. 𝑔↪
+⟨𝑡, ⊥⟩
+(c) An example state satisfying InvAbort, where 𝑔1 ∈𝐺𝑡witnesses the
+existential condition.
+Figure 20: PSM specification and example states capturing Tulip’s commit
+requirement. 𝐺𝑡denotes the set of participant groups of transaction 𝑡.
+in a classic round, or a fast quorum in a fast round. The
+definitions of classic and fast quorums are flexible, but must
+satisfy the quorum requirement [15: §3.1].
+Tulip specializes Fast Paxos as follows. The very first
+round (i.e., rank = 0) is the only fast round; all subsequent
+rounds are classic. The fast quorum size is ⌈3
+4𝑛⌉, and the clas-
+sic quorum size is ⌈𝑛+1
+2 ⌉, where 𝑛is the number of replicas
+in a replica group. Proposers, acceptors, and leaders roughly
+map to Tulip’s transaction clients, replicas, and backup coor-
+dinators. Achieving a stable group prepare decision is then
+cast as choosing “prepared” (⊤) or “unprepared” (⊥) using a
+distinct instance of Fast Paxos.
+With this framing, we now describe Tulip’s coordinator
+recovery. Tulip detects possible failures of 2PC coordina-
+tors with timeouts: if transaction 𝑡currently holds locks on
+its write-set, but the replica has not received a keep-alive
+message from the latest coordinator (whether the client or a
+backup coordinator) for some time, the replica spawns a new
+backup coordinator for 𝑡. The new coordinator is assigned
+rank 𝑟= 2 if the replica has not seen another backup coordi-
+nator for 𝑡, or 𝑟= 𝑟𝑡+ 1 otherwise, where 𝑟𝑡is the largest
+rank for 𝑡seen by the replica.
+The backup coordinator initiates the recovery proce-
+dure by sending ⟨Inqire, 𝑡, 𝑟⟩to all replicas in each of
+𝑡’s participant groups 𝐺(this explains why we include
+𝐺in the ⟨FastPrepare, 𝑡, 𝑤𝑔, 𝐺⟩message). Upon receiv-
+ing the message, each replica first checks whether 𝑡has
+been committed or aborted, or whether it has heard
+Message
+Stable permission
+⟨Commit, 𝑡, 𝑤𝑔⟩
+⟨𝑡, ⊤⟩
+⟨Abort, 𝑡⟩
+⟨𝑡, ⊥⟩
+Figure 21: Stable permissions associated with commit and abort messages.
+from a higher-ranked coordinator; if so, it responds with
+⟨Committed, 𝑡⟩, ⟨Aborted, 𝑡⟩, or ⟨StaleCoord, 𝑡⟩, respec-
+tively. For ⟨Committed, 𝑡⟩or ⟨Aborted, 𝑡⟩, the backup co-
+ordinator simply follows the decision and finalizes the trans-
+action on each participant group; for ⟨StaleCoord, 𝑡⟩, it
+immediately terminates.
+Otherwise, the replica reports the transaction status us-
+ing the message ⟨TxnStatus, 𝑡, 𝑟, 𝑟𝑙, 𝑝, 𝑏⟩, where ⟨𝑟𝑙, 𝑝⟩is
+the latest prepare proposal—made by the highest-ranked
+coordinator—and boolean 𝑏indicates whether 𝑡has been
+validated (i.e., has acquired locks at some point). If the replica
+has no such information, it sets ⟨𝑟𝑙, 𝑝⟩= ⟨0, ⊥⟩and 𝑏= ⊥.
+The replica also promises not to accept prepare decisions
+from coordinators with a lower rank. Based on the TxnSta-
+tus responses, the backup coordinator must make prepare
+decisions consistent with what the client could have made—a
+process we refer to as stabilization, described below.
+The backup coordinator waits until a classic quorum of
+replicas has responded, and collects the latest proposals in-
+cluded in their TxnStatus messages. Let ⟨𝑟ℎ, 𝑝ℎ⟩be the
+highest-ranked proposal among them. If 𝑟ℎ> 0 (i.e., a clas-
+sic Fast Paxos round), then the backup coordinator simply
+follows the prepare decision 𝑝ℎ: it sends ⟨Prepare, 𝑡, 𝑟⟩if
+𝑝ℎ= ⊤, or ⟨Unprepare, 𝑡, 𝑟⟩otherwise. If 𝑟ℎ= 0 (i.e., the
+only fast round), this entails that the prepare decision could
+not have been chosen at any positive rank below 𝑟. Hence,
+the backup coordinator only needs to determine the decision
+that may have been chosen at rank 0.
+The possibly chosen decision can be determined by sim-
+ply counting the prepare decisions accepted by the replicas.
+For instance, in a five-replica setup, if a backup coordinator
+receives two ⊥responses and one ⊤response, then it can
+safely propose ⊥. The reason is that ⊤has not reached a
+majority in the responding classic quorum and therefore
+could not have been chosen. We provide detailed reasoning
+in the correctness proof at the end of this section.
+After stabilization, the coordinator follows the commit
+requirement to commit or abort the transaction across all
+participant groups, thereby releasing the leftover locks.
+Verification using PSM. The main correctness criterion
+of coordinator recovery is to ensure prepare stability. This
+means that all coordinators of a given transaction, includ-
+ing the client and any backup coordinators, must make a
+consistent decision to prepare or unprepare the transaction
+on a certain replica group, even in the face of failures. As
+discussed earlier, Tulip achieves prepare stability using a
+special case of Fast Paxos. Consequently, the PSM speci-
+Variables ppm
+Invariants ⟨𝑔, 𝑡⟩↪
+ppm , InvProposal
+SafeProposal (𝑟, 𝑝) ≜∃𝑚. EqLatestFast (𝑟, 𝑝, 𝑚) ∗∗⟨𝑔, 𝑠, 𝑡⟩↪
+𝑑
+⟨𝑠, 𝑑⟩∈𝑚
+InvProposal ≜∀⟨𝑟, 𝑝⟩∈ppm. SafeProposal (𝑟, 𝑝)
+ActionPropose (𝑟, 𝑝) ≜SafeProposal (𝑟, 𝑝) ⇛⟨𝑔, 𝑡⟩↪
+⟨𝑟, 𝑝⟩
+GroupMach (𝑔)
+Variables decs
+Invariants ⟨𝑔, 𝑠, 𝑡⟩↪
+decs , InvDecision
+InvDecision ≜
+∀𝑟, 𝑝. 𝑟> 0 ⟹decs [𝑟] = Some (𝑝) −∗⟨𝑔, 𝑡⟩↪
+⟨𝑟, 𝑝⟩
+ActionAcceptFast (𝑝) ≜⟨𝑔, 𝑠, 𝑡⟩↪
+[]
+⇛⟨𝑔, 𝑠, 𝑡⟩↪
+[𝑝]
+ActionAccept (𝑟, 𝑝, 𝑑) ≜
+len (𝑑) ≤𝑟∧⟨𝑔, 𝑡⟩↪
+⟨𝑟, 𝑝⟩∗⟨𝑔, 𝑠, 𝑡⟩↪
+𝑑
+⇛
+⟨𝑔, 𝑠, 𝑡⟩↪
+extend (𝑑, 𝑟, 𝑝)
+ActionInquire (𝑟, 𝑑) ≜
+len (𝑑) ≤𝑟∧⟨𝑔, 𝑠, 𝑡⟩↪
+𝑑
+⇛⟨𝑔, 𝑠, 𝑡⟩↪
+fill (𝑑, 𝑟)
+ReplicaMach (𝑔, 𝑠)
+(a) Partial PSM specifications for replica groups and replicas. In both speci-
+fications, 𝑡denotes a transaction whose 2PC process has begun at the corre-
+sponding group or replica. For each 𝑡, the group module maintains a prepare
+proposal map (ppm), while each replica module maintains ranked prepare
+decisions (decs). EqLatestFast (𝑟, 𝑝, 𝑚) requires 𝑝to match the decision ac-
+cepted at the largest positive rank below 𝑟among 𝑚, if any. Otherwise, if
+a decision is accepted at rank 0 by more than half of the quorum, 𝑝must
+match that decision; if neither condition holds, 𝑝may be arbitrary. The
+function fill (𝑑, 𝑟) fills 𝑑with None until its length reaches 𝑟.
+rank prep
+𝑟
+𝑝2
+⟨𝑔, 𝑡⟩↪
+ppm
+𝑝1
+𝑝2
+⟨𝑔, 𝑠1, 𝑡⟩↪
+𝑑1
+⟨𝑔, 𝑠2, 𝑡⟩↪
+𝑑2
+rank
+𝑟
+∀⟨𝑟, 𝑝2⟩∈ppm.
+SafeProposal (𝑟, 𝑝2)
+(b) An example state satisfying InvProposal.
+𝑝
+⟨𝑔, 𝑠, 𝑡⟩↪
+decs
+rank
+𝑟
+rank prep
+𝑟
+𝑝
+⟨𝑔, 𝑡⟩↪
+⟨𝑟, 𝑝⟩
+⟨𝑔, 𝑡⟩↪
+⟨𝑟, 𝑝⟩
+∀𝑟, 𝑝. 𝑟≠0 ⟹decs [𝑟] = Some (𝑝)
+−∗
+(c) An example state satisfying InvDecision.
+Figure 22: PSM specifications and example states capturing stability of
+prepare decisions.
+fications related to prepare stability resemble those of the
+single-decree Paxos example shown in Figure 5.
+Figure 22(a) shows the PSM specifications. The first ab-
+stract state variable, the prepare proposal map, is owned by
+the group module and represented by ⟨𝑔, 𝑡⟩↪
+ppm . The
+map associates each coordinator rank with the prepare deci-
+sion made by the coordinator for transaction 𝑡.
+The second abstract state variable, the ranked prepare
+decisions (already introduced in §5.2), has a similar structure
+to the voted list of a Paxos acceptor: for each group 𝑔, replica
+𝑠, and transaction 𝑡, ⟨𝑔, 𝑠, 𝑡⟩↪
+decs
+records a list decs of
+Message
+Stable permission
+⟨FastPrepare, 𝑡, 𝑤𝑔, 𝐺⟩
+None
+⟨FastResult, 𝑡, 𝑝, 𝑏⟩
+∃𝑑. ⟨𝑔, 𝑠, 𝑡⟩↪
+𝑑
+∧𝑑[0] = 𝑝
+⟨𝑔, 𝑠⟩↪
+𝑡if 𝑏= true
+⟨Prepare, 𝑡, 𝑟⟩
+⟨𝑔, 𝑡⟩↪
+⟨𝑟, ⊤⟩
+⟨Unprepare, 𝑡, 𝑟⟩
+⟨𝑔, 𝑡⟩↪
+⟨𝑟, ⊥⟩
+⟨Prepared, 𝑡, 𝑟⟩
+∃𝑑. ⟨𝑔, 𝑠, 𝑡⟩↪
+𝑑
+∧𝑑[𝑟] = ⊤
+⟨Unprepared, 𝑡, 𝑟⟩
+∃𝑑. ⟨𝑔, 𝑠, 𝑡⟩↪
+𝑑
+∧𝑑[𝑟] = ⊥
+⟨Inqire, 𝑡, 𝑟⟩
+None
+⟨TxnStatus, 𝑡, 𝑟, 𝑟𝑙, 𝑝, 𝑏⟩
+∃𝑑. ⟨𝑔, 𝑠, 𝑡⟩↪
+𝑑
+∧len (𝑑) ≥𝑟∧𝑑[𝑟𝑙] = 𝑝
+⟨𝑔, 𝑠⟩↪
+𝑡if 𝑏= true
+Figure 23: Stable permissions associated with prepare-related messages.
+When present, 𝑔identifies the relevant replica group, and 𝑠identifies the
+replica sending the response.
+optional prepare decisions indexed by coordinator ranks. At
+index 𝑟, None means no decision has been accepted at rank
+𝑟, and Some (𝑝) means 𝑝has been accepted at rank 𝑟. One
+half of its ownership, ⟨𝑔, 𝑠, 𝑡⟩↪
+decs , is assigned to the
+replica module and the other half, ⟨𝑔, 𝑠, 𝑡⟩↪
+decs , to the
+replica lock invariant.
+The group invariant InvProposal, akin to Inv2a in Figure 5,
+requires the proposed decision to match the decision ac-
+cepted at the largest classic rank 𝑟> 0, if any, among some
+classic quorum of replicas. Otherwise, if a decision has been
+accepted at the fast rank 𝑟= 0 by more than half of the
+quorum, the proposed decision must match that decision. If
+neither condition holds, any decision may be proposed. For
+instance, Figure 22(b) illustrates an example state satisfying
+the invariant: the decision proposed at rank 𝑟must be 𝑝2
+because 𝑝2 was accepted at the largest rank before 𝑟among
+the classic quorum {𝑠1, 𝑠2}.
+The replica invariant InvDecision has almost the same
+structure as Inv2b in Figure 5, except for the additional
+premise 𝑟> 0. The invariant asserts that any prepare de-
+cision 𝑝accepted at a classic rank 𝑟> 0 must have been
+proposed first. At the end of this section, we will prove
+prepare stability using these invariants.
+The four actions defined in Figure 22(a), one in the group
+module and three in the replica module, establish the stable
+permissions associated with prepare-related messages, as
+summarized in Figure 23. We next explain how these actions
+model 2PC prepare and coordinator recovery.
+The first replica action ActionAcceptFast (𝑝) models how
+a replica responds to a ⟨FastPrepare, 𝑡, 𝑤𝑔, 𝐺⟩request is-
+sued by the client of transaction 𝑡. This action requires
+that the ranked-decision list does not yet exist, implying
+that the replica has not heard from any backup coordi-
+nator of transaction 𝑡. In this case, the replica program
+can allocate full ownership of an empty ranked-decision
+list, ⟨𝑔, 𝑠, 𝑡⟩↪
+[] , and apply ActionAcceptFast (𝑝) where
+𝑝= ⊤if the replica successfully validates the transaction’s
+𝑠1
+𝑠2
+𝑠3
+𝑝1
+𝑝1
+𝑝𝑟
+rank
+𝑟1
+𝑟
+Goal. 𝑝𝑟= 𝑝1
+P1. 𝑝1 is chosen at 𝑟1 (gray box)
+P2. InvProposal: 𝑝𝑟equals the first
+value blue box encounters
+IH. Accepted values in (𝑟1, 𝑟): 𝑝1
+Figure 24: Illustration of the inductive argument for prepare stability.
+partial write-set 𝑤𝑔, or otherwise 𝑝= ⊥. Applying this
+action allows the replica to obtain the stable permission
+required to reply with ⟨FastResult, 𝑡, 𝑝, 𝑏⟩.
+The group action ActionPropose (𝑟, 𝑝) is invoked on the
+transaction client’s slow path (in which case 𝑟= 1) or by a
+backup coordinator (𝑟> 1). The action proposes the prepare
+decision 𝑝at rank 𝑟and produces the stable permission
+⟨𝑔, 𝑡⟩↪
+⟨𝑟, 𝑝⟩required to send ⟨Prepare, 𝑡, 𝑟⟩when 𝑝=
+⊤or ⟨Unprepare, 𝑡, 𝑟⟩when 𝑝= ⊥. For transaction clients,
+the SafeProposal (𝑟, 𝑝) required by the action can be obtained
+from the stable permissions carried by ⟨FastResult, 𝑡, 𝑝, 𝑏⟩
+responses; backup coordinators obtain it from those carried
+by ⟨TxnStatus, 𝑡, 𝑟, 𝑟𝑙, 𝑝, 𝑏⟩responses, as discussed later.
+The second replica action ActionAccept (𝑟, 𝑝, 𝑑) captures
+a replica’s response to a ⟨Prepare, 𝑡, 𝑟⟩or ⟨Unprepare, 𝑡, 𝑟⟩
+request, which is issued by either the client or a backup
+coordinator.
+This action conditions on two facts:
+(1)
+the list has length at most 𝑟, and (2) the request carries
+⟨𝑔, 𝑡⟩↪
+⟨𝑟, 𝑝⟩, produced by the group action described
+above. Intuitively, the first condition indicates that the
+replica has not received any message from a backup coordi-
+nator of transaction 𝑡with rank greater than 𝑟. The stable
+permission ⟨𝑔, 𝑡⟩↪
+⟨𝑟, 𝑝⟩allows us to re-establish In-
+vDecision after accepting 𝑝at rank 𝑟. This action fills the
+list with None through index 𝑟−1 and then appends 𝑝at
+index 𝑟. Applying this action allows the replica to obtain the
+stable permission required to respond with ⟨Prepared, 𝑡, 𝑟⟩
+or ⟨Unprepared, 𝑡, 𝑟⟩.
+The last replica action ActionInquire (𝑟, 𝑑) is used when
+a replica receives an ⟨Inqire, 𝑡, 𝑟⟩request from a backup
+coordinator of transaction 𝑡with rank 𝑟. Again, it conditions
+on the replica’s ranked prepare decisions having length at
+most 𝑟(i.e., it has not received any message from a coordina-
+tor with rank above 𝑟). This action fills the ranked-decision
+list with None through index 𝑟−1. Applying it allows the
+replica to obtain the stable permission required to respond
+with ⟨TxnStatus, 𝑡, 𝑟, 𝑟𝑙, 𝑝, 𝑏⟩, where 𝑝is the accepted deci-
+sion at the largest rank 𝑟𝑙. If no decision has been accepted,
+the replica sets 𝑟𝑙= 0 and 𝑝= ⊥. The boolean 𝑏indicates
+whether transaction 𝑡has been validated.
+We conclude our discussion of coordinator recovery by
+proving prepare stability using the invariants InvProposal
+and InvDecision from Figure 22(a), together with InvPrepared
+from Figure 11(a).
+Proof sketch. Our goal is to show that if ⟨𝑡, ⊤⟩appears in
+the prepare map, then ⊤is the only prepare decision that can
+ever be chosen for transaction 𝑡(recall that a value is chosen
+at rank 𝑟if it is accepted by a fast quorum when 𝑟= 0, or
+by a classic quorum when 𝑟> 0). By InvPrepared we know
+that ⊤has been chosen at some rank. Thus, it suffices to
+show that any two chosen values agree. Let 𝑝1 and 𝑝2 be the
+values chosen at 𝑟1 and 𝑟2, respectively, and, without loss of
+generality, assume 𝑟1 ≤𝑟2. We show 𝑝1 = 𝑝2.
+Case: 𝑟1 = 𝑟2. This follows from the fact that any two
+quorums (fast or classic) have a non-empty intersection.
+Case: 0 < 𝑟1 < 𝑟2 (both are classic). It suffices to show that
+any value 𝑝𝑟accepted at rank 𝑟> 𝑟1 equals 𝑝1. By (strong)
+induction on 𝑟and the invariant InvDecision, we assume
+any value accepted in [𝑟1, 𝑟) is 𝑝1. The invariant InvProposal
+asserts that 𝑝𝑟= 𝑝𝑙, where 𝑝𝑙is the value accepted at 𝑟𝑙, the
+highest rank less than 𝑟with an accepted value among some
+quorum. We illustrate in Figure 24 the process of finding
+𝑟𝑙as “pushing the blue box backward” from 𝑟−1 until it
+encounters an accepted value. By the quorum intersection
+rule, we have 𝑟1 ≤𝑟𝑙< 𝑟, and therefore 𝑝𝑟= 𝑝1.
+Case: 𝑟1 = 0 and 𝑟2 > 0 (𝑟1 fast and 𝑟2 classic). The argu-
+ment is identical to the previous case, except when 𝑟𝑙= 0,
+which we discuss below. Assume, for contradiction, 𝑝1 ≠𝑝2.
+By the invariant InvProposal, the negation of 𝑝2—namely,
+𝑝1—does not reach a majority in some classic quorum. This
+contradicts the assumption that 𝑝1 is chosen, and a key prop-
+erty of classic and fast quorums: if a value is chosen by a
+fast quorum, then it must have been accepted by a majority
+within any classic quorum.
+A.3
+Transactional read with MVCC
+Tulip uses explicit timestamps both to order transactions and
+to version reads and writes, implementing a form of multi-
+version concurrency control (MVCC) [4, 22, 29]. Instead of
+modifying values in-place, replicas handle a write request
+by appending a new version for the key being modified,
+consisting of the transaction timestamp and the new value.
+Under MVCC, reading a key at timestamp 𝑡should return
+the value last written by the same transaction, if such a write
+exists, or else the value written by the transaction 𝑡′ that
+immediately precedes 𝑡; if no such write exists, the read
+returns absence. As with prepares, reads have two execution
+paths: fast-read and quorum-read.
+Fast-read. To read key 𝑘, the client for transaction 𝑡first
+checks its local write-set and immediately returns the value if
+one exists. Otherwise, the client sends a ⟨Read, 𝑡, 𝑘⟩request
+to all replicas in the group hosting 𝑘.
+On receiving the request, each replica inspects its local
+multi-version database for the versions written to 𝑘. If it
+finds a version with timestamp 𝑡′ > 𝑡, then it responds to
+the client with ⟨FastRead, 𝑡, 𝑘, 𝑣⟩, where 𝑣is the value of
+the version whose timestamp immediately precedes 𝑡, or
+absence if no such version exists. Once it receives such a
+Variables hist
+Invariants 𝑘↪
+hist
+ActionWrite (𝑡, 𝑣, ℎ) ≜len (ℎ) ≤𝑡∧𝑘↪
+ℎ⇛𝑘↪
+lextend (ℎ, 𝑡, 𝑣)
+KeyMach (𝑘)
+Variables vdhist
+Invariants ⟨𝑔, 𝑠, 𝑘⟩↪
+vdhist
+ActionValidate (𝑡, 𝑙) ≜
+len (𝑙) ≤𝑡∧⟨𝑔, 𝑠, 𝑘⟩↪
+𝑙⇛⟨𝑔, 𝑠, 𝑘⟩↪
+fextend (𝑙, 𝑡, ⊤)
+ActionPromise (𝑡, 𝑙) ≜
+len (𝑙) ≤𝑡∧⟨𝑔, 𝑠, 𝑘⟩↪
+𝑙⇛⟨𝑔, 𝑠, 𝑘⟩↪
+ffill (𝑙, 𝑡)
+ReplicaMach (𝑔, 𝑠)
+Figure 25: Partial PSM specifications capturing read correctness. The
+function lextend (ℎ, 𝑡, 𝑣) first fills value history ℎthrough index 𝑡−1 using
+its last value (or the “tombstone” record if the key has not been written
+before), and then appends 𝑣. The function fextend (𝑙, 𝑡, 𝑏) fills list 𝑙through
+index 𝑡−1 using ⊥, and then appends 𝑏. The function ffill (𝑙, 𝑡) performs
+only the filling step of fextend.
+response, the client immediately concludes the read with
+result 𝑣, without waiting for the remaining replicas.
+Quorum-read. If a replica determines that all its local
+versions of 𝑘have timestamps below 𝑡, it responds with
+⟨QuorumRead, 𝑡, 𝑡𝑟, 𝑘, 𝑣𝑟⟩, where ⟨𝑡𝑟, 𝑣𝑟⟩is the most recent
+version available, or 𝑡𝑟= 0 if none exists. Additionally, the
+replica creates an inconsistent log entry to record that it
+will not validate any transactions with timestamps in the
+interval (𝑡𝑟, 𝑡). A subtlety arises if there exists a transac-
+tion 𝑡𝑝∈(𝑡𝑟, 𝑡) holding 𝑘’s lock: the replica cannot yet rule
+out that transaction 𝑡𝑝will commit. In this case, the replica
+must wait until 𝑡𝑝has released the lock (by committing or
+aborting) before replying to the client.
+Once the client collects a classic quorum of QuorumRead
+responses, it picks the value 𝑣𝑙with the highest timestamp
+among the responses as the final read result.
+Verification using PSM. To capture the correctness of
+transaction reads, we introduce a new per-key state vari-
+able, value history, which serves as an abstraction of the
+MVCC database state [4]. Each value history is a list of
+values indexed by timestamps.
+Figure 25 shows the per-key PSM module KeyMach (𝑘),
+including the half-ownership 𝑘↪
+hist of key 𝑘’s value
+history (the other half, not shown in the figure, is owned
+by the group that handles key 𝑘to maintain consistency
+between the value history and the commit records in the
+Paxos log). We further define an action ActionWrite (𝑡, 𝑣, ℎ)
+to model transaction 𝑡writing to the key with value 𝑣: it fills
+the value history ℎwith its most recent value (or “tombstone”
+records if none exists) up to index 𝑡−1, then appends 𝑣at
+index 𝑡.
+As discussed earlier, the fast-read path of a key is enabled
+for transaction 𝑡if there exists a transaction 𝑡′ > 𝑡that has
+already committed its update to the key. Using the value-
+history abstraction, this condition simply translates to the
+Message
+Stable permission
+⟨Read, 𝑡, 𝑘⟩
+None
+⟨FastRead, 𝑡, 𝑘, 𝑣⟩
+∃ℎ. 𝑘↪
+ℎ∧ℎ[𝑡−1] = 𝑣
+⟨QuorumRead, 𝑡, 𝑡𝑟, 𝑘, 𝑣𝑟⟩∃ℎ. 𝑘↪
+ℎ∧ℎ[𝑡𝑟] = 𝑣𝑟
+∃𝑙. ⟨𝑔, 𝑠, 𝑘⟩↪
+𝑙∧∀𝑡′ ∈(𝑡𝑟, 𝑡). 𝑙[𝑡′] = ⊥
+𝑣𝑟
+⊥
+⊥
+(permissions depicted)
+𝑡𝑟
+𝑡
+Figure 26: Stable permissions associated with read messages. When present,
+𝑔identifies the relevant replica group, and 𝑠identifies the replica sending
+the response. The final row illustrates the two history prefixes carried by a
+QuorumRead response.
+value history containing some value at index 𝑡−1. Moreover,
+since value histories also grow monotonically, we can extract
+the stable permission 𝑘↪
+ℎas a witness that values
+of the key at certain timestamps are fixed. As shown in
+Figure 26, the ⟨FastRead, 𝑡, 𝑘, 𝑣⟩message uses this stable
+permission to encode its promise.
+For quorum reads, we introduce another state variable
+to formalize the replica’s promise not to validate transac-
+tions whose timestamps fall within a certain range. For each
+replica-key pair, we add another monotonic list called the
+validation history. A validation history is a list of validation
+decisions indexed by timestamps. A value of “validated” (⊤)
+at index 𝑡in the list for key 𝑘indicates that transaction 𝑡,
+whose write-set includes 𝑘, has been validated on the replica;
+a value of “unvalidated” (⊥), on the other hand, means that 𝑡
+has not been—and will not be—validated on the replica.
+As
+illustrated
+in
+Figure
+25,
+the
+half-ownership
+⟨𝑔, 𝑠, 𝑘⟩↪
+vdhist
+of the validation history belongs to
+the ReplicaMach (𝑔, 𝑠) module. The other half is owned by
+the lock invariant LockInv (rp, 𝑔, 𝑠) of the replica program
+to connect the abstract state with the implementation state.
+We also define actions to update validation histories in the
+following two cases. First, upon successfully validating
+transaction 𝑡on the replica, ActionValidate (𝑡, 𝑙) is applied
+for each key in 𝑡’s write-set: it extends the validation history
+𝑙with ⊥up to 𝑡−1, and appends ⊤at index 𝑡. Second,
+when processing a ⟨Read, 𝑡, 𝑘⟩message in the slow path,
+ActionPromise (𝑡, 𝑙) extends 𝑘’s validation history 𝑙on the
+replica with ⊥up to 𝑡−1.
+The extension made by ActionPromise (𝑡, 𝑙) allows a
+replica to establish the stable permissions required to send
+a ⟨QuorumRead, 𝑡, 𝑡𝑟, 𝑘, 𝑣𝑟⟩message, as shown in Figure 26.
+The stable permissions have two parts: 𝑘↪
+ℎasserts
+that the value history contains value 𝑣𝑟at timestamp 𝑡𝑟, while
+⟨𝑔, 𝑠, 𝑘⟩↪
+𝑙, the stable permission for validation histo-
+ries, serves as the promise that no transactions in the time-
+stamp range (𝑡𝑟, 𝑡) will be validated by the replica. These
+stable permissions are at the heart of the correctness argu-
+ment for quorum reads, as demonstrated below.
+The key to proving the correctness of quorum reads at
+timestamp 𝑡is to show that 𝑡𝑙—the largest timestamp among
+the collected QuorumRead responses—immediately pre-
+⊥
+⊥
+𝑣𝑙
+𝑠1
+⊥
+⊥
+⊥
+⊥
+⊤
+𝑠2
+⊤
+𝑠3
+timestamp
+𝑡𝑙
+𝑡𝑐
+𝑡
+𝑄𝑟
+P1. Requirement of quorum-read
+⟹𝑡read from quorum 𝑄𝑟
+𝑄𝑝
+P3. Assumption that 𝑡𝑐commits
+⟹𝑡𝑐validated on quorum 𝑄𝑝
+Goal. No committed txn 𝑡𝑐∈(𝑡𝑙, 𝑡)
+P2. 𝑡𝑙is the largest among the responses from 𝑄𝑟
+⟹𝑄𝑟promised not to validate txns in the range (𝑡𝑙, 𝑡)
+contradiction
+Figure 27: Illustration of the read-consistency proof for a quorum read.
+cedes 𝑡. This amounts to showing that no transaction in
+the range (𝑡𝑙, 𝑡) could have committed.
+Proof sketch. Assume, for contradiction, the existence of a
+committed transaction 𝑡𝑐∈(𝑡𝑙, 𝑡). Recall that the stable per-
+mission of ⟨QuorumRead, 𝑡, 𝑡𝑟, 𝑘, 𝑣𝑟⟩, as shown in Figure 26,
+asserts that the value history contains 𝑣𝑟at timestamp 𝑡𝑟, and
+that no transactions in the range (𝑡𝑟, 𝑡) can be validated on
+the replica that replies with the message (i.e., the validation
+history for 𝑘contains ⊥in that range).
+Figure 27 illustrates an example in which quorum-read
+responses are collected from a quorum 𝑄𝑟, with 𝑠1 ∈𝑄𝑟
+responding with the latest version ⟨𝑡𝑙, 𝑣𝑙⟩. From the fact that
+𝑡𝑙is the largest timestamp among the responses, we know
+that replicas in 𝑄𝑟must have all promised not to validate
+transactions within the range (𝑡𝑙, 𝑡), as depicted by the blue
+box in Figure 27.
+Moreover, a committed transaction must be validated on
+some classic quorum. From the assumption that 𝑡𝑐is com-
+mitted, we obtain a quorum 𝑄𝑝on which 𝑡𝑐is validated.
+Using the majority rule, we can exhibit a replica (e.g., 𝑠2 ∈
+𝑄𝑟∩𝑄𝑝in Figure 27) that, contradictorily, promised not to
+validate 𝑡𝑐but also validated 𝑡𝑐.
+A.4
+Multi-Paxos library
+Intuitively, the primary abstract state exposed by the Multi-
+Paxos interface is an append-only log. The API provided
+by Tulip’s internal Multi-Paxos library, however, does not
+have a direct Append (𝑣) operation. Instead, the API provides
+two functions: Submit (𝑣), which allows the caller to request
+that 𝑣be added to the log, and Lookup (𝑖), which allows the
+caller to learn what value appears at position 𝑖in the log.
+This API design aligns more closely with typical usage of
+the library, where users submit a command in one thread
+and apply replicated commands in another.
+Verification using PSM. As shown in Figure 28, we specify
+Multi-Paxos with two new abstract state variables: the com-
+mand pool, which reflects the set of commands that callers
+have submitted, and the command log, which represents the
+set of commands that have been agreed upon in a Multi-
+Paxos group. We represent both as fractional permissions:
+one half of the ownership is maintained internally by the
+Variables cpool, log
+Invariants
+cpool ,
+log , InvSubsume
+InvSubsume ≜∀𝑣∈log. 𝑣∈cpool
+ActionSubmit (𝑣) ≜
+cpool ⇛
+cpool ∪{𝑣}
+ActionLookup ≜
+log ⇛∃log′.
+log′ ∧log ⪯log′
+MultiPaxosMach
+Figure 28: Partial PSM specification for one Multi-Paxos instance.
+Multi-Paxos module, and the other half by the caller module—
+the group module in Tulip’s case.
+Further, we define two actions to update the abstract state:
+ActionSubmit (𝑣) adds the command 𝑣to the command pool
+and is used when callers invoke Submit (𝑣). ActionLookup
+is used when callers invoke Lookup (𝑖). The action, counter-
+intuitively, mutates the command log; moreover, the caller
+cannot control the new value—it only knows that some com-
+mands have been appended to the log. This specification
+design offers the Multi-Paxos library implementation great
+flexibility in deciding what commands end up appearing in
+the log, allowing it to account for duplicate, missing, and
+out-of-order commands due to network and server failures.
+However, one important caveat remains: library users of-
+ten need to associate arbitrary invariants with the submitted
+commands, but the gap between the command pool and the
+log means that the caller cannot use the invariants by the
+time a command is read via Lookup (𝑖). We resolve this gap
+by enforcing the invariant InvSubsume, which requires that
+every command in the log also be present in the command
+pool. Put differently, only commands submitted by the users
+can be added to the agreed-upon log. Importantly, this in-
+variant enables callers to transfer arbitrary invariants from
+the command pool to the command log.
+As an example usage of the Multi-Paxos library, consider
+Tulip’s 2PC commit, as described in §A.1. Recall that when a
+transaction client is ready to commit a transaction with time-
+stamp 𝑡with partial write-set 𝑤𝑔, it sends a ⟨Commit, 𝑡, 𝑤𝑔⟩
+request to the Multi-Paxos leader of group 𝑔. On receiving
+the request, the leader calls Submit to initiate replication of
+a new commit command.
+To preclude the bug in which a leader replicates a commit
+command for a transaction when it should not, we define a
+user-level invariant that requires every commit command
+in the command pool to be associated with
+⟨𝑡, ⊤⟩, the
+same stable permission that came with the ⟨Commit, 𝑡, 𝑤𝑔⟩
+request. Once the commit command is agreed upon, a replica
+might retrieve it from the log via Lookup and apply it. To
+prove the correctness of applying the commit command, the
+replica needs the stable permission
+⟨𝑡, ⊤⟩asserting that
+the transaction is indeed committed. Even though the user-
+level invariant ties the stable permission to commands in
+the command pool, rather than the log, the library invariant
+InvSubsume allows the proof to conclude that every user-
+level invariant must also hold for the commands in the log.
+
