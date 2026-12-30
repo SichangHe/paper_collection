@@ -1,0 +1,2188 @@
+It Takes Two to Entangle
+Zhanghan Wang∗
+New York University
+New York, NY, United States
+zhanghan.wang@nyu.edu
+Ding Ding∗
+New York University
+New York, NY, United States
+dding@nyu.edu
+Hang Zhu†
+ByteDance Seed
+Bellevue, WA, United States
+hang.zhu@bytedance.com
+Haibin Lin
+ByteDance Seed
+Bellevue, WA, United States
+linhaibin.eric@gmail.com
+Aurojit Panda†
+New York University
+New York, NY, United States
+apanda@cs.nyu.edu
+Abstract
+Distributed machine learning training and inference is com-
+mon today because today’s large models require more mem-
+ory and compute than can be provided by a single GPU.
+Distributed models are generally produced by programmers
+who take a sequential model specification and apply several
+distribution strategies to distribute state and computation
+across GPUs. Unfortunately, bugs can be introduced in the
+process, and a distributed model implementation’s outputs
+might differ from the sequential model’s outputs. In this
+paper, we describe an approach to statically identify such
+bugs by checking model refinement, that is, can the sequen-
+tial model’s outputs be reconstructed from the distributed
+model’s outputs? Our approach, implemented in Entangle,
+uses iterative rewriting to prove model refinement. Our ap-
+proach can scale to today’s large models and deployments:
+we evaluate it using GPT and Llama-3. Further, it provides
+actionable outputs that aids in bug localization.
+CCS Concepts: • Software and its engineering →Formal
+software verification; • Computing methodologies →
+Neural networks.
+Keywords: Formal Verification, Distributed Deep Learning,
+Equality Saturation, Bug Localization
+ACM Reference Format:
+Zhanghan Wang, Ding Ding, Hang Zhu, Haibin Lin, and Aurojit
+Panda. 2026. It Takes Two to Entangle. In Proceedings of the 30th
+ACM International Conference on Architectural Support for Program-
+ming Languages and Operating Systems, Volume 2 (ASPLOS ’26),
+March 21–26, 2026, Pittsburgh, PA, USA. ACM, New York, NY, USA,
+18 pages. https://doi.org/10.1145/3779212.3790178
+∗Both authors contributed equally to this research.
+†Corresponding authors.
+This work is licensed under a Creative Commons Attribution 4.0 Interna-
+tional License.
+ASPLOS ’26, Pittsburgh, PA, USA.
+© 2026 Copyright held by the owner/author(s).
+ACM ISBN 979-8-4007-2359-9/2026/03
+https://doi.org/10.1145/3779212.3790178
+1
+Introduction
+Large machine learning models require more memory than
+is available on any single GPU. Furthermore, training them
+or using them for inference requires significant compute
+capacity, making it infeasible to use a single GPU. Conse-
+quently, it is now the norm to deploy these models on multi-
+ple GPUs, spread across multiple servers, for training and
+inference tasks. The approach taken when implementing a
+distributed ML model has a significant impact on resource
+efficiency and performance, and thus several distribution
+strategies [17, 20, 28, 29, 32, 51] are used when implement-
+ing ML models. However, implementing distributed models
+requires programmer effort, and bugs can be introduced dur-
+ing implementation.
+To see why bugs can be introduced, we start by looking
+at a common workflow for creating a distributed model im-
+plementation: First, an ML model architect specifies a model
+architecture as a series of operations. This architecture spec-
+ification is sequential, i.e., it is written assuming that the
+operations run on a single GPU (or processor) and operate on
+local data. Next, an implementer converts the specification
+into a distributed version by deciding how to partition model
+state and computation. When doing this, the implementer
+needs to add communication and transformation operations
+to preserve the sequential specification semantics. Unfor-
+tunately, an implementer might use incorrect parameters
+(e.g., incorrectly specifying padding or offsets, or using the
+wrong scaling factor, see §6.2), when adding these additional
+operations, or worse forget some, resulting in bugs.
+Indeed, our work was motivated by the observation that
+at ByteDance several bugs (discussed in §6.2) had been intro-
+duced when implementing a distributed version of a recent
+model architecture. But our experience was not unique: re-
+cent work [14, 20, 50, 52] found similar bugs in open-source
+distributed ML implementations.
+In this paper, our goal is to identify bugs introduced when
+implementing distributed ML models, before they are de-
+ployed. To do so, we propose a static approach for checking
+model refinement (§3.2): that is, can a sequential model 𝐺𝑠’s
+outputs be reconstructed from the outputs of a distributed
+model implementation 𝐺𝑑? In developing this approach, we
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+Zhanghan Wang, Ding Ding, Hang Zhu, Haibin Lin, and Aurojit Panda
+had to address two core challenges: scalability: ML models
+are growing in size and the number of GPUs used by imple-
+mentations is also growing, and we aim for approaches that
+can be applied to today’s models and implementations; and
+usability: we want to provide the users of our approach with
+actionable information that can help address bugs.
+Our approach, which we have implemented in a tool called
+Entangle (§3), uses iterative term rewriting to generate a
+relation (§3.2) to map the outputs produced by the imple-
+mentation 𝐺𝑑to 𝐺𝑠’s outputs. 𝐺𝑑refines 𝐺𝑠if Entangle can
+find a complete clean relation, i.e., a relation that can be used
+to reconstruct all outputs from 𝐺𝑠without requiring addi-
+tional computation (beyond what is required to gather and
+combine outputs from multiple GPUs). The lack of a clean
+relation indicates a bug. Entangle can work with models
+and implementations written in PyTorch and other popular
+frameworks without requiring significant effort, and is thus
+easily applied to existing distributed ML model implementa-
+tions.
+We address the scalability and usability challenge by adopt-
+ing an iterative approach where each operator in 𝐺𝑠is pro-
+cessed individually (§4.1). Processing a single operator limits
+the number of rewritten terms that Entangle has to consider,
+and ensures that the runtime grows linearly with model com-
+plexity. Our evaluation §6.4 shows that this approach allows
+us to check implementations of state-of-the-art models (e.g.,
+GPT, Qwen2, Llama-3). It takes Entangle between 10—245
+seconds (or less than 5 minutes) to check these models. In
+terms of usability, because Entangle processes a single op-
+erator at a time, its output aids programmers in localizing
+and addressing the bugs it identifies (§6.2).
+Furthermore, as we discuss in §3.3, processing individual
+𝐺𝑠operators does not affect Entangle’s soundness: Entan-
+gle will always report bugs if they exist. However, our ap-
+proach is based on observations about how programmers
+(and compilers) translate model specifications to distributed
+implementations, and Entangle cannot ensure complete-
+ness if these observations do not hold, i.e., in some cases
+Entangle might raise a false alarm and report that a correct
+implementation is buggy. However, we did not encounter
+false alarms when using Entangle and evaluating it on
+open-source and proprietary models.
+2
+Background
+2.1
+Distribution Strategies
+We start by reviewing the strategies used to distribute (or
+parallelize) machine learning models. The strategies dictate
+how the sequential model’s inputs and computation are
+partitioned across GPUs, and how outputs from multiple
+GPUs should be combined to recover the original sequential
+model’s output.
+A correct distribution strategy ensures that if inputs are
+partitioned correctly (the input relation holds) then combin-
+ing the outputs using the approach provided by the strategy
+will recover the original result. This observation motivated
+our formulation of the model refinement problem: we check
+that there is a mapping from the distributed model’s output to
+the sequential model’s output assuming that a user-provided
+input mapping is correct.
+Data Parallelism (DP). was an early distribution strat-
+egy to improve training performance. When using this strat-
+egy, each GPU (or rank) runs the same model implementa-
+tion, and independently computes gradients. This strategy
+requires that training data be partitioned across GPUs (or
+ranks), and ensures that aggregating gradients from these
+machines (using all-reduce) produces the same training re-
+sult as training on a single machine.
+Tensor Parallelism (TP) [18, 27], Sequence Parallelism
+(SP) [17] and Context Parallelism (CP) [8, 21, 38]. par-
+tition one or more operators across multiple GPUs. These
+strategies require that input tensors (TP), sequences (SP) or
+context (CP) be partitioned across GPUs, and they specify
+what operations should be used to combine their outputs.
+They ensure that assuming inputs are partitioned correctly,
+the combined output is the same (or produces the same re-
+sults) as the operator(s) running on a single GPU.
+Expert Parallelism (EP). [11, 12] is a distribution strat-
+egy targeting mixture-of-experts (MoE) models. These mod-
+els consist of multiple experts, and expert parallelism dis-
+tributes experts across GPUs. This strategy requires that
+inputs be routed to the distributed experts using the same
+routing mechanism as would be used in a sequential imple-
+mentation, and uses the same operators as the sequential im-
+plementation to combine outputs, ensuring that distributed
+and sequential models have the same output.
+Pipeline Parallelism (PP). is a parallelism approach with
+several variants [7, 10, 13], all of which partition the model’s
+layers across multiple GPUs. PP requires input batches to
+be partitioned into microbatches, and combines the outputs
+using gradient accumulation. Similar to TP, it ensures that
+the accumulated result is the same as would be expected
+from running the model on a single GPU.
+As can be observed, all six distribution strategies provide
+similar correctness guarantees: if the strategy is correctly
+applied to a sequential model 𝐺𝑠to produce a distributed im-
+plementation 𝐺𝑑, and if the strategy’s input relation is used
+to map sequential inputs to 𝐺𝑑’s inputs, then 𝐺𝑑’s outputs
+can be used to produce 𝐺𝑠’s outputs. Finally, we note that
+Entangle makes no assumptions about what distribution
+strategy is used, and can be used with any of them (or with
+a combination).
+It Takes Two to Entangle
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+2.2
+Example Bugs
+Next, we briefly illustrate the types of bugs that can be in-
+troduced when using a distribution strategy to implement a
+sequential model 𝐺𝑠. Later in §6.2 we discuss a larger set of
+bugs and evaluate Entangle’s ability to find them.
+Incorrectly scaling auxiliary loss. In MoE training, aux-
+iliary loss [19, 31] is used to better balance load among ex-
+perts by penalizing hot experts. However, when using tensor
+parallelism, the auxiliary loss needs to be scaled down by the
+number of TP ranks 𝑇(that is, be divided by 𝑇) to balance
+out a subsequent reduce-scatter operation that sums up all
+gradients. We observed a bug at ByteDance where an imple-
+mentation did not scale down the auxiliary loss, leading to
+the distributed implementation producing an auxiliary loss
+that was 𝑇times larger than expected.
+Incompatible configurations for model components.
+We also observed a bug at ByteDance when switching an
+MoE model implementation from using TP to shard experts
+to SP. In this case, the expert weights need to be replicated
+across SP ranks rather than sharded, but the bug was that
+MoE weights continued to be sharded rather than replicated
+when using SP, resulting in incorrect output. To illustrate
+why, consider a sequential model that computes 𝑋×𝐴, where
+𝑋is an input and 𝐴are expert weights. SP requires partition-
+ing 𝑋into 𝑋1 and 𝑋2, while sharding partitions 𝐴into 𝐴1,𝐴2.
+The resulting distributed implementation computes 𝑋1 × 𝐴1
+and 𝑋2 ×𝐴2, but these cannot be combined to produce 𝑋×𝐴
+since the off-diagonal blocks (𝑋1×𝐴2 and 𝑋2×𝐴1) were never
+computed. As we explain in §6.2 this bug did not change the
+size of the intermediate data, and thus cannot be caught by
+checking types and shapes in the model implementation.
+3
+Model Refinement
+In this section, we define the model refinement problem
+that Entangle solves. To do so, we first motivate the model
+refinement problem by giving an overview of how users
+can use Entangle (§3.1) to find bugs in distributed model
+implementations. Next, in (§3.2), we introduce the notation
+used in the rest of the paper and formally define the problem.
+Finally, in §3.3, we discuss the guarantees that Entangle
+provides when checking model refinement.
+3.1
+Overview
+Our goal is to check whether a distributed ML model 𝐺𝑑
+refines a sequential model 𝐺𝑠that is designed to run on
+a single machine (i.e., uses compute and memory from a
+single GPU and processor). Note that in most cases, using
+𝐺𝑠for training or inference is impractical because no single
+machine may have sufficient resources. However, writing a
+correct𝐺𝑠is easier because the model designer does not need
+to consider communication or coordination across GPUs and
+ranks.
+matmul
+matsub
+A
+B
+E
+C
+F
+Input Output Internal
+matmul
+A1
+B1
+E1
+C1
+matmul
+matsub
+C2
+A2
+B2
+reduce
+scatter
+matsub
+D1
+D2
+E2
+F1
+F2
+GS
+GD
+Figure 1: An example of a sequential model 𝐺𝑠and its distributed
+implementation 𝐺𝑑that is distributed on 2 ranks. 𝐺𝑠produces one
+output 𝐹, while𝐺𝑑produces two outputs 𝐹1 and 𝐹2. Proving that𝐺𝑑
+refines 𝐺𝑠requires finding an expression 𝜌such that 𝐹= 𝜌(𝐹1, 𝐹2).
+To use Entangle, a user provides 𝐺𝑠and 𝐺𝑑, which are
+specified as computation graphs (Figure 1). Additionally, the
+user also provides a clean input relation (defined below) 𝑅𝑖
+that maps 𝐺𝑠’s input tensors (𝐴, 𝐵and 𝐸in Figure 1) to
+𝐺𝑑’s input tensors (𝐴0,𝐴1, 𝐵0, 𝐵1, 𝐸0, 𝐸1). From these inputs,
+Entangle produces a clean output relation 𝑅𝑜that maps 𝐺𝑠’s
+outputs (𝐹) to 𝐺𝑑’s outputs (𝐹0, 𝐹1).
+From the output relation𝑅𝑜, the user can determine whether
+𝐺𝑑refines 𝐺𝑠by checking whether 𝑅𝑜is complete, that is,
+does 𝑅𝑜contain mappings for all of 𝐺𝑠’s outputs. A complete
+𝑅𝑜implies that all of 𝐺𝑠’s outputs can be derived from 𝐺𝑑’s
+output without significant computation. On the other hand,
+an incomplete 𝑅𝑜means that 𝐺𝑑cannot be used to compute
+at least one of 𝐺𝑠’s outputs.
+Finally, the user can use a complete 𝑅𝑜to translate outputs
+from a deployed 𝐺𝑑to 𝐺𝑠’s output.
+3.2
+Formal Definition and Terminology
+Notation
+Explanation
+I(𝐺), O(𝐺)
+Set of inputs, outputs of graph G.
+I(𝑣), O(𝑣)
+Set of inputs, outputs of node 𝑣.
+𝑋↦−→𝑌
+An expression maps elements in set X to Y.
+𝑋
+𝑐𝑙𝑒𝑎𝑛
+↦−−−−→𝑌
+An expression cleanly maps from set X to Y.
+𝑅
+Relation as a set of tensor-expression pairs.
+𝑅𝑖
+Clean relation of inputs.
+𝑅𝑜
+Clean relation of outputs.
+𝑅𝑣
+Clean relation of outputs of node 𝑣.
+Table 1: Notations used throughout the paper.
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+Zhanghan Wang, Ding Ding, Hang Zhu, Haibin Lin, and Aurojit Panda
+The model refinement problem requires computing how the
+sequential model 𝐺𝑠’s outputs can be reconstructed from the
+outputs of the distributed implementation 𝐺𝑑: given model
+𝐺𝑠and 𝐺𝑑and a clean input relation (defined below) 𝑅𝑖map-
+ping𝐺𝑠’s inputs to𝐺𝑑’s inputs, solving the model refinement
+problem requires finding a complete clean output relation
+𝑅𝑜that maps all of 𝐺𝑠’s output tensors to tensors in 𝐺𝑑. If
+no 𝑅𝑜can be found, model refinement fails, indicating a bug.
+In this paper (and in Entangle), we represent the model
+𝐺𝑠and 𝐺𝑑as computation graphs. A computation graph is
+a directed acyclic graph whose vertices are operators (i.e.,
+computation or communication kernels) and whose edges
+are tensors. Further, each computation graph 𝐺has a set of
+inputs 𝐼(𝐺) and a set of outputs 𝑂(𝐺)1. We use𝑇(𝐺) to refer
+to all tensors in a computation graph. Our algorithm requires
+considering the inputs and outputs of each operator, and we
+use 𝐼(𝑣) (or 𝑂(𝑣)) to refer to 𝑣’s input (or output). In §5, we
+discuss how Entangle can extract computation graphs from
+implementations in popular frameworks including PyTorch.
+A relation 𝑅from computational graph 𝐺to 𝐺′ is a set
+of tensor-expression pairs: 𝑅= {(𝑡, 𝜌) | 𝑡∈𝑇(𝐺) and 𝑡=
+𝜌(𝑇(𝐺′))}. An expression is a symbolic description of a com-
+putation, and applying expression 𝜌to an input 𝑥evaluates
+the expression by substituting 𝑥for inputs where appropri-
+ate. We use the notation 𝑋↦−→𝑌to represent an expression
+mapping elements in the set 𝑋to 𝑌.
+The input relation 𝑅𝑖(provided by users) and output re-
+lation (required as an output) are relations from 𝐺𝑠to 𝐺𝑑,
+𝑅𝑖= {(𝑡, 𝜌) | 𝑡∈𝐼(𝐺𝑠) and 𝑡= 𝜌(𝐼(𝐺𝑑))} and 𝑅𝑜= {(𝑡, 𝜌) |
+𝑡∈𝑂(𝐺𝑠) and 𝑡= 𝜌(𝑂(𝐺𝑑))}. Each element in 𝑅𝑖(or 𝑅𝑜)
+provides a mapping from 𝐺𝑠’s inputs (or outputs) to 𝐺𝑑’ in-
+puts (or outputs). Note that a relation might provide several
+mappings for the same tensor 𝑡, allowing us to model dis-
+tributed implementations that replicate inputs.
+We define an output relation 𝑅𝑜as complete if it contains
+mappings for all outputs from 𝐺𝑠, that is, 𝑅𝑜is complete iff
+∀𝑜∈𝑂(𝐺𝑠) ∃(𝑜, 𝜌) ∈𝑅𝑜.
+A clean expression 𝜌is one that consists of two types of op-
+erations: (i) operations including slice, concatenate and trans-
+pose that rearrange tensor elements, e.g., by permuting them
+or masking elements in certain positions; (ii) reduction oper-
+ations including reduce-sum that perform collective commu-
+nication and combine tensors distributed across nodes. We
+use the notation 𝑋
+𝑐𝑙𝑒𝑎𝑛
+↦−−−−→𝑌to represent a clean expression
+from set 𝑋to 𝑌. A clean output relation 𝑅𝑜is a relation that
+contains only clean expressions, i.e., ∀(𝑡, 𝜌) ∈𝑅𝑜, 𝜌is clean.
+We restrict 𝑅𝑜so that it contains only clean expressions
+because needing complex computation to reconstruct 𝐺𝑠’s
+outputs from 𝐺𝑑indicates a bug: Programmers apply par-
+allelism strategy (§2) to create an implementation 𝐺𝑑that
+1For convenience, in our diagrams we represent inputs and outputs as edges
+that only connect to one vertex.
+is equivalent to the sequential model 𝐺𝑠. Combining dis-
+tributed outputs requires communication and aggregation
+operations (which clean operations are allowed to perform),
+but any computation beyond this indicates that 𝐺𝑑is either
+incomplete or buggy.
+3.3
+Assumptions and Guarantees
+Finally, we list the assumptions made by Entangle when
+solving the model refinement problem, and discuss the guar-
+antees that it provides.
+Assumptions: We make two assumptions about 𝐺𝑠and
+𝐺𝑑: First, we assume that the same set of optimizations (e.g.,
+kernel fusion or using optimized kernels such as FlashAt-
+tention [6]) is applied to both the specification 𝐺𝑠and the
+implementation 𝐺𝑑. Second, we assume that if 𝐺𝑑correctly
+refines 𝐺𝑠, then 𝐺𝑠’s outputs can be reconstructed by re-
+arranging or combining 𝐺𝑑’s outputs (this assumption is
+precisely captured by our definition of clean relations). The
+second assumption is based on our use case: programmers
+build 𝐺𝑑to implement 𝐺𝑠, and thus additional computation
+to map 𝐺𝑑’s outputs to 𝐺𝑠’s indicate a bug.
+Guarantees: Entangle is sound: that is, if Entangle says
+that𝐺𝑑refines𝐺𝑠, then there exists a clean output relation 𝑅𝑜
+using which 𝐺𝑠’s outputs can be reconstructed from tensors
+in 𝐺𝑑. This is because Entangle explicitly searches for such
+an 𝑅𝑜, and returns the relation it finds. Thus, Entangle’s
+output acts as a certificate of soundness.
+Entangle is not complete: it can falsely report a bug for
+a correct 𝐺𝑑. This is because Entangle depends on several
+assumptions to scale its performance, and it might not find
+a clean relation if the model or implementation violate these
+assumptions. Specifically, Entangle assumes that:
+1. The same optimizations are applied to 𝐺𝑠and 𝐺𝑑. This
+might be violated if a programmer or tool optimizes
+𝐺𝑑directly, e.g., by replacing multiple operators by a
+fused kernel.
+2. 𝐺𝑑and𝐺𝑠perform operations in the same order. As we
+explain in the next section, this assumption allows us
+to iteratively verify model refinement, and thus scale
+to large models.
+3. If an operator𝑣𝑑∈𝐺𝑑refines operator𝑣𝑠∈𝐺𝑠(i.e.,𝑣𝑠’s
+outputs can be computed using 𝑣𝑑’s outputs), then 𝑣𝑑’s
+inputs can be mapped to 𝑣𝑠’s inputs or outputs. This
+assumption, which we state more formally in §4.3.1,
+enables an optimization (§4.3.1) that allows Entangle
+to iteratively consider subgraphs of𝐺𝑑when searching
+for 𝑅𝑜, the clean output relation mapping 𝐺𝑑’s outputs
+to 𝐺𝑠’s outputs.
+These assumptions are motivated by our goals: Entangle
+aims to find bugs introduced when applying parallelization
+strategies to create distributed model implementations. Thus,
+bugs introduced by other optimization strategies, e.g., op-
+erator fusion or reordering are out of scope. However, note
+It Takes Two to Entangle
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+1
+def compute_out_rel(G_s , G_d , R_i):
+2
+sort_vs = topological_sort(G_s)
+3
+R = R_i
+4
+for v_s in sort_vs:
+5
+R_v = compute_node_out_rel(v_s , G_d , R)
+6
+if not R_v.contains(O(v_s)):
+7
+raise RefinementError("Could not map
+outputs for operator", v_s)
+8
+R = R ∪R_v
+9
+R_o = {(t_s , expr(T)) | (t_s , expr(T)) ∈R, t_s
+∈O(G_s), 𝑇⊆O(G_d)}
+10
+return R_o
+Listing 1: Algorithm to compute the relations between output
+tensors of 𝐺𝑠and 𝐺𝑑inductively. We describe the underlined
+function in §4.1.
+that this does not limit our utility: as we describe in §5, we
+use the same approach to capture both the 𝐺𝑠and 𝐺𝑑pro-
+vided as input to Entangle. Thus, our implementation can
+be used with any compilers or framework that applies the
+same optimizations to both. Thus far, we have not run into
+cases where these assumptions were violated.
+4
+Entangle’s Approach
+Entangle’s approach to computing the clean output re-
+lation (Listing 1) 𝑅𝑜is iterative: it processes each operator
+𝑣∈𝐺𝑠(we use 𝑣∈𝐺to refer to an operation 𝑣in compu-
+tation graph 𝐺) in topological order (line 2) and computes
+a clean output relation 𝑅𝑣(line 5) containing expressions
+𝑂(𝑣)
+𝑐𝑙𝑒𝑎𝑛
+↦−−−−→𝑇(𝐺𝑑) that map 𝑣’s outputs to 𝐺𝑑’s tensors. If 𝑅𝑣
+is not a complete relation, i.e., it does not contain mappings
+for all of 𝑣𝑠’s outputs, then Entangle raises an error indi-
+cating that 𝐺𝑑does not refine 𝐺𝑠(line 6). The error includes
+the identity of the operator 𝑣𝑠whose outputs could not be
+mapped cleanly to 𝐺𝑑, enabling bug localization.
+On the other hand, if 𝑅𝑣is a complete relation, Entangle
+updates 𝑅, a relation containing clean maps 𝑇(𝐺𝑠)
+𝑐𝑙𝑒𝑎𝑛
+↦−−−−→
+𝑇(𝐺𝑑) found thus far, by adding the mappings contained in
+𝑅𝑣(line 8). Finally, once all operators have been processed,
+it filters 𝑅to produce the clean relation 𝑅𝑜of 𝑂(𝐺𝑠)
+𝑐𝑙𝑒𝑎𝑛
+↦−−−−→
+𝑂(𝐺𝑑) (line 9).
+The relation 𝑅is also provided as an input to the function
+(Line 5) that computes operator 𝑣’s output relation 𝑅𝑣. We
+describe this function in the next section (§4.1), and the algo-
+rithm needs to map 𝐼(𝑣) (𝐼(𝑣) ⊆𝑇(𝐺𝑠)) into 𝑇(𝐺𝑑). It uses
+the relation 𝑅for this purpose. Processing operators in topo-
+logical order ensures that this mapping is always feasible: it
+ensures that the operator being processed either uses tensors
+in 𝐼(𝐺𝑑) which can be mapped using the user-provided ex-
+pression 𝑅𝑖that we use as 𝑅’s initial value (line 3) or using the
+output of previously processed operators whose outputs have
+been mapped by previous calls to compute_node_out_rel.
+The correctness of our approach requires that any tensor
+in𝐺𝑠(whether input, intermediate, or output) can be mapped
+to one or more tensors in 𝐺𝑑by a clean expression: If this
+requirement is violated, the algorithm would not find a 𝑅𝑣for
+matmul
+matsub
+A
+B
+E
+C
+F
+matmul
+A1
+B1
+E1
+C1
+matmul
+matsub
+C2
+A2
+B2
+reduce
+scatter
+matsub
+D1
+D2
+E2
+F1
+F2
+GS
+GD
+Figure 2: We want to compute the relation between 𝐶and all
+tensors (𝐴1, 𝐵1,𝐶1, 𝐷, 𝐸1, 𝐹1,𝐴2, 𝐵2,𝐶2, 𝐸2, 𝐹2) in 𝐺𝑑. The edges are
+marked with what output tensor is passed to the next node as
+the input. All tensors here have two dimensions. Assume we
+have the input relation 𝑅𝑖: (𝐴, 𝛼0 : concat(𝐴1,𝐴2, dim=1)), (𝐵, 𝛽0 :
+concat(𝐵1, 𝐵2, dim=0)).
+some operator 𝑣∈𝐺𝑠. Our assumption that optimizations
+(including kernel fusion) applied to 𝐺𝑑must also be applied
+to 𝐺𝑠ensures that this requirement holds for our inputs.
+We illustrate this process using the computation graphs
+in Figure 1: initially the algorithm sets 𝑅= 𝑅𝑖and pro-
+cesses the matmul operation by finding the relations 𝑅𝐶=
+{(𝐶, ReduceSum(𝐶1,𝐶2)), (𝐶, Concat(𝐷1, 𝐷2))} (line 5 returns
+all mappings for 𝐶). that maps the intermediate tensor 𝐶
+to tensors in 𝐺𝑑. Next, Entangle updates 𝑅= 𝑅𝑖
+�𝑅𝐶
+and processes the matsub operation, and finds the relation
+𝑅𝐹= {(𝐹, Concat(𝐹1, 𝐹2,𝑑𝑖𝑚= 0))}. Because 𝐹is 𝐺𝑠’s only
+output, Entangle emits 𝑅𝐹as its output.
+4.1
+Computing the Output Relation for an Operation
+Next, we detail how Entangle computes the clean output
+relation 𝑅𝑣for an operator 𝑣∈𝐺𝑠given an input relation 𝑅
+that contains mappings 𝐼(𝑣)
+𝑐𝑙𝑒𝑎𝑛
+↦−−−−→𝑇(𝐺𝑑).
+Informally, compute_node_out_rel works as follows: (i) it
+uses the input relation 𝑅(provided as input) to produce the
+expression 𝜌𝑣that can be used to compute 𝑣’s outputs using
+tensors in 𝑇(𝐺𝑑); (ii) it uses lemmas (§4.2.1) to rewrite and
+find the set of all expressions (§4.2.2) 𝑃𝑣that are equivalent to
+𝜌𝑣(including 𝜌𝑣); (iii) it uses information from 𝐺𝑑to rewrite
+and find all equivalent expressions to those appearing in
+𝑃𝑣, and adds those to 𝑃𝑣; and (iv) it uses the set of clean
+expressions in 𝑃𝑣to construct and return the desired output
+relation 𝑅𝑣.
+We illustrate this process by applying it to the matmul
+operator (Figure 2) in our running example. Because matmul
+is the first operator in 𝐺𝑠, compute_node_out_rel receives
+𝑅= 𝑅𝑖as input. The computation proceeds as follows:
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+Zhanghan Wang, Ding Ding, Hang Zhu, Haibin Lin, and Aurojit Panda
+1
+def compute_node_out_rel(v, G_d , R):
+2
+P_v = set()
+3
+base_expr = v(I(v))
+4
+5
+# Step 1: replace tensors of I(v_s) with the
+expressions in R.
+6
+P_v = rewrite_t_to_expr(base_expr , R)
+7
+exprs_step1 = P_v
+8
+9
+# Step 2: rewrite expressions in exprs_step1
+based on the given lemmas.
+10
+for expr in exprs_step1:
+11
+P_v = P_v ∪rewrite_using_lemma(expr)
+12
+exprs_step2 = P_v
+13
+14
+# Step 3: rewrite expressions in exprs_step2 by
+replacing the sub -expressions with tensors.
+15
+T_rel = {𝑡∈𝑇(𝐺𝑑) |
+𝑡is an input of an expression appearing in R}
+16
+17
+# R_G_d is a relation of all tensors in 𝑇(𝐺𝑑)
+that can be computed using tensors in T_rel
+(including by applying multiple operators).
+18
+19
+R_G_d = expressible_using_tensors(G_d , T_rel)
+20
+for expr in exprs_step2:
+21
+P_v = P_v ∪rewrite_expr_to_t(expr , R_G_d)
+22
+23
+# Step 4: filter the expressions and only keep
+clean ones
+24
+R_v ={(t_s ,expr)|t_s∈O(v_s),expr∈P_v ,expr is clean}
+25
+return R_v
+Listing 2: Algorithm to compute the relations between output
+tensors of v_s and all the input/output tensors of a node set G_d.
+R is the relations between the input tensors of v and G_d. The
+underlined functions are described in §4.2.2.
+(i) The algorithm uses input mappings for 𝐴and 𝐵to pro-
+duce 𝜌𝑣: matmul(𝛼0, 𝛽0) (where𝛼0 : concat(𝐴1,𝐴2, dim =
+1) and 𝛽0 : concat(𝐵1, 𝐵2, dim = 0))).
+(ii) Next, the algorithm applies the block matrix lemma
+to rewrite 𝜌𝑣and find the equivalent expression 𝜌1
+𝑣:
+sum(𝛼1, 𝛽1) (𝛼1 : matmul(𝐴1, 𝐵1) and 𝛽1 : matmul(𝐴2, 𝐵2))
+). Another lemma also applies to reduce scatter, but we
+omit it for clarity.
+(iii) The algorithm uses 𝐺𝑑to find additional rewritings for
+each 𝜌∈𝑃𝑣. In this example, it uses the observation
+that 𝐶1 = matmul(𝐴1, 𝐵1) and 𝐶2 = matmul(𝐴2, 𝐵2) to
+rewrite 𝜌1
+𝑣to the equivalent expression 𝜌2
+𝑣: sum(𝐶1,𝐶2).
+After this step, 𝑃𝑣includes {𝜌𝑣, 𝜌1
+𝑣, 𝜌2
+𝑣} (along with ad-
+ditional terms from considering reduce-scatter).
+(iv) Finally, the algorithm filters 𝑃𝑣to find clean mappings.
+In this case 𝜌2
+𝑣is a clean mapping, and the algorithm re-
+turns 𝑅𝑣= {(𝐶, sum(𝐶1,𝐶2)), (𝐶, Concat(𝐷1, 𝐷2))}, the
+later of which was computed by considering the reduce-
+scatter operation.
+4.1.1
+Computing 𝑅𝑣. Listing 2 shows the algorithm used
+to compute 𝑅𝑣for an operator 𝑣∈𝐺𝑠given the relation 𝑅of
+mappings computed by previous calls to this function. As
+we discussed above, our approach uses iterative expression
+rewriting to compute 𝑅𝑣. We describe the rewrite functions
+(which are underlined in the listing) in §4.2.2, and present
+the overall algorithm below:
+First, Entangle computes 𝑣’s output (line 3) in terms of
+𝐺𝑠’s tensors, and uses the relation 𝑅to express this output
+in terms of tensors in 𝑇(𝐺𝑑) (lines 5—7), and initializes the
+set 𝑃𝑣with these expressions. It then applies lemmas to find
+equivalent expressions, and adds them to 𝑃𝑣(lines 9—12).
+Next, it adds to 𝑃𝑣any expressions produced by rewriting
+the elements in 𝑃𝑣in terms of tensors in 𝑇(𝐺𝑑) (lines 14—
+21). Observe that the only tensors in 𝐺𝑑that can appear in
+𝑃𝑣must also appear in 𝑅because applying lemmas cannot
+produce an expression accessing additional tensors from
+𝐺𝑑. On line 15, we compute this set as T_rel. Therefore,
+to improve efficiency, Entangle creates a relation R_G_d
+(line 19) that map tensors in T_rel to 𝑇(𝐺𝑑), and then use
+R_G_d to rewrite the relations in 𝑃𝑣(line 21). Finally, it filters
+𝑃𝑣to produce its output 𝑅𝑣(line 24).
+4.2
+Rewriting Expressions and Terms
+4.2.1
+Lemma. Expression rewriting is a core part of En-
+tangle’s approach. We depend on rewrite rules that we
+refer to as lemmas to identify ways to rewrite an expression.
+As we discuss in §5 Entangle includes lemmas for com-
+mon operations in PyTorch’s ATen library. Some models rely
+on optimized kernels or uncommon operators, and we also
+require users to provide lemmas for this. We evaluate the
+number of additional lemmas required and the associated
+effort in §6.5.
+An Entangle lemma states under what conditions an
+expression can be rewritten to another. In our exposition, we
+represent a lemma as 𝜌𝑚(𝑇𝑚)
+𝐶𝑚(𝑇𝑚)
+−−−−−−→𝜌𝑛(𝑇𝑛) This lemma
+states that the expression 𝜌𝑚(𝑇𝑚) and 𝜌𝑛(𝑇𝑛) are equivalent
+if 𝐶𝑚(𝑇𝑚) is true. Consequently, if 𝐶𝑚(𝑇𝑚) holds, then our
+algorithm will treat 𝜌𝑛(𝑇𝑛) as a valid rewriting of 𝜌𝑚(𝑇𝑚). It
+is easy to see if under condition 𝐶𝑚𝜌𝑚can be rewritten to
+𝜌𝑛, there must be some condition𝐶𝑛under which expression
+𝜌𝑛can be rewritten as 𝜌𝑚. Our algorithm assumes that both
+conversions are available for each lemma, in practice one
+can generally be derived from the other.
+4.2.2
+Rewriting using EGraphs. Given an operator 𝑣∈
+𝐺𝑠, Entangle computes the clean output relation 𝑅𝑣by
+rewriting expressions using lemmas and mapping in the
+input relation 𝑅. We use EGraphs (and the egg [46] library)
+to implement rewriting. Our use of egg is standard: we repre-
+sent expressions (𝜌above) as ENodes and lemmas as rewrite
+rules; we run saturation, and then use the resulting EClasses
+(containing equivalent relations) in our rewriting functions.
+Entangle uses the following three rewriting functions
+(listing 2), all of which return a set of expressions:
+• rewrite_on_lemma, to find all expressions that can
+be produced by using lemmas to rewrite the expres-
+sion 𝜌. When processing 𝜌, this function looks at the
+It Takes Two to Entangle
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+14
+# Step 3: rewrite expressions in exprs_step2 by
+replacing the sub -expressions with tensors.
+15
+T_rel = {𝑡∈𝑇(𝐺𝑑) |
+𝑡is an input of an expression appearing in R}
+16
+R_explored = set()
+17
+while true:
+18
+# Distinct from R_G_d , R_d only contains tensors
+in 𝑇(𝐺𝑑) that can
+19
+# be computed using a single operator , all of
+whose inputs are in T_rel.
+20
+R_d = {(𝑡, 𝜌: 𝑡↦−→T_rel) |
+𝑡is direct children of T_rel, 𝜌∈𝐺𝑑}
+21
+if R_d ⊆R_explored:
+22
+break
+23
+R_d = R_d - R_explored
+24
+R_explored = R_explored ∪R_d
+25
+for expr in exprs_step2:
+26
+P_v = P_v ∪rewrite_expr_to_t(expr , R_d)
+27
+T_rel = T_rel ∪{t|t is the input of a clean
+expression in P_v}
+Listing 3: The optimized version of algorithm that should replace
+the step 3 (line 18-27) in Listing 2.
+EClass corresponding to 𝜌and all its subexpressions,
+and return all expressions equivalent to 𝜌.
+• rewrite_t_to_expr, which takes as input a relation
+𝑅and an expression 𝜌, and rewrites variables in 𝜌us-
+ing the expressions in 𝑅. If a tensor 𝑡is present in 𝜌
+and (𝑡, 𝜌𝑡) ∈𝑅, then this function generates a new ex-
+pression by replacing every occurrence of 𝑡in 𝜌with
+𝜌𝑡. In our running example, this function is called with
+the expression 𝑚𝑎𝑡𝑚𝑢𝑙(𝐴, 𝐵), and a relation contain-
+ing the tuples (𝐴, 𝛼0 : concat(𝐴1,𝐴2, dim = 1)) and
+(𝐵, 𝛽0 : concat(𝐵1, 𝐵2, dim = 1)), and produces the
+expression matmul(𝛼0, 𝛽0).
+Note this function finds and returns all rewriting, so
+if two tensors 𝑡and 𝑢occur in 𝜌, and both (𝑡, 𝜌𝑡) ∈𝑅
+and (𝑢, 𝜌𝑢) ∈𝑅then this function will produce three
+new expressions from 𝜌: (i) one where 𝑡is replaced by
+𝜌𝑡; (ii) one where 𝑣is replaced by 𝜌𝑣; and (iii) finally
+one where both 𝑡and 𝑣are replaced. The function will
+return a set containing all three rewritings and 𝜌.
+• rewrite_expr_to_t, which takes as input a relation
+𝑅and an expression 𝜌, and replaces sub-expressions
+of 𝜌with tensors appearing in 𝑅when possible. If 𝜌𝑠is
+a subexpression of 𝜌and (𝑠, 𝜌𝑠) ∈𝜌then this function
+creates a new expression by rewriting all occurrences
+of 𝜌𝑠in 𝜌with 𝑠. In our running example this function
+is responsible for rewriting the expression sum(𝛼1, 𝛽1)
+(𝛼1 : matmul(𝐴1, 𝐵1) and 𝛽1 : matmul(𝐴2, 𝐵2))) to
+sum(𝐶1,𝐶2) when given a relation 𝑅containing the
+mappings (𝐶1, 𝛼1) and (𝐶2, 𝛼2).
+Similar to rewrite_t_to_expr, this function finds
+and returns all possible rewritings.
+4.3
+Optimizations
+4.3.1
+Optimizing Exploration. The size of R_G_d (line 21)
+has a significant effect on the time taken to process a single
+operator: Entangle needs to construct this relation when
+processing an operator, and it relates to the size of the EGraph
+used for rewrites. Therefore, we use two observations to fur-
+ther reduce its size.
+Observations. Consider operators 𝑣𝑠∈𝐺𝑠and 𝑣𝑑∈𝐺𝑑.
+We observe that in most cases, if 𝑣𝑠’s outputs can be cleanly
+mapped to 𝑣𝑑’s outputs, then one of the following two con-
+ditions holds for all tensors 𝑡∈𝐼(𝑣𝑑): (i) There exists a clean
+expression that operates on 𝑡and maps to a tensor in 𝐼(𝑣𝑠);
+or (ii) There exists a clean expression that operates on 𝑡and
+maps to a tensor in 𝑂(𝑣𝑠).
+The first condition covers the case where all of 𝑣𝑑’s inputs
+can be mapped to inputs of𝑣𝑠, which indicates that they likely
+compute related values. The second condition covers the case
+where a previous operator (𝑣𝑝) already produces output that
+can mapped to 𝑣𝑠’s output, but additional operators are used
+to further process (e.g., using reduce-scatter it or padding)
+this output and produce other equivalent outputs. Our goal is
+to collect all equivalent outputs, necessitating this condition.
+Our core observation is that if 𝑣𝑑has inputs that are not
+related to 𝑣𝑠then 𝑣𝑑’s outputs are unlikely to cleanly map to
+𝑣𝑠’s outputs. Note that these observations hold because of
+our assumption that the same optimizations were applied to
+both 𝐺𝑠and 𝐺𝑑(§3.1). Furthermore, if an input violates this
+observation, Entangle will lose completeness (i.e., it might
+falsely report a bug) but soundness will not be affected (i.e.,
+it will not incorrectly report that model refinement holds).
+Using these observations. Listing 3 shows how we mod-
+ify line 14—line 21 in Listing 2 to reduce the size of the 𝐺𝑑
+subgraph considered.
+The optimization maintains the set T_rel of tensors in 𝐺𝑑
+related to 𝑣’s inputs or outputs. This set initially contains
+all tensors 𝑡∈𝑇(𝐺𝑑) that appear in the input relation 𝑅
+(line 15). Because we explore the computational graph in
+topological order, this initial set contains all tensors 𝑡∈𝐺𝑑
+such that there is an expression that cleanly maps them to
+𝑣’s inputs.
+Entangle then uses an iterative process to find rewritings
+within the subgraph of 𝐺𝑑that meets the observations:
+Entangle uses R_d to rewrite expressions found in step
+2 (line 26) and adds them to P_v. Entangle also adds any
+tensors 𝑡∈𝐺𝑑that appear in newly added clean expressions
+in P_v, and proceeds to the next iteration.
+During this process, Entangle tracks the relations it has
+considered in each iteration (line 24), and terminates the pro-
+cess when no additional tensors that meet our observations
+are identified.
+To illustrate how the optimized algorithm works in prac-
+tice, we revisit the example in Figure 2. Initially, T_rel con-
+tains 𝐴1, 𝐴2, 𝐵1, and 𝐵2, which are captured in R.
+In the first iteration, we consider 𝐶1 and 𝐶2 form 𝐺𝑑, and
+add (𝐶1, matmul(𝐴1, 𝐵1)) and (𝐶2, matmul(𝐴2, 𝐵2)) to R_d.
+After rewriting, we observe that both 𝐶1 and 𝐶2 appear as
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+Zhanghan Wang, Ding Ding, Hang Zhu, Haibin Lin, and Aurojit Panda
+inputs to the clean expression 𝐶= sum(𝐶1,𝐶2), and are thus
+related to 𝑣’s outputs and are added to T_rel.
+In the next iteration, using the updated T_rel, which in-
+cludes 𝐶1 and 𝐶2, we identify the new tensors 𝐷1 and 𝐷2
+that satisfy our conditions, and we check again whether the
+expressions can be rewritten using 𝐷1 and 𝐷2. This second
+check yields the clean expression 𝐶= concat(𝐷1, 𝐷2). How-
+ever, because 𝐸1, 𝐸2 are not related to either 𝐴, 𝐵or 𝐶, they
+are not in T_rel. Therefore, they, and tensors computed us-
+ing them (𝐹1, 𝐹2) will not be included in R_d, and thus not be
+considered in this case.
+4.3.2
+Optimizing Term and Expression Rewriting. We
+also found that naively using EGraphs would produce a
+large number of rewritten expressions, most of which did
+not aid in proving model refinement. For example, a lemma
+of the form 𝑥→reshape(reshape(𝑥)) can be applied to
+every tensor 𝑡, and thus produce a large number of rewritten
+expressions. However, these expressions are generally not
+useful: reshape is its own inverse, and programmers would
+not needlessly add extra computation. Thus, we rely on two
+optimizations to reduce the number of unnecessary rewritten
+expressions that are produced:
+Constrained Lemmas. Some lemmas, e.g., the lemma
+𝑋[𝑎: 𝑐] −→concat(𝑋[𝑎: 𝑏],𝑋[𝑏: 𝑐]) can produce many
+rewritten expressions because any integer 𝑎< 𝑏< 𝑐is
+valid. The same is true for the reshape lemma discussed
+above. However, both lemmas are necessary, these rewrites
+might be required to prove model refinement, and we cannot
+remove them. Instead, we add an additional constraint to
+these lemmas: we require that the target expression or a
+subexpression (e.g., reshape(𝑥), or both 𝑋[𝑎: 𝑏] and 𝑋[𝑏:
+𝑐]) already appear as ENodes, i.e., they already appear as
+expression in the computational graph.
+Pruning Equivalent Expressions. Our second optimiza-
+tion does not limit the set of rewritten expressions, but in-
+stead limits the set added to a relation 𝑅. In particular, ap-
+plying lemmas can produce several equivalent expressions,
+e.g., concat(𝑋[16 : 32],𝑋[32 : 48]) and 𝑋[16 : 48]. The
+equivalence of these expressions is dictated entirely by the
+rewrite lemmas, and does not depend on any mappings pro-
+vided by the user. We observe that given one such expression,
+rewrite_on_lemma (§4.2.2) can generate all others. There-
+fore, when maintaining relations (e.g., 𝑃𝑣and 𝑅𝑣) we only
+add the simplest version of each set of equivalent expres-
+sions: we pick the expression with the smallest number of
+nested expressions. The reduction in the size of the relation
+reduces memory requirement and improves performance,
+without any impact on our tools soundness or completeness.
+4.4
+Checking User Expectations on Refinement
+We found that in some cases, Entangle users did not just
+want to check that a refinement existed between 𝐺𝑠and 𝐺𝑑
+but also that a particular refinement function sufficed. We
+support this usage by reducing the problem to the model
+refinement problem and then using Entangle as normal.
+In particular, users specify their expectation by providing
+functions 𝑓𝑠and 𝑓𝑑that express the desired refinement using
+tensor expressions, e.g., 𝑓𝑑≡𝑐𝑜𝑛𝑐𝑎𝑡(𝑡1,𝑡2) would indicate
+that tensors 𝑡1 and 𝑡2 in 𝐺𝑑can be concatenated to produce
+𝐺𝑠’s output. Given this input, Entangle needs to determine
+whether 𝑓𝑠(𝑂(𝐺𝑠))
+?= 𝑓𝑑(𝑂(𝐺𝑑)). It does so using the fol-
+lowing process. First, it adds 𝑓𝑠(𝑂(𝐺𝑠)) and 𝑓𝑑(𝑂(𝐺𝑑)) to
+the input graphs 𝐺𝑠and 𝐺𝑑, producing 𝐺′
+𝑠and 𝐺′
+𝑑. It then
+uses the refinement-checking algorithm to compute the out-
+put relation 𝑅′
+𝑜between 𝑂(𝐺′
+𝑠) and 𝑂(𝐺′
+𝑑). Finally, it checks
+whether 𝑅′
+𝑜contains the identity relation, i.e., if 𝑅′
+𝑜shows
+that 𝑂(𝐺′
+𝑠) = 𝑂(𝐺′
+𝑑). If so, user expectations are met; other-
+wise, we have identified an error. Three of the bugs (bugs
+5, 8 and 9) we report on in the evaluation (§6) involve cases
+where a model did not meet user expectations.
+5
+Implementation and Usage Experience
+We implemented Entangle in 9000 lines of Python, and the
+relation inference algorithm in about 7800 lines of Rust code.
+Of the 7800 lines of Rust, 4100 are used to specify lemmas for
+PyTorch’s ATen library [39] and to validate the lemmas (e.g.,
+by checking correct shapes and types). Our implementation
+includes a combination of new lemmas, and ones ported from
+TASO [15] and Tensat [49]. The lemmas we implemented
+de novo were based on input constraints specified in the
+PyTorch documentation and on mathematical definitions.
+Capturing the Computational Graph. . Our implemen-
+tation relies on existing tools to capture a model’s computa-
+tional graph. We require that the resulting graph be repre-
+sented as torch.fx style graph representations, and use ATen
+IR [39] for common operators. As we mentioned previously
+(§3.3), we capture both𝐺𝑠and𝐺𝑑using the same model setup
+(including program arguments and environment variables)
+and only varying parallelism size. This ensures that the same
+set of compiler optimizations are applied to both, and our
+assumptions (§3.3) hold for the inputs.
+For most of our evaluation, we used models written using
+PyTorch, and used TorchDynamo [2] to capture computa-
+tional graphs. TorchDynamo outputs graphs in the required
+format.
+One of our evaluations used a model implemented us-
+ing AWS’s NeuronX framework that builds on HLO and is
+compatible with XLA. In this case, we used XLA to gener-
+ate the computation graph, and then wrote a utility (in 377
+lines of Python code) that translated the output to our inter-
+mediate format. A similar approach can be adopted when
+analyzing graphs written in other frameworks including
+TensorFlow [1] and JAX [5].
+It Takes Two to Entangle
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+1
+// An example of universal lemmas , in the format:
+2
+// "<lemma name >" => "<𝜌𝑚(𝑇𝑚) >" => "<𝜌𝑛(𝑇𝑛) >"
+3
+"<matmul -first -concat -commutative >" =>
+4
+"(matmul (concat ?A0 ?A1 0) ?B)"
+5
+=> "(concat (matmul ?A0 ?B) (matmul ?A1 ?B) 0)"
+6
+7
+// An example of conditioned lemmas , in the format:
+8
+// "<lemma name >" => "<𝜌𝑚(𝑇𝑚) >" => |egraph ,subst| {
+9
+//
+<customized functions returning 𝜌𝑛(𝑇𝑛) > }
+10
+"<slice -concat -commutative >" =>
+11
+"(slice (concat ?t1 ?t2 ?dim1) ?dim2 ?begin ?end)"
+12
+=> |egraph , subst| {
+13
+let [dim1 , dim2] = get_vals!(
+14
+egraph ,subst ,["?dim1","?dim2"]);
+15
+if dim1 != dim2 {
+16
+format!("(concat (slice ?t1 ?dim1 ?begin ?end) (
+slice ?t2 ?dim1 ?begin ?end 1) ?dim2)")
+17
+} else {
+18
+// Other branches when dim1 == dim2.
+19
+... // omitted
+20
+}
+21
+}
+Listing 4: Lemma Examples (simplified for readability). The
+expressions are defined using nested tuples, with first element
+as operator name and rest as parameters.
+Writing Lemmas. . Our implementation supports two
+types of lemmas: universal lemmas that can always be used
+(i.e., lemmas for which condition 𝐶𝑚(𝑇𝑚) = true), and condi-
+tioned lemmas that have a non-trivial condition. Both types
+of lemmas are written using an embedded DSL, but differ-
+entiating between the two allows us to reduce developer
+effort: universal lemmas can be expressed in one or two lines
+of code, while conditioned lemmas requires more lines. We
+show examples of both in Listing 4: Lines 3—5 shows the
+universal lemma stating that matmul is commutative. Lines
+10—21 show a conditioned lemma about when a combina-
+tion of the slice and concat operators are commutative:
+the rules in this case need to consider the input dimensions,
+thus necessitating the use of a conditioned lemma.
+Handling Symbolic Scalars. . In the computational graphs
+we capture, tensors do not carry actual data values; instead,
+they contain only metadata such as shape and data type
+information. However, certain operators, such as select,
+can extract individual elements from a tensor, and these ex-
+tracted scalars can be used to compute the tensor shapes.
+In TorchDynamo, such scalars are represented as symbolic
+scalars.
+To correctly handle these scalars and apply the rewrites,
+we sometimes need to reason not only about equality, but
+also about inequality: for example, some lemmas like the com-
+mutativity of concat(𝑋1,𝑋2,𝑑𝑖𝑚)[𝑎: 𝑏] can have different
+rewriting results depending on the equality (or inequality)
+of the shapes of 𝑋1 and 𝑋2, and the values of 𝑎and 𝑏. Con-
+sequently, we need to be able to compare these even if they
+are symbolic. However, symbolic scalars cannot be directly
+compared, so we cannot use EGraph for this. Therefore, we
+encode these scalars using SMT-LIB [4].
+Specifically, each scalar in the EGraph is associated with
+metadata that is either a concrete value or a symbolic identi-
+fier. Whenever symbolic comparisons are required, we use
+SMT-LIB to resolve them using user-specified constraints.
+This allows Entangle to verify end-to-end verification over
+computational graphs that include symbolic values. In the
+models we have used Entangle with only simple operations
+(e.g., addition) are used on symbolic scalars. Consequently,
+we have found that using SMT solvers to reason about equal-
+ity or inequality in this cases is feasible, and does not raise
+concerns about undecidability or performance.
+6
+Evaluation
+Our evaluation focuses on addressing four questions:
+• Can Entangle report bugs efficiently in an informa-
+tive way when they occur (§6.2)?
+• How fast can Entangle complete an end-to-end ver-
+ification (§6.3)? And how well does Entangle scale
+with respect to the number of parallelism sizes and the
+layers of models (§6.4)?
+• When a user invokes new operators, how much effort
+is required to complete the operator definition and
+corresponding lemmas (§6.5)?
+• What lemmas are used when checking model refine-
+ment for different models (§6.6)?
+6.1
+Experiment Setup
+Hardware Setup. We evaluated Entangle on c6525-25g
+nodes in CloudLab [9]. Each machine has a 16-core AMD
+EPYC 7302P CPU running at 3GHz, and 128 GB memory. We
+ran our experiments on Ubuntu-22.04.
+Workload Setup. We evaluate Entangle using the mod-
+els shown in Table 2. Most of our evaluations only con-
+sider the forward pass of the model. The exception is the
+ByteDance’s internal model, where we consider both the
+forward and the backward pass. This is not because of En-
+tangle’s limitation (the approach and our implementation
+can check both passes) but rather due to limitations in cap-
+turing sufficient detail from both passes. In particular, when
+checking a complete graph, i.e., both the forward and back-
+ward pass, a user must provide a single graph that includes
+both passes or input relations that can be used to map the
+inputs of one with the other graph. However, limitations
+in the TorchDynamo make it so that getting such an input
+requires manual effort: TorchDynamo produces a separate
+forward and backward pass, and does not relate their inputs.
+We added input relations or the ByteDance’s internal model,
+but did not do so for the other models in the interest of time.
+Furthermore, for two of the models, Qwen2 and Llama-3, we
+only had access to inference scripts, and could not use these
+to instantiate a version designed for training.
+We evaluated four commonly used distribution strategies:
+TP, SP, EP and gradient accumulation. However, as noted
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+Zhanghan Wang, Ding Ding, Hang Zhu, Haibin Lin, and Aurojit Panda
+Framework
+Model
+Optimization
+ByteDance
+Framework
+ByteDance
+Model
+TP, SP, EP
+Megatron-LM
+GPT2
+TP, SP
+vLLM
+Qwen2
+TP
+Huggingface’s
+transformers
+Regression model
+with MSE3
+gradient
+accumulation
+Transformers-Neuron
+Llama-3
+TP
+Table 2: A summary of frameworks, models, and optimization
+strategies.
+previously, our approach does not make assumptions about
+the distribution strategy and can be applied to others.
+We did not evaluate DP and PP, both of which are popu-
+lar, because of limitations of the graph capturing tool. For
+example, in Megatron-LM, DP is optimized with contiguous
+buffers, which are initialized before the model runs and are
+not exposed to TorchDynamo. Similarly, PP relies on interme-
+diate leaf tensors for which it computes gradients, and this
+is forbidden by TorchDynamo and results in a disconnected
+graph [40, 41].
+6.2
+Case Study
+One of our goals in designing Entangle was to provide users
+with actionable information when model refinement cannot
+be proved. We assess this by reproducing 9 real-world bugs
+and showing how they aid in localizing the problem. Of the
+bugs we report on, 5 are from ByteDance and 4 are from open
+source projects. Of these bugs, one in the ByteDance model
+was found by our tool, and the others had been previously
+identified.
+As we explained in §4, if Entangle cannot find 𝑅𝑜, it
+returns the operator 𝑣∈𝐺𝑠where its search terminated.
+Users can inspect 𝑣, its input relations, earlier operators, and
+any user expectations (§4.4) to understand and identify the
+source of the problem. We summarize the bugs we found in
+table 3. Due to space constraints, we present details about
+each bug in appendix A.
+6.3
+Verification Time for Different Models
+Next, we evaluate time taken by Entangle to compute the
+output relation and check model refinement. We used En-
+tangle with the models listed in Table 2. The distributed
+implementation we used had parallelism size set to 2 (i.e., if
+the model used TP and SP, we would use 2 TP ranks and 2
+SP ranks), and we checked a single model layer. Checking
+a single model layer suffices, since all layers have the same
+operations. Further, we have empirically found that a par-
+allelism size of 2 suffices for finding most bugs. Finally, as
+2This is the example GPT training script[36] in the Megatron-LM repository.
+3This is a test case from Huggingface’s transformers repository [35].
+we discussed above, because of limitations when capturing
+computational graphs, for models other than ByteDance’s
+internal model, we only checked the forward pass.
+We report times in Figure 3 for all models other than the
+HuggingFace’s regression model. The Huggingface model
+was small, and took less than a second. For the remaining
+models, we observe that verification takes less than 2 min-
+utes for any model (we add the times for ByteDance-Fwd
+and ByteDance-Bwd because they represent two passes of
+the same model), demonstrating that Entangle can be used
+while implementing distributed models. Second, we observe
+that as expected, the verification times are positively corre-
+lated with the number of operators used by the model.
+6.4
+Scalability
+Next, we evaluated Entangle’s scalability by measuring ver-
+ification time as we vary the degree of parallelism and the
+number of layers (which increases the number of operators).
+For this evaluation, we used the GPT model and Llama-3.
+We distributed the GPT model using tensor parallelism (TP),
+sequence parallelism (SP) and vocabulary parallelism (VP,
+which is similar to TP) and the Llama-3 model with TP. We
+used the same degree of parallelism for all types of paral-
+lelism.
+Figure 4 shows the result in terms of verification time as
+a function of parallelism size and number of layers. We find
+that using Entangle remains practical even as the number
+of operators and parallelism degree increases, showing that
+it is practical to use our approach in current and emerg-
+ing deployments. We found that increasing the degree of
+parallelism has a bigger impact on verification time than
+increasing the number of layers, but we found that the times
+remained reasonable up to degree 8. This is because increas-
+ing degree of parallelism increases the width of the graph.
+While verification time is linear in graph depth, the increased
+width increases the cost of each step, leading to superlinear
+increase in time.
+Further, as we observed above, we have also found that
+for the distribution strategies we used, increasing the degree
+of parallelism does not produce additional bugs.
+6.5
+Adding Operators and Lemmas
+Our implementation (§5) already includes lemmas for com-
+monly used operators in PyTorch’s ATen library. As we show
+in §6.6, these operators are commonly used. But models also
+use optimized kernels that fuse operators or are optimized
+for particular hardware. Furthermore, other IRs, e.g., HLO,
+provide operators whose semantics might differ from ATen’s
+operators.
+When verifying models that use operators outside the
+ATen library, Entangle requires users to provide lemmas
+that capture the operators semantics. In Figure 5 we quantify
+the number of new lemmas required to verify the models
+It Takes Two to Entangle
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+Framework
+Description
+ByteDance
+Framework
+1: Incorrect offset in RoPE with SP
+2: Incorrect scaling for auxiliary loss with TP
+3: Mismatched padding and slicing in data processing
+4: Incompatible configurations for model components
+5: Missing aggregation for a layernorm weight
+Huggingface
+transformers
+6: Wrong scaling in gradient accumulation [25, 48]
+Megatron-LM
+7: Missing all-reduce in parallel linear layer due to
+mis-configuration [42]
+8: Missing all-reduce in optimizer for MoE router with TP+SP [30]
+Transformer-
+Engine
+9: Missing all-reduce in optimizer for layernorm with SP [26]
+Table 3: Bugs Summary
+Fwd
+(626)
+Bwd
+(1039)
+GPT
+(411)
+Llama-3
+(341)
+QWen2
+(168)
+0
+10
+20
+30
+40
+50
+Total Time (s)
+Bytedance
+Figure 3: End-to-end verification time
+across different models. The number in
+parentheses are the total number of op-
+erators in 𝐺𝑠and 𝐺𝑑graphs. The "Fwd"
+and "Bwd" are the forward and backward
+graphs of ByteDance proprietary model.
+2
+4
+6
+8
+Parallelism Size
+0
+50
+100
+150
+Total Time (s)
+#of Layers
+1
+2
+4
+8
+(a) GPT
+2
+4
+8
+Parallelism Size
+0
+100
+200
+Total Time (s)
+#of Layers
+1
+2
+4
+8
+(b) Llama-3
+Figure 4: Scalability on verifying parallelized models. For Llama-3,
+there is no data for parallelism size as 6, because some component
+cannot be evenly partitioned by 6.
+we evaluated against (Table 2) and effort required to create
+these lemmas.
+We quantify effort in two ways: lines of code (shown in the
+CDF Figure 5b), and lemma complexity. We measured lemma
+complexity by counting the number of operators appearing
+in the lemma. For example, consider the lemma:
+RMSNorm(concat(𝑋1,𝑋2,𝑑𝑖𝑚= 0),𝑊)
+𝐶𝑜𝑛𝑑(𝑋1,𝑋2,𝑊)
+−−−−−−−−−−−−→
+concat(RMSNorm(𝑋1,𝑊), RMSNorm(𝑋2,𝑊),𝑑𝑖𝑚= 0)
+Two operators appear on the left hand side (RMSNorm and
+concat) while three appear on the right, and we would assign
+this lemma a complexity of 5. For each model, we report the
+average complexity of all lemmas that were added.
+These measurements show that when using Entangle,
+users need to add a small number of lemmas. Lemmas can
+be written in a few (< 40) lines of code, and most lemmas are
+simple. In practice, we found that adding lemmas was not a
+burden, and thus conclude that the need to add lemmas for
+optimized operators does not impede Entangle’s usability.
+6.6
+Lemma Application Analysis
+Finally, we analyzed the frequency with which different lem-
+mas were used when using Entangle to check different
+models. Figure 6 shows a heatmap of the number of times
+GPT
+Qwen2
+Llama
+Bytedance
+Model
+0
+5
+10
+15
+20
+1
+4
+5
+17
+2
+4
+9
+17
+4.5
+6
+5.2
+6.5
+#of New Operators
+#of New Lemmas
+Avg. #of Operators in a Lemma
+(a) #of operators and lemmas
+and average of #of operators per
+lemma.
+10
+20
+30
+LOC
+0
+25
+50
+75
+100
+Percent
+(b) CDF of LOC per lemma.
+Figure 5: The efforts to support customized operators.
+each lemma is used. We observe the following from the
+heatmap:
+• Lemmas about operators that can appear in clean ex-
+pressions, including slice, and concat are the most
+commonly used.
+• While models that use HLO (Llama-3) require some
+additional lemmas, they allow us to reuse many of
+the popular lemmas, including slice, reshape and
+concat that are developed in the context of ATen.
+• The different GPT rows show that increasing degree
+of parallelism increase the number of times that lem-
+mas must be applied. This matches our observation
+about scalability (§6.4): increasing parallelism has a
+significant impact on verification time.
+7
+Related Work
+Verification for ML model transformations. Prior work
+has looked at verifying the equivalence between two ML
+models. Much of this work has been done in the context of
+superoptimizing ML compilers: Tensat [49] uses EGraphs to
+prove equivalence; TASO [15] encodes the equivalence prob-
+lem in first order logic and uses an SMT solver to check equiv-
+alence between models after optimization; TensorRight [3]
+uses rewriting rules to generate bounded proof obligations
+that can be discharged more efficiently using SMT solvers;
+and Mirage [47] and PET [43] use a probabilistic approach
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+Zhanghan Wang, Ding Ding, Hang Zhu, Haibin Lin, and Aurojit Panda
+0
+c
+1
+c
+2
+c
+3
+c
+4
+c
+5
+c
+6
+c
+7
+8
+c
+9 10
+c
+11
+c
+12
+c
+13
+c
+14 15 16
+c
+17
+c
+18 19
+c
+20 21
+c
+22
+c
+23 24
+c
+25 26
+c
+27 28 29
+c
+30 31
+c
+32
+c
+33 34
+c
+35
+c
+36
+c
+37 38 39 40 41 42 43 44
+c
+45
+c
+46
+c
+47 48 49 50 51 52 53
+c
+54 55 56
+v
+57
+v
+58
+v
+59
+v
+60 61 62 63
+h
+64
+h
+65
+h
+66
+h
+67
+h
+68
+h
+69
+h
+70
+h
+71
+h
+GPT(2)
+GPT(4)
+GPT(8)
+Qwen2(4)
+Llama-3(4)
+0
+5
+10
+Figure 6: The heatmap shows (in log scale) the number of times each lemma is used for different models, under different parallelism
+settings. The numbers in parenthesis on the Y-axis represent the degree of parallelism. The x-axis shows lemma IDs, and lemmas marked
+with c concern operators that can appear in clean expressions, those marked with v concern operators from vLLM, and those marked with h
+concern HLO operators.
+that evaluates the two models on different inputs to check
+equivalence. The approaches adopted by superoptimizing
+compilers are generally less scalable than Entangle’s ap-
+proach, and most compilers only consider rewritings of small
+subgraphs (e.g., consisting of at most a few tens of nodes).
+The lack of scalability is because of the different setting that
+they target: Our scalability builds on the assumption that
+the output of each operator 𝑣∈𝐺𝑠can be mapped to one
+or more tensors in 𝐺𝑑. But many optimizations, including
+kernel fusion, that superoptimizing compilers are designed
+to automate violate this requirement. Consequently, they
+cannot use Entangle’s iterative approach to scale.
+Two recent projects, TrainVerify [23] and Aerify [52] have
+focused on identifying bugs introduced when parallelizing
+ML models. Source codes (and details about all optimizations)
+are available for neither, and therefore we did not compare
+to either in our evaluation.
+Of these, TrainVerify [23] uses an SMT-based approach to
+verify element-wise equivalence between output tensors. Op-
+erating at the element level introduces scalability concerns,
+which TrainVerify addresses by using shape-reduction tech-
+nique to reduce the size of tensors, and by partitioning the
+input graph. However, to partition the graph, TrainVerify
+needs to identify equivalent intermediate tensors. For most
+frameworks, including Megatron-LM and DeepSpeed, these
+equivalences must be identified manually, and thus using
+TrainVerify requires additional user effort beyond what is
+required when using Entangle.
+Aerify [52] is more closely related: similar to Entangle, it
+uses EGraphs to verify semantic equivalence between mod-
+els. Our work differs in two crucial ways: (a) Aerify’s def-
+inition of semantic equivalence requires that both models’
+outputs belong to the same EClass, i.e., they must be equal.
+This is a stronger condition than what is required by model
+refinement: we do not require 𝐺𝑑the produce output that is
+equal to 𝐺𝑠’s output (indeed, this is not the case for many of
+the implementations we found), but rather that one’s output
+can be mapped to the other. (b) Aerify tries to verify both
+model optimization and distribution, and similar to verifiers
+for superoptimizing compilers, our iterative approach cannot
+be used when reasoning about optimization. Finally, Aerify
+suggests heuristic model partitioning as a way to scale to
+larger models, but the use of heuristics often impacts sound-
+ness. By contrast, Entangle is sound.
+Fuzz Testing. Prior work has also proposed using fuzz
+testing [16, 22, 24, 44, 45] to evaluate model equivalence. Un-
+like static analysis based approaches, fuzz testing can scale
+to large models. However, fuzz testing cannot guarantee
+soundness. By contrast, verification approaches such as En-
+tangle can provide soundness guarantees, albeit at the cost
+of scalability.
+Optimizing ML Compilers. Our approach relies on term
+and expression rewriting. Expression rewriting is central
+to most ML compilers, including TASO [15], Mirage [47],
+TensorRT [37], PET [43], and Mirage [47]. Most of these
+compilers either develop their own graph substitution al-
+gorithms for expression rewriting (TASO, Mirage, etc.), use
+sketches [33] (TVM, etc.), use expression templates (Taso,
+TVM, Mirage, etc.), or use a combination. These approaches
+do not generate all rewritings for an expression, and thus
+cannot be readily used by Entangle. Tensat [49] is a rewrite
+of Taso using EGraphs, and thus uses a similar expression
+rewriting strategy as Entangle.
+8
+Conclusion
+Distributing ML model state and computation across mul-
+tiple GPUs is a necessity today: model sizes continue to
+increase, as does the amount of data and compute necessary
+to train them and use them. We started work on this project
+because we observed that implementing a distributed model
+often involved many missteps: bugs would be introduced but
+go unnoticed in the implementation phase, and would only
+be noticed during training or later. Formal verification has
+been used to address similar problems in other domains, e.g.,
+cryptography and networking. But ML differs from these do-
+mains in scale: most existing ML models are very large. This
+led us to design Entangle, an approach that uses iterative
+expression rewriting to check model refinement, and iden-
+tify bugs introduced when implementing distributed models.
+The use of iterative expression rewriting allows Entangle
+to scale to today’s models.
+Acknowledgments
+We thank Jinkun Lin, Jinyang Li and Shivaram Venkatraman
+for comments on early drafts. We thank the anonymous
+ASPLOS reviewers and our shepherd for helping us improve
+this work and how it is presented in this paper. This work
+It Takes Two to Entangle
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+was funded in part by the National Science Foundation under
+award CNS-2145471, and gifts from Google and the Stellar
+Foundation.
+References
+[1] Martín Abadi, Paul Barham, Jianmin Chen, Zhifeng Chen, Andy Davis,
+et al. 2016. TensorFlow: a system for large-scale machine learning.
+In Proceedings of the 12th USENIX Conference on Operating Systems
+Design and Implementation (Savannah, GA, USA) (OSDI’16). USENIX
+Association, USA, 265–283.
+[2] Jason Ansel, Edward Yang, Horace He, Natalia Gimelshein, Animesh
+Jain, Michael Voznesensky, Bin Bao, Peter Bell, David Berard, Evgeni
+Burovski, Geeta Chauhan, Anjali Chourdia, Will Constable, Alban
+Desmaison, Zachary DeVito, Elias Ellison, Will Feng, Jiong Gong,
+Michael Gschwind, Brian Hirsh, Sherlock Huang, Kshiteej Kalam-
+barkar, Laurent Kirsch, Michael Lazos, Mario Lezcano, Yanbo Liang,
+Jason Liang, Yinghai Lu, C. K. Luk, Bert Maher, Yunjie Pan, Christian
+Puhrsch, Matthias Reso, Mark Saroufim, Marcos Yukio Siraichi, Helen
+Suk, Shunting Zhang, Michael Suo, Phil Tillet, Xu Zhao, Eikan Wang,
+Keren Zhou, Richard Zou, Xiaodong Wang, Ajit Mathews, William
+Wen, Gregory Chanan, Peng Wu, and Soumith Chintala. 2024. Py-
+Torch 2: Faster Machine Learning Through Dynamic Python Bytecode
+Transformation and Graph Compilation. In Proceedings of the 29th
+ACM International Conference on Architectural Support for Program-
+ming Languages and Operating Systems, Volume 2 (La Jolla, CA, USA)
+(ASPLOS ’24). Association for Computing Machinery, New York, NY,
+USA, 929–947. doi:10.1145/3620665.3640366
+[3] Jai Arora, Sirui Lu, Devansh Jain, Tianfan Xu, Farzin Housh-
+mand, Phitchaya Mangpo Phothilimthana, Mohsen Lesani, Praveen
+Narayanan, Karthik Srinivasa Murthy, Rastislav Bodik, Amit Sabne,
+and Charith Mendis. 2025. TensorRight: Automated Verification of
+Tensor Graph Rewrites. Proc. ACM Program. Lang. 9, POPL, Article 29
+(Jan. 2025), 32 pages. doi:10.1145/3704865
+[4] Clark Barrett, Pascal Fontaine, and Cesare Tinelli. 2016. The Satisfia-
+bility Modulo Theories Library (SMT-LIB). www.SMT-LIB.org.
+[5] James Bradbury, Roy Frostig, Peter Hawkins, Matthew James Johnson,
+Chris Leary, Dougal Maclaurin, George Necula, Adam Paszke, Jake
+VanderPlas, Skye Wanderman-Milne, and Qiao Zhang. 2018. JAX:
+composable transformations of Python+NumPy programs. http://github.
+com/jax-ml/jax
+[6] Tri Dao, Dan Fu, Stefano Ermon, Atri Rudra, and Christopher Ré.
+2022. FlashAttention: Fast and memory-efficient exact attention with
+io-awareness. NeurIPS 35 (2022), 16344–16359.
+[7] DeepSeek-AI, Aixin Liu, Bei Feng, Bing Xue, Bingxuan Wang, et al.
+2025. DeepSeek-V3 Technical Report. arXiv:2412.19437 [cs.CL] https:
+//arxiv.org/abs/2412.19437
+[8] Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Ka-
+dian, Ahmad Al-Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten,
+Amy Yang, Angela Fan, et al. 2024. The llama 3 herd of models. arXiv
+preprint arXiv:2407.21783 (2024).
+[9] Dmitry Duplyakin, Robert Ricci, Aleksander Maricq, Gary Wong,
+Jonathon Duerig, Eric Eide, Leigh Stoller, Mike Hibler, David Johnson,
+Kirk Webb, et al. 2019. The design and operation of CloudLab. In
+USENIX ATC.
+[10] Shiqing Fan, Yi Rong, Chen Meng, Zongyan Cao, Siyu Wang, Zhen
+Zheng, Chuan Wu, Guoping Long, Jun Yang, Lixue Xia, et al. 2021.
+DAPPLE: A pipelined data parallel approach for training large models.
+In Proceedings of the 26th ACM SIGPLAN Symposium on Principles and
+Practice of Parallel Programming. 431–445.
+[11] William Fedus, Barret Zoph, and Noam Shazeer. 2022. Switch trans-
+formers: scaling to trillion parameter models with simple and efficient
+sparsity. J. Mach. Learn. Res. 23, 1, Article 120 (Jan. 2022), 39 pages.
+[12] Jiaao He, Jiezhong Qiu, Aohan Zeng, Zhilin Yang, Jidong Zhai, and
+Jie Tang. 2021. FastMoE: A Fast Mixture-of-Expert Training System.
+arXiv:2103.13262 [cs.LG] https://arxiv.org/abs/2103.13262
+[13] Yanping Huang, Youlong Cheng, Ankur Bapna, Orhan Firat, Dehao
+Chen, Mia Chen, HyoukJoong Lee, Jiquan Ngiam, Quoc V Le, Yonghui
+Wu, et al. 2019. Gpipe: Efficient training of giant neural networks
+using pipeline parallelism. Advances in neural information processing
+systems 32 (2019).
+[14] Bytedance Inc. 2024. https://volcengine.github.io/veScaleWeb/blog/
+mlsys2024.html
+[15] Zhihao Jia, Oded Padon, James Thomas, Todd Warszawski, Matei Za-
+haria, and Alex Aiken. 2019. TASO: optimizing deep learning computa-
+tion with automatic generation of graph substitutions. In Proceedings of
+the 27th ACM Symposium on Operating Systems Principles (Huntsville,
+Ontario, Canada) (SOSP ’19). Association for Computing Machinery,
+New York, NY, USA, 47–62. doi:10.1145/3341301.3359630
+[16] Haitian Jiang, Shaowei Zhu, Zhen Zhang, Zhenyu Song, Xinwei
+Fu, Zhen Jia, Yida Wang, and Jinyang Li. 2025.
+TTrace: Light-
+weight Error Checking and Diagnosis for Distributed Training.
+arXiv:2506.09280 [cs.DC] https://arxiv.org/abs/2506.09280
+[17] Vijay Korthikanti, Jared Casper, Sangkug Lym, Lawrence McAfee,
+Michael Andersch, Mohammad Shoeybi, and Bryan Catanzaro. 2022.
+Reducing Activation Recomputation in Large Transformer Models.
+arXiv:2205.05198 [cs.LG] https://arxiv.org/abs/2205.05198
+[18] Vijay Anand Korthikanti, Jared Casper, Sangkug Lym, Lawrence
+McAfee, Michael Andersch, Mohammad Shoeybi, and Bryan Catan-
+zaro. 2023. Reducing activation recomputation in large transformer
+models. Proceedings of Machine Learning and Systems 5 (2023).
+[19] Dmitry Lepikhin, HyoukJoong Lee, Yuanzhong Xu, Dehao Chen,
+Orhan Firat, Yanping Huang, Maxim Krikun, Noam Shazeer, and
+Zhifeng Chen. 2020.
+GShard: Scaling Giant Models with Condi-
+tional Computation and Automatic Sharding. arXiv:2006.16668 [cs.CL]
+https://arxiv.org/abs/2006.16668
+[20] Zhiqi Lin, Youshan Miao, Quanlu Zhang, Fan Yang, Yi Zhu, Cheng Li,
+Saeed Maleki, Xu Cao, Ning Shang, Yilei Yang, Weijiang Xu, Mao Yang,
+Lintao Zhang, and Lidong Zhou. 2024. nnScaler: Constraint-Guided
+Parallelization Plan Generation for Deep Learning Training. In 18th
+USENIX Symposium on Operating Systems Design and Implementation
+(OSDI 24). 347–363.
+[21] Hao Liu, Matei Zaharia, and Pieter Abbeel. 2023.
+Ring At-
+tention with Blockwise Transformers for Near-Infinite Context.
+arXiv:2310.01889 [cs.CL] https://arxiv.org/abs/2310.01889
+[22] Jiawei Liu, Jinkun Lin, Fabian Ruffy, Cheng Tan, Jinyang Li, Aurojit
+Panda, and Lingming Zhang. 2023. NNSmith: Generating Diverse
+and Valid Test Cases for Deep Learning Compilers. In Proceedings of
+the 28th ACM International Conference on Architectural Support for
+Programming Languages and Operating Systems, Volume 2 (Vancouver,
+BC, Canada) (ASPLOS 2023). Association for Computing Machinery,
+New York, NY, USA, 530–543. doi:10.1145/3575693.3575707
+[23] Yunchi Lu, Youshan Miao, Cheng Tan, Peng Huang, Yi Zhu, Xian
+Zhang, and Fan Yang. 2025.
+TrainVerify: Equivalence-Based Ver-
+ification for Distributed LLM Training.
+arXiv:2506.15961 [cs.DC]
+https://arxiv.org/abs/2506.15961
+[24] Weisi Luo, Dong Chai, Xiaoyue Run, Jiang Wang, Chunrong Fang, and
+Zhenyu Chen. 2021. Graph-based Fuzz Testing for Deep Learning
+Inference Engines. In Proceedings of the 43rd International Conference
+on Software Engineering (Madrid, Spain) (ICSE ’21). IEEE Press, 288–299.
+doi:10.1109/ICSE43902.2021.00037
+[25] Benjamin Marie. 2024. https://github.com/huggingface/trl/issues/2175
+[26] Tim Moon and Megatron-LM Team. 2025. https://github.com/NVIDIA/
+TransformerEngine/pull/1528
+[27] Deepak Narayanan, Mohammad Shoeybi, Jared Casper, Patrick LeGres-
+ley, Mostofa Patwary, Vijay Korthikanti, Dmitri Vainbrand, Prethvi
+Kashinkunti, Julie Bernauer, Bryan Catanzaro, et al. 2021. Efficient
+ASPLOS ’26, March 21–26, 2026, Pittsburgh, PA, USA.
+Zhanghan Wang, Ding Ding, Hang Zhu, Haibin Lin, and Aurojit Panda
+large-scale language model training on gpu clusters using megatron-
+lm. In Proceedings of the International Conference for High Performance
+Computing, Networking, Storage and Analysis. 1–15.
+[28] Deepak Narayanan, Mohammad Shoeybi, Jared Casper, Patrick
+LeGresley, Mostofa Patwary, Vijay Anand Korthikanti, Dmitri Vain-
+brand, Prethvi Kashinkunti, Julie Bernauer, Bryan Catanzaro, Amar
+Phanishayee, and Matei Zaharia. 2021.
+Efficient Large-Scale
+Language Model Training on GPU Clusters Using Megatron-LM.
+arXiv:2104.04473 [cs.CL] https://arxiv.org/abs/2104.04473
+[29] Samyam Rajbhandari, Jeff Rasley, Olatunji Ruwase, and Yuxiong He.
+2020. ZeRO: Memory Optimizations Toward Training Trillion Parame-
+ter Models. arXiv:1910.02054 [cs.LG] https://arxiv.org/abs/1910.02054
+[30] RookieHong and Megatron-LM Team. 2023.
+https://github.com/
+NVIDIA/Megatron-LM/issues/599
+[31] Noam Shazeer, Azalia Mirhoseini, Krzysztof Maziarz, Andy Davis,
+Quoc Le, Geoffrey Hinton, and Jeff Dean. 2017.
+Outrageously
+Large Neural Networks: The Sparsely-Gated Mixture-of-Experts Layer.
+arXiv:1701.06538 [cs.LG] https://arxiv.org/abs/1701.06538
+[32] Mohammad Shoeybi, Mostofa Patwary, Raul Puri, Patrick LeGresley,
+Jared Casper, and Bryan Catanzaro. 2020. Megatron-LM: Training
+Multi-Billion Parameter Language Models Using Model Parallelism.
+arXiv:1909.08053 [cs.CL] https://arxiv.org/abs/1909.08053
+[33] Armando Solar-Lezama, Liviu Tancau, Rastislav Bodik, Sanjit Seshia,
+and Vijay Saraswat. 2006. Combinatorial sketching for finite programs.
+In ASPLOS. 404–415.
+[34] Jianlin Su, Yu Lu, Shengfeng Pan, Ahmed Murtadha, Bo Wen, and
+Yunfeng Liu. 2023. RoFormer: Enhanced Transformer with Rotary
+Position Embedding. arXiv:2104.09864 [cs.CL] https://arxiv.org/abs/
+2104.09864
+[35] The Huggingface Team. 2025.
+https://github.com/huggingface/
+transformers/blob/main/tests/trainer/test_trainer.py
+[36] The Megatron-LM Team. 2025. https://github.com/NVIDIA/Megatron-
+LM/blob/main/examples/run_simple_mcore_train_loop.py
+[37] The NVIDIA Team. 2016. https://developer.nvidia.com/tensorrt
+[38] The NVIDIA Team. 2024.
+https://docs.nvidia.com/megatron-core/
+developer-guide/latest/api-guide/context_parallel.html
+[39] The PyTorch Team. 2023.
+https://pytorch.org/docs/stable/torch.
+compiler_ir.html
+[40] The PyTorch Team. 2023. https://github.com/pytorch/pytorch/issues/
+109505
+[41] The PyTorch Team. 2023. https://github.com/pytorch/pytorch/issues/
+107861#issuecomment-1696058500
+[42] trintamaki
+and
+Megatron-LM
+Team.
+2024.
+https:
+//github.com/NVIDIA/Megatron-LM/commit/
+5fffdfc737f14297bc3781dfc9e273199d1df52e#diff-
+855adbcea94c997a151e12312a282117853f541a11989febe40db2ad12fa38c6
+[43] Haojie Wang, Jidong Zhai, Mingyu Gao, Zixuan Ma, Shizhi Tang,
+Liyan Zheng, Yuanzhi Li, Kaiyuan Rong, Yuanyong Chen, and Zhihao
+Jia. 2021. PET: Optimizing Tensor Programs with Partially Equiva-
+lent Transformations and Automated Corrections. In 15th USENIX
+Symposium on Operating Systems Design and Implementation (OSDI
+21). USENIX Association, 37–54. https://www.usenix.org/conference/
+osdi21/presentation/wang
+[44] Zan Wang, Ming Yan, Junjie Chen, Shuang Liu, and Dongdi Zhang.
+2020. Deep learning library testing via effective model generation. In
+ESEC/SIGSOFT FSE. ACM, 788–799.
+[45] Zan Wang, Ming Yan, Junjie Chen, Shuang Liu, and Dongdi Zhang.
+2020. Deep learning library testing via effective model generation.
+In Proceedings of the 28th ACM Joint Meeting on European Software
+Engineering Conference and Symposium on the Foundations of Software
+Engineering (Virtual Event, USA) (ESEC/FSE 2020). Association for
+Computing Machinery, New York, NY, USA, 788–799. doi:10.1145/
+3368089.3409761
+[46] Max Willsey, Chandrakana Nandi, Yisu Remy Wang, Oliver Flatt,
+Zachary Tatlock, and Pavel Panchekha. 2021. egg: Fast and exten-
+sible equality saturation. Proc. ACM Program. Lang. 5, POPL, Article
+23 (Jan. 2021), 29 pages. doi:10.1145/3434304
+[47] Mengdi Wu, Xinhao Cheng, Shengyu Liu, Chunan Shi, Jianan Ji, Kit
+Ao, Praveen Velliengiri, Xupeng Miao, Oded Padon, and Zhihao Jia.
+2024. Mirage: A Multi-Level Superoptimizer for Tensor Programs.
+arXiv:2405.05751 [cs.LG] https://arxiv.org/abs/2405.05751
+[48] Zhaofeng Wu. 2021. https://github.com/huggingface/transformers/
+issues/14638
+[49] Yichen Yang, Phitchaya Mangpo Phothilimtha, Yisu Remy Wang, Max
+Willsey, Sudip Roy, and Jacques Pienaar. 2021. Equality Saturation
+for Tensor Graph Superoptimization. arXiv:2101.01332 [cs.AI] https:
+//arxiv.org/abs/2101.01332
+[50] Xiao Yu, Haoxuan Chen, Feifei Niu, Xing Hu, Jacky Wai Keung,
+and Xin Xia. 2025.
+Towards Understanding Bugs in Distributed
+Training and Inference Frameworks for Large Language Models.
+arXiv:2506.10426 [cs.SE] https://arxiv.org/abs/2506.10426
+[51] Lianmin Zheng, Zhuohan Li, Hao Zhang, Yonghao Zhuang, Zhifeng
+Chen, Yanping Huang, Yida Wang, Yuanzhong Xu, Danyang Zhuo,
+Eric P. Xing, Joseph E. Gonzalez, and Ion Stoica. 2022. Alpa: Au-
+tomating Inter- and Intra-Operator Parallelism for Distributed Deep
+Learning. arXiv:2201.12023 [cs.LG] https://arxiv.org/abs/2201.12023
+[52] Kahfi Soobhan Zulkifli, Wenbo Qian, Shaowei Zhu, Yuan Zhou, Zhen
+Zhang, and Chang Lou. 2025. Verifying Semantic Equivalence of Large
+Models with Equality Saturation. In The 5th Workshop on Machine
+Learning and Systems (EuroMLSys’25) (Rotterdam, Netherlands). New
+York, NY, USA.
+A
+Bug Descriptions
+We describe the bugs we evaluated in (§6.2) including their
+root cause and how Entangle reports them.
+A.1
+Bugs observed in ByteDance
+apply_rotary
+A0
+C0
+cos0
+slice [0:1024]
+full_cos0
+B0
+sin0
+apply_rotary
+A1
+C1
+cos1
+slice [0:1024]
+full_cos1
+B1
+sin1
+apply_rotary
+A
+C
+cos
+slice [0:2048]
+full_cos
+B
+sin
+Gd
+Gs
+Rank 0
+Rank 1
+cos ↦ full_cos0
+cos ↦ full_cos1
+……
+Relations
+slice 
+[1024:2048] 
+√
+X
+A ↦ concat(A0,A1,dim=1)
+Figure 7: The sub-graphs for the RoPE Bug. Some key relations
+listed on the right side.
+Bug 1: Incorrect offset in RoPE with SP. When sequence
+parallelism is enabled, the RoPE embedding [34] takes a
+partition of the original sequence as its input. Consequently,
+each SP rank should take a different part of the pre-computed
+cos and sin tensors. When developing this model, a developer
+had correctly set the corresponding offset in the code used
+for the forward pass. However, because the backward pass
+was implemented using torch.autograd.Function and the
+developer forgot to also set the corresponding offset in its
+backward method (Figure 7), resulting in an implementation
+bug.
+Entangle detect this bug when trying to infer a clean
+relation for the RoPE operator’s output 𝑂(𝑣). The user de-
+bugs this by checking the input relation 𝐼(𝑣) of the operator,
+which shows that the cos tensor in I(𝑣) can only be related to
+the tensor before they are sliced (full_cos0 and full_cos1 in
+Figure 7). This is unexpected, because sequence parallelism
+requires partitioning these tensors and the cos should also
+map to concat(cos0, cos1,𝑑𝑖𝑚= 0). Tracing back a step fur-
+ther to understand why the mapping between the cos tensor
+and the sliced tensors is missing, the user can see that the
+slice offsets are incorrect, thus localizing the problem.
+Bug 2: Incorrect scaling for auxiliary loss with TP. We
+mentioned this bug in §2.2: During MoE training, auxiliary
+loss [19, 31] is used to penalize hot experts and improve load
+balancing. When using TP, the loss should be divided by TP
+size 𝑇to balance out a subsequent reduce-scatter operation
+that sums up the gradient. Otherwise, the final aggregated
+gradients can be 𝑇times the expected one.
+In this case, Entangle can map outputs for the auxiliary
+loss update. However, it fails to find a mapping for a sub-
+sequent matmul operation that multiples the gradient with
+another tensor. The bug would require dividing the gradi-
+ent by TP size to be equivalent, but division is not a clean
+expression. In this case, the user works backwards from the
+matmul operator to identify the missing division.
+Bug 3: Mismatched padding and slicing in data pro-
+cessing. The AllGather operation that we use at ByteDance
+requires that the input tensor from senders have the same
+shape. Thus, when adopting SP, a developer needs to pad
+tensors to meet this requirement, and subsequently use the
+slice operator to drop the padding. A bug was introduced
+when a developer used inconsistent parameters for the padding
+and slice operators, which resulted in some non-padding el-
+ements being dropped and padded elements being retained.
+Entangle detects this bug while inferring clean relation
+for a subsequent baddbmm operation. In particular, given
+the operator 𝑣’s input relation I(𝑣), Entangle could not
+find a clean output relation O(𝑣). The Entangle user can
+inspect both the baddbmm operation and the previous slice
+operation that produces its inputs to discover that the slice
+operation had dropped required element. This allows the
+user to compare parameters for the slice and pad operators,
+and thus address the problem.
+Bug 4: Incompatible configurations for model com-
+ponents. This bug in ByteDance’s model was identified by
+our tool during this evaluation, and we previous discussed
+it in §2.2. In brief, a developer used SP to parallelize a MoE
+model, which requires replication the experts’ weights. Un-
+fortunately, the developer did not correctly configure some
+model components, and the expert weights were sharded.
+This led to a bug: if the sequential model computed 𝑋×𝐴×𝐵,
+the buggy implementation would compute 𝑋1 × 𝐴1 × 𝐵1 and
+𝑋2 × 𝐴2 × 𝐵2, where 𝑋1, 𝑋2, 𝐴1, 𝐴2, 𝐵1, 𝐵2 are partitions of
+𝑋, 𝐴and 𝐵, respectively. Furthermore, the resulting output
+still matches the input’s hidden dimension size (because the
+output is still the same size as 𝑋× 𝐴× 𝐵), and thus the re-
+sulting model can be trained. However, the implementation
+behaves differently from the sequential specification: it never
+computes the off-diagonal blocks 𝑋1 × 𝐴2 and 𝑋2 × 𝐴1, and
+they do not contribute to the final output.
+Entangle detects this bug when trying to map the first
+matmul’s output (i.e., 𝑋× 𝐴) because its output cannot be
+mapped to any tensor in the implementation. Given this in-
+formation, the user investigates the operator’s input relation
+and find that input 𝐴is incorrectly partitioned.
+Bug 5: Missing aggregation for a layernorm weight.
+We observed a bug when deploying a custom distributed op-
+timizer. The developer added a layernorm operation before
+computing the key tensor in an attention layer, but did not
+register the layernorm operation’s weight with the SP group
+optimizer. This meant that the layernorm weights were not
+considered during all-reduce, and thus the gradients com-
+puted by this implementation differed from those computed
+by the sequential model.
+This is a case where user expectations (§4.4) played a role:
+it is possible to map 𝐺𝑑’s outputs to 𝐺𝑠’s, but these mappings
+are unexpected. We provided Entangle with an appropriate
+𝑓𝑠and 𝑓𝑑, and Entangle reported an error when checking
+refinement given these expectations.
+A.2
+Bugs in Open-source Frameworks
+Bug 6: Wrong scaling in gradient accumulation. This
+bug was first reported in 2021 [48] but was misattributed to
+numeric errors. It was re-reported and finally addressed in
+2024 [25]. The bug manifests when gradient accumulation
+is enabled: gradient accumulation is an approach that splits
+a batch into multiple min-batches, thus allowing the use
+larger batch sizes. This approach is similar to the distribution
+strategies considered above, though the goal is to increase
+the batch size rather than the number of GPUs. We can
+also easily obtain a model without gradient accumulation
+(corresponding to 𝐺𝑠) and one with (corresponding to 𝐺𝑑),
+allowing us to use Entangle.
+When using gradient accumulation, the programmer must
+scale the loss computation for correctness. Otherwise, the
+computed loss is much larger than would be expected. We
+evaluated Entangle’s ability to find this bug by creating a
+simple regression that uses MSE loss.
+Entangle detected this bug because the accumulated loss
+in 𝐺𝑑cannot cleanly represent the loss in 𝐺𝑠without com-
+putation because the loss needs to be scaled by number of
+accumulation steps in each batch.
+Bug 7: Missing all-reduce in parallel linear layer due
+to mis-configuration. This is a bug previously reported
+in Megatron-LM [42]: when the TP size is larger than 1 the
+framework did not synchronize gradients from a parallel lin-
+ear layer with an all-reduce. This leads to the wrong gradient
+being compute. Mathematically, the output of the parallel
+linear layers are 𝑋1 × 𝐴1 and 𝑋2 × 𝐴2 (where tensors 𝑋and
+𝐴have been partitioned into 𝑋1,𝑋2 and 𝐴1,𝐴2) instead of
+the desired value 𝑋× 𝐴(which would require computing
+𝑋1 × 𝐴1 + 𝑋2 × 𝐴2).
+In Entangle, this bug manifests in a subsequent parallel
+matmul operator: the operator multiplies the linear layers
+output with a tensor 𝐵that has been partitioned into two
+tensors 𝐵1 and 𝐵2. However, the bug in the linear layer means
+that some elements, e.g., 𝑋2 × 𝐴2 × 𝐵1 and 𝑋1 × 𝐴1 × 𝐵2 are
+not computed. Consequently, the matmul output does not
+contain elements required to map to the output from 𝐺𝑠, and
+Entangle cannot find a clean relation.
+Bug 8: Missing all-reduce in optimizer for tensor and
+sequence parallelized MOE router. This was another bug
+in Megatron-LM [30] that occurred when both TP and SP
+are enabled fro a MOE model, and weights for the router
+module were not synchronized due to a configuration model
+when finalizing the gradients.
+This was another case where user expectations (§4.4)
+played a role: we could find a refinement from 𝐺𝑑’s out-
+puts to 𝐺𝑑, but the refinement relations in 𝑅𝑜differ from the
+approach adopted by Megatron-LM to combine weights for
+the router module.
+Bug 9: Missing all-reduce in optimizer for sequence
+parallelized layernorm. The final bug occurs in Trans-
+formerEngine, and was caused when the developers of that
+framework implemented a new API for LayerNorm and RM-
+SNorm [26]. The developers accidentally forgot to use all-
+reduce to aggregate weights when sequence parallelism was
+enabled.
+This bug was another case where Entangle observed a
+violation of user intent: Entangle can find a refinement
+𝑅𝑜(which uses an all-reduce) but the user expects that no
+additional operations are necessary, allowing us to identify
+the problem.
+B
+Artifact Appendix
+B.1
+Abstract
+This artifact provides the complete codes to infer tensor
+relations and verify equivalence. We also provides input
+computation graphs for the open-source frameworks, but
+we choose not to publish the graphs of the ByteDance’s
+proprietary models.
+With the artifact, one will be able to reproduce for the
+open-source models:
+• (Figure 3) End-to-end verification time across different
+models (GPT, Qwen2 and Llama-3)
+• (Figure 4) Scalability on verifying parallelized models
+• (Figure 5) Lemmas complexity statistics
+• (Figure 6) Heatmap showing the number of times each
+lemmas is used for different models
+Please always refer to the README.md in the Github
+repository for updated information.
+B.2
+Artifact check-list (meta-information)
+• Compilation: Requires Rust (cargo) to compile.
+• Run-time environment: Ubuntu-22.04
+• Hardware: We use a c6525-25g node in CloudLab [9] for
+evaluation, which has EPYC 7302P CPU and 128GB memory.
+If you have access to CloudLab, you can directly use the
+profile https://www.cloudlab.us/p/rdma-prefetch/Entangle.
+But the codes should also work on any other CPU machines
+with at least 32GB memory.
+• Execution: Only need to run a single script to setup and
+several Python commands to run the experiments.
+• Metrics: Running time cost, LOC.
+• Output: Result data along with visualization similar to
+Figure 3, Figure 4, Figure 5 and Figure 6, where results of
+models from ByteDance are excluded.
+• Experiments:
+– (Figure 3) End-to-end verification time across different
+models
+– (Figure 4) Scalability on verifying parallelized models.
+– (Figure 5) Lemmas complexity statistics (which requires
+manual counting and the results are put in the visualiza-
+tion script in advance).
+– (Figure 6) Heatmap showing the number of times each
+lemmas is used for different models.
+• How much disk space required (approximately)?: 32GB
+• How much time is needed to prepare workflow (ap-
+proximately)?: Environment setup requires about 5 min-
+utes.
+• How much time is needed to complete experiments
+(approximately)?: 60 minutes if using the same hardware.
+• Publicly available?: The repository is available on Github
+(https://github.com/nyu-systems/Entangle).
+• Code licenses: Apache-2.0
+• Archived (provide DOI)?: https://doi.org/10.5281/zenodo.
+17924206
+B.3
+Description
+B.3.1
+How to access. The repository is available on Github
+(https://github.com/nyu-systems/Entangle).
+B.3.2
+Hardware dependencies. We recommend using
+CloudLab to reproduce the results. And we provide a profile
+(https://www.cloudlab.us/p/rdma-prefetch/Entangle) for it.
+But the artifact should run on any CPU machine with at least
+32GB memory.
+B.3.3
+Software dependencies. To get best performance,
+we recommend Ubuntu 22.04, with Python 3.12 and newest
+Rust installed. Any other Linux distribution, WSL or MacOS
+should also work.
+B.4
+Installation
+B.4.1
+Option 1 (Recommended): Using CloudLab. If
+you are using CloudLab, we provide a CloudLab profile and
+a single script to automatically set up the environment. You
+can find the profile here (https://www.cloudlab.us/p/rdma-
+prefetch/Entangle).
+After starting an experiment with this profile, login to the
+shell and setup it following steps below:
+1. Download the setup script https://github.com/nyu-
+systems/Entangle/blob/main/setup.sh to the "$HOME"
+directory.
+2. Run "source $HOME/setup.sh" to activate the Rust
+and Python environment in current shell session.
+This script will
+1. install Rust (cargo) and uv
+2. clone the repository to "/opt/tiger/Entangle"
+3. set up the Python environment with uv
+4. build and installs Entangle
+B.4.2
+Option 2: Manual Setup. Assuming Python 3.12
+and Rust are installed. Then clone the repository and run
+the commands in Listing 5
+# Assuming Python>=3.12 and Rust (cargo) installed.
+# Assuming you are at root directory of the repository.
+pip install -e .
+# here is a dot at the end.
+cd egger && cargo build --release
+Listing 5: Manual Installation
+B.5
+Experiment workflow
+The workflow is also described in README.md. Please run
+the experiments in the "examples" directory.
+B.5.1
+Step 1. Model Verification Experiments. We pro-
+vided bug-free model verification experiments for all the
+models except the ByteDance’s proprietary one. Run the
+commands in Listing 6 sequentially below to start the exper-
+iments:
+# Assume you are in directory `examples`
+python run_all.py gpt --all
+python run_all.py qwen2 --all
+python run_all.py aws_llama --all
+Listing 6: Model Verification Experiments
+If you see output messages like "Refinement verification
+succeeded for ..." in your terminal after each run, it means the
+verification is successful. Details about the output directory
+can be found in README.md.
+B.5.2
+Step 2. Bug Detection Experiments. We provided
+all the graphs for bug detection experiments except those
+from the ByteDance’s proprietary model. Run the following
+commands sequentially below to start the experiments:
+# Assume you are in directory `examples`
+# Bug 6 in paper
+python ./run_all.py grad_accumulation
+# Bug 7 in paper
+python ./run_all.py missing_allreduce_under_wrong_config
+# Bug 8 in paper
+python ./run_all.py missing_switchmlp_allreduce
+# Bug 9 in paper
+python ./run_all.py missing_layernorm_allreduce
+Listing 7: Bug Detection Experiments
+These runs are expected to raise errors. If you see either
+of the errors raised below, then you reproduce the result:
+• entangle.sgraph.egraph.CannotFindPostconditions: Failed,
+check the conditions above.
+• entangle.tools.egg.FailedImplyingEquivalence: User ex-
+pectation violated.
+B.5.3
+Step 3. Visualization. To visualize the result from
+Appendix B.5.1, run the command in Listing 8
+# Assume you are in directory `examples`
+python visualization.py
+Listing 8: Visualization Command
+Appendix B.6 introduces how to evaluate and compare
+the result figures.
+B.6
+Evaluation and expected results
+Ideally, you should be able to reproduce all the evaluation
+results except those involved ByteDance’s models. The visu-
+alization result figures will be saved to the directory "exam-
+ples/figures", including
+• one_layer_time.pdf: the end-to-end verification time
+results (Figure 3). The performance results can vary
+when using different hardwares.
+• GPT_scalability.pdf, Llama-3_scalibility.pdf: the
+scalability results (Figure 4), where you should see a
+bit super-linear time cost increasing with the parallel
+degrees and linear time cost increasing with the model
+sizes.
+• number_of_ops_and_lemmas.pdf: the number of
+operators and lemmas used (Figure 5a), where you
+should see the same number as the one in the paper
+(except that data of ByteDance’s proprietary models
+are removed).
+• lemma_loc.pdf: the CDF of LOC of the lemmas (Fig-
+ure 5b), where you should see a similar trend as the one
+in the paper (you will see some differences since we
+only include open-sourced models/framworks here).
+• lemma_applied_count_heatmap.pdf: the heatmap
+of lemma application counts (Figure 6), where you
+should see something very similar to the one in the
+paper.
+
