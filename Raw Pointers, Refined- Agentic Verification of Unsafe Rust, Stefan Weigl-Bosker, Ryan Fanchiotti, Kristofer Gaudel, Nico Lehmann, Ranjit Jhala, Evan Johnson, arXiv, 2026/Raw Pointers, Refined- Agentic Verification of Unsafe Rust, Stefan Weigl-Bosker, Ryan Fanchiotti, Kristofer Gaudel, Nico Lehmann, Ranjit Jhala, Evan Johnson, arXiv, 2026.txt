@@ -1,0 +1,1515 @@
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+STEFAN WEIGL-BOSKER and RYAN FANCHIOTTI, New York University, USA
+KRISTOFER GAUDEL, University of Waterloo, Canada
+NICO LEHMANN, University of Chile, Chile
+RANJIT JHALA, UC San Diego, USA
+EVAN JOHNSON, New York University, USA
+Rust shows that it is possible to build blisteringly quick systems software almost without sacrificing memory 
+safety. Almost, because real-world Rust builds upon foundational crates that use unsafe raw-pointer opera­
+tions which fall outside the purview of the Rust compiler. Endogenous verification, which starts with contracts 
+that characterize the safe usage of low-level primitives and checks that the code built on top of them satisfies 
+the contracts, is a classical remedy, but has historically been hard to scale, as it required human experts to 
+painstakingly annotate the code with detailed contracts and invariants. We present Centrifuge, which uses 
+AI agents that flip this cost-benefit analysis. First, we develop refinement type contracts for Rust’s core and 
+alloc libraries that track the spatial provenance of raw pointers, capturing subtleties such as out-of-bounds 
+pointer arithmetic, zero-sized accesses and overflow. Second, we show how Centrifuge delegates the labor 
+of annotation to an agent that formalizes the invariants of a crate’s types and traits, and then lifts contracts 
+up the call graph until Flux verifies the code. Third, we describe the challenges that arise in practice, such 
+as bit-packing, modular arithmetic and concurrency, and the new verification constructs we introduced to 
+circumvent them. Finally, we evaluate Centrifuge on 17 low-level crates, where it verifies 91.6% of 4,891 
+functions and pinpoints twelve bugs, showing that agentic endogenous verification is a practical way to 
+prevent classes of memory safety errors at compile time.
+CCS Concepts:  Software and its engineering → Software verification; Formal software verification;  
+Theory of computation → Program verification; Type theory.
+Additional Key Words and Phrases: Rust, refinement types, pointers, verification
+1
+Introduction
+Rust shows that it is possible to build blisteringly quick systems software without sacrificing 
+memory safety. Almost. In reality, as with almost all other languages, real-world Rust software 
+builds upon foundational libraries (crates) that use low-level primitives and raw pointer operations 
+that fall outside the purview of the Rust compiler, and which must be explicitly marked as unsafe 
+to ensure they are carefully vetted to avoid introducing memory-safety issues.
+One approach to solve this problem is via endogenous formal verification [13, 52] of the safety of 
+raw-pointer operations which starts with API contracts that characterize safe usage of low-level 
+primitive operations (e.g. on raw pointers), and then verifies that code built on top of the primitives 
+satisfy the contracts. (This is in contrast to the exogenous approach where verifiers like Dafny, F⋆ 
+and Verus are used to build greenfield applications against an application-level functional correct­
+ness property e.g. serializability, correctness of parsing or encryption.) Historically, endogenous 
+verification has been hard to scale as it required a human expert to understand the inner workings 
+of non-trivial codebases, to then painstakingly annotate procedures and loops with the detailed 
+contracts and invariants needed to prove safety and without which, the verifier would flag “false-
+positives” all over the codebase.
+Around early 2026, frontier coding agents became expert enough to write very non-trivial anno­
+tations, completely flipping the cost-benefit analysis of endogenous verification. In this paper, we 
+Authors’ Contact Information: Stefan Weigl-Bosker; Ryan Fanchiotti, New York University, USA; Kristofer Gaudel, Univer­
+sity of Waterloo, Canada, kgaudel@uwaterloo.ca; Nico Lehmann, University of Chile, Chile, nlehmann@dcc.uchile.cl; Ranjit 
+Jhala, UC San Diego, USA, rjhala@ucsd.edu; Evan Johnson, New York University, USA, enj8654@nyu.edu.
+2
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+show how to exploit these agents to build Centrifuge, a system that uses Flux’s refinement types 
+to check the safety of raw-pointer operations in unsafe Rust via endogenous formal verification. 
+We develop our approach via the following contributions.
+1. Specification (§3). Our first contribution is a collection of refinement type contracts for parts of 
+Rust’s core and alloc crates that specify how various operations related to raw pointers, slicing, 
+allocation, pointer arithmetic, etc. should be used to ensure spatial memory safety for Rust code. Our 
+contracts refine each raw pointer with its spatial provenance: the base of its allocation, its current 
+addr, and the size remaining to the end of the allocation. Over these indices, we formalize the spatial 
+safety rules that the Rust documentation states in plain English, and use them to specify 70 methods 
+of core::ptr in about 500 lines, each annotated with the clauses of the documentation it encodes, 
+so the trusted contracts can be audited against their source. The contracts capture the subtleties of 
+Rust’s rules. For example, merely computing an out-of-bounds pointer with add or offset is unde­
+fined behavior, so we check pointer arithmetic and not just dereferences, and a zero-sized access is 
+permitted through a dangling pointer but forbidden through null. As the indices are mathematical 
+integers, the contracts also track overflow: every allocation must end within the address space and 
+have a size that fits in an isize, so pointer arithmetic cannot sneakily wrap around.
+2. Delegation (§4). Our second contribution is the Centrifuge agent, which delegates the labor of 
+writing contract annotations to an AI. Centrifuge starts by running the Flux verifier on the target 
+crate to check that the latter uses the core contracts correctly. Flux flags hundreds of errors across 
+the codebase, depending on its size, and then the job of the agent is to write modular refinement 
+type annotations that help Flux verify the code (and hence, eliminate the errors). At this juncture, 
+we found that the best strategy was not to blindly write annotations but instead, to instruct the 
+agent to use the errors and the code and the comments in it to formalize the key abstractions, i.e. 
+the invariants on the types and traits used by the crate, as Flux refinement annotations. The type 
+invariants let Flux locally prove the preconditions at many pointer-access sites, replacing them 
+with a smaller set of errors pinpointing places where it cannot prove the type invariants hold. 
+The agent is instructed to then analyze the code following the function call graph in a bottom-up 
+fashion, writing contracts that capture the key invariants and pointer-safety requirements for each 
+function, proceeding up the call graph until all errors are removed (or flagging failing methods for 
+manual inspection).
+3. Verification (§5, §6, §7). Our third contribution is a qualitative description of how the 
+agentic verification process works in practice (§5) together with a description of various technical 
+challenges that we encountered that required new verification techniques (§6), and some of which 
+we identify as important avenues for future work (§7). We found that several crates required 
+bitwise reasoning on integers to verify “bit-packing” idioms in the code, or non-linear arithmetic 
+to verify pointer alignment. Similarly, we found that Rust crates pervasively use traits to abstract 
+over families of operations, even with low-level code, and that these require non-trivial contracts 
+to modularize the verification across the trait declaration and implementation. Finally, we present 
+examples of cases where non-trivial loop invariants are needed and how the AI is able to swiftly 
+provide the hints needed to enable synthesis and verification. The above sometimes require reason­
+ing e.g. over bit-vectors or modular arithmetic, that chokes the SMT solvers that Flux uses. We 
+show how to circumvent this problem via two new verification constructs that require additional 
+annotations that Centrifuge readily generates when needed.
+4. Evaluation (§8). Our last contribution is an empirical evaluation of the effectiveness of 
+Centrifuge across 17 low-level Rust crates totalling 31K lines of code. We found that after writing 
+3,018 lines of refinement annotations, Centrifuge was able to successfully verify 91.6% of 4,891 
+functions. A key aspect of the endogenous approach is that while the contracts for core and alloc 
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+3
+have to be assiduously audited, the annotations written for the crates do not as long as they do not 
+bubble up to become contracts on the public methods (and hence, obligations of the public clients) 
+of the crate, or belong to the failing methods flagged for manual inspection. Finally, we found 
+that the methodology of “lifting the contracts up the call graph” to localize verification failures to 
+specific functions helped Centrifuge pinpoint 12 bugs in several production crates, indicating that 
+agentic endogenous verification is a viable complement to existing QA practices, with the potential 
+to cheaply prevent various classes of errors at compile time.
+2
+Related Work
+Dynamic Spatial Memory Safety. Dynamic techniques like CCured [38], Checked-C [11], Fil-
+C [40], AddressSanitizer [50] and SoftBound [36] enforce spatial and temporal memory safety by 
+instrumenting the code to track pointer provenance and bounds as meta-data that can be used to 
+check and prevent invalid accesses as runtime safety violations. For Rust, Miri [20] can provide 
+these dynamic checks (and more), BorrowSanitizer [32] aims to do it across foreign function 
+boundaries, and CHERI [60] does them in the hardware for any language. Unlike our work, dynamic 
+methods add runtime overhead, and delay identifying safety issues.
+Static bug-finding for unsafe Rust. Rudra [3] uses lightweight, pattern-based analyses of the 
+compiler’s intermediate representations to flag unsound idioms. MirChecker [26] runs numerical 
+and symbolic abstract interpretation over MIR to report potential runtime panics and memory-
+safety errors. Yuga [39] combines pattern matching with alias analysis to find incorrect lifetime 
+annotations on unsafe code. Symbolic execution [27] and bounded model checking [58] explore 
+program paths up to a bound to find panics and undefined behavior. These tools are designed as 
+bug-finders: they trade soundness for automation and scale, and so may miss errors.
+Agentic Formal Methods. Our work focuses on verifying endogenous properties like safe usage 
+of the raw pointer API in existing Rust crates. In contrast, the bulk of prior research on agentic 
+formal methods has focused on exogenous verification of application-level correctness properties 
+of greenfield code that is itself being generated agentically in a verification-friendly language like 
+F⋆ [18] or Verus [62] or Dafny [41], or by translating the original code into a proof assistant [17]. 
+Translational approaches are typically restricted to subsets of Rust owing to the difficulty inherent 
+in modeling the full semantics of common programming languages like C and Rust, and hence are 
+unlikely to scale to the low-level crates we target. We expect, however, that the approach presented 
+here could be replicated with other Rust verifiers like Verus [23], Prusti [2], or Creusot [8], modulo 
+their respective coverage of Rust features. Differences in the compactness of specification and 
+annotation mechanisms (Hoare logic vs. types) and efficiency of verification could affect the token 
+costs and performance of the agent.
+Agentic Binary verification. Recent work has looked at directly verifying binaries using agents, 
+by compiling a program to an architecture like RISC-V, with a formally defined semantics, and 
+then using interactive theorem provers to prove properties of these programs at the instruction or 
+sub-instruction level [21]. While this provides foundational guarantees about the actual executable 
+code, it remains inefficient as binaries usually contain orders of magnitude more code than the 
+source code they were compiled from. Binary verification also requires creating trusted, non-trivial 
+specifications for the operating system being used and for the overall correctness property that is to 
+be verified. In contrast, we focus on modular, source-level verification of lightweight specifications, 
+which is certainly faster for the verifier that can check thousands of source lines in seconds (vs 
+hundreds in minutes), and, we speculate, faster for agents to analyze, while producing artifacts that 
+are easier for humans to audit.
+4
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+3
+Specification
+We start with our formalization of Rust pointers (§3.1), and how Centrifuge uses it to find a 
+previously unknown memory-safety vulnerability in thin-vec [34], a crate used in Mozilla’s Firefox 
+browser (§3.2).
+3.1
+The Flux-Ptr model
+Flux-Ptr formalizes the spatial memory safety of Rust pointers. We deliberately exclude temporal 
+safety from the model for two reasons. First, spatial safety violations are among the most common 
+memory-safety bugs in unsafe Rust [6, 42, 61]; restricting Flux-Ptr to them yields a lightweight 
+model that scales to a large corpus of real-world crates (§5) and supports a fast agentic loop (§4). 
+Second, even specifying temporal safety for unsafe Rust code remains an active research problem 
+[19, 20, 59].
+Tracking Spatial Provenance. To model spatial safety for Rust pointers, we refine pointers with 
+their spatial provenance, i.e., the spatial aspects of provenance. Specifically, each pointer is refined 
+by a record of sort ptr with three integer fields: the pointer’s base, addr, and size. We write *mut[p] 
+T (or *const[p] T) for a mutable (or constant) pointer to T with provenance p, where p.base is the 
+start of the allocation that the pointer refers to, p.addr is its current address (i.e., the actual value of 
+the pointer), and p.size is the number of bytes from addr to the end of the allocation. While slightly 
+unintuitive, defining size as the bytes remaining from addr (rather than the size of the whole 
+allocation) follows the object-size queries of production compilers (such as GCC [14] and LLVM 
+[28]), which report the number of bytes from a pointer to the end of its object, and it simplifies the 
+specifications that describe when a pointer is safely dereferenceable.
+In a function signature, an argument of type *mut[@p] T binds the provenance of the argument 
+to the name p, so that the rest of the signature can refer to it. We also write *mut[b, a, s] T to 
+give the base, addr, and size of the provenance separately, and *mut{p: ...} T for a pointer whose 
+provenance p satisfies a predicate, e.g., *mut{p: p.addr != 0} T for a non-null pointer. With these, 
+Flux-Ptr tracks facts about pointer provenance from the operation that creates them. For instance, 
+[T]::as_ptr() (Figure 1) returns a *const[p] T with p.base == p.addr != 0 and p.size equal to the 
+slice’s length in bytes. By contrast, ptr::dangling() guarantees only p.addr != 0 and p.size == 0, 
+so the resulting *mut[p] T has no bytes to access.
+Safety Requirements. For each operation on raw pointers, the Rust standard library specifies in 
+its documentation a set of requirements for it to be safe [46]. Flux-Ptr encodes the requirements 
+concerning spatial safety as refinement types which Flux checks at each call site. Consider, for 
+example, the function ptr::write, which writes a value of type T through a raw pointer dst. Its 
+documentation lists two safety requirements: (1) “dst must be properly aligned”, and (2) “dst must 
+be valid for writes or T must be a ZST” (a zero-sized type, such as ()), where properly aligned and 
+validity are defined elsewhere.
+Alignment. The documentation defines proper alignment by the pointee type, i.e., a “*const T must 
+be aligned to align_of::<T>()”. We formalize alignment as a refinement-level function.
+fn aligned_to(p: ptr, a: int) -> bool { p.addr % a == 0 }
+With this, a pointer *const[p] T is properly aligned if aligned_to(p, T::align()), where 
+T::align() is an associated refinement [25], a refinement-level function denoting the alignment of 
+T. Similarly, the associated refinement T::size() denotes the size of T.
+Validity. Unlike alignment, validity is relative to the specific number of bytes that a given access 
+reads or writes. While “the precise rules for validity are not determined yet”, the documentation 
+lists a minimal set of requirements for a pointer to be valid for a given access. For spatial safety, these 
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+5
+fn as_ptr(self: &[T][@len]) -> *const{p: p.base == p.addr && p.addr != 0 && p.size == len * T::size()} T
+fn dangling() -> *mut{p: p.addr != 0 && p.size == 0} T
+unsafe fn write(dst: *mut[@p] T, val: T)
+    requires (T::size() == 0 || valid(p, T::size())) && aligned_to(p, T::align())
+unsafe fn add(self: *mut[@p] T, count: usize) -> *mut[p.base, p.addr + n, p.size - n] T
+    requires n == 0 || (p.base <= p.addr && n <= p.size)
+    where n = count * T::size()
+Figure 1. Excerpt of the Flux-Ptr specifications for raw pointer operations (simplified).
+requirements reduce to three: (1) a null pointer is never valid, (2) every non-null pointer is valid for 
+zero-sized accesses, and (3) for non-zero-sized accesses the pointer must also be dereferenceable. For 
+an access of n bytes, we define validity accordingly:
+fn valid(p: ptr, n: int) -> bool { p.addr != 0 && (n == 0 || dereferenceable(p, n)) }
+Dereferenceability. Dereferenceability, in turn, depends on the base and size of the provenance. 
+According to the documentation, “a pointer is dereferenceable if the memory range of the given 
+size starting at the pointer is entirely contained within the bounds of” the allocation it is derived 
+from. We define this in Flux as:
+fn dereferenceable(p: ptr, n: int) -> bool { p.base <= p.addr && n <= p.size }
+For an access of n bytes, p.base <= p.addr ensures that the range does not start before the allocation, 
+and n <= p.size that it does not extend past its end.
+Enforcing Safety via Specifications. With these definitions in place we can specify ptr::write, 
+as shown in Figure 1. The figure also shows the specification of ptr::add, which returns a new 
+pointer whose provenance keeps the base of p, moves addr forward by the offset n in bytes, and 
+shrinks size by the same amount, so that the result stays within the allocation of p.
+3.2
+Proving Safety and Finding Bugs with Flux-Ptr
+Let’s see how Flux-Ptr finds and prevents a memory-safety bug in thin-vec [34], a widely used 
+production crate developed by Mozilla that implements ThinVec<T>, a vector optimized to take less 
+space than the standard Vec<T>. A Vec<T> stores its pointer, length, and capacity inline, taking three 
+words. A ThinVec<T> instead is a single pointer to a heap allocation that holds a Header with the 
+length and capacity, followed by the elements. This makes the vector itself a single word, but every 
+access to the length must go through the pointer. For ZSTs such as (), however, ThinVec avoids the 
+allocation and repurposes the pointer’s address to store the length. The length is stored as len + 1 to 
+keep the pointer non-null when the vector is empty. To handle both cases, methods that update the 
+length call set_len_non_singleton, which checks whether T is a ZST and, if so, updates the address 
+instead of the header.
+A missed ZST check causes an out-of-bounds write in safe Rust. Every method that 
+updates the length calls set_len_non_singleton, except insert (Figure 2). Instead, insert calls 
+set_header_len, which writes through self.ptr as if it pointed to a Header. For a ZST vector of 
+length 𝑛, this is an out-of-bounds write to address 𝑛+ 1, since the pointer has no allocation behind 
+it. The bug is reachable from safe code: calling insert(0, ()) on an empty ThinVec<()> segfaults.
+Finding and preventing the bug with Flux-Ptr. Flux-Ptr rejects this buggy code at compile 
+time. The ZST pointer is created from an integer rather than an allocation, so its provenance is [x, 
+6
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+#[refined_by(ptr: ptr)]
+struct ThinVec<T> {
+    ptr: *mut[ptr] Header,
+}
+impl<T> ThinVec<T> {
+  unsafe fn set_header_len(
+    self: &mut ThinVec<T>[@v],
+    len: usize
+  )
+    requires valid(v.ptr, size_of::<Header>())
+  {
+    (*self.ptr)._len = len;
+  }
+  pub fn insert(&mut self, idx: usize, elem: T) {
+    ...
+    unsafe {
+      let ptr = self.data_raw();
+      let src = ptr.add(idx);
+      let dst = ptr.add(idx + 1);
+      ptr::copy(src, dst, old_len - idx);
+      ptr::write(src, elem);
+      self.set_header_len(old_len + 1);
+      // BUG: always assumes a header
+    }
+  }
+}
+Figure 2. Memory safety bug in ThinVec::insert 
+(thin-vec 0.2.21, simplified). The precondition on 
+set_header_len is ours.
+update
+types /
+traits
+retry
+crate
+1. Thaw
+trust functions that 
+crash Flux
+goal: min. ICEs
+2. Types
+refined_by and 
+invariant on types, 
+assoc on traits
+goal: max. errors
+3. Functions
+bottom-up, fix with:
+• spec on fn or callee
+• invariant on type
+• assoc on trait
+goal: min. errors
+4. Classify
+abort, or trusted 
+with a reason: ICE, 
+ABORT, BUG, …
+goal: clean build
+verified crate
+�
+fix ICEs,
+add Flux features
+Figure 3. Centrifuge workflow: Phase 3 works up the 
+call graph one function at a time, returning to Phase 2 
+if needed. Dotted arrows denote human intervention.
+n + 1, 0]: a non-null address with no bytes to access. Starting with no specifications on thin-
+vec’s functions, Flux reports an error at the dereference in set_header_len since writing through 
+self.ptr requires size_of::<Header>() <= self.ptr.size. Flux cannot prove this, since self.ptr 
+may be a ZST pointer whose size is 0. To formalize this requirement, we add the precondition 
+valid(v.ptr, size_of::<Header>()) to set_header_len (Figure 2), which moves the obligation to 
+its callers. Flux verifies the call in set_len_non_singleton, which calls set_header_len only when 
+T is not a ZST, but rejects the call in insert, which makes it unconditionally. Conversely, once the 
+upstream fix replaces set_header_len with set_len_non_singleton, Flux verifies insert, proving 
+that it never writes outside the vector’s allocation.
+4
+The Centrifuge Agent
+Centrifuge organizes the work of annotating a crate so that a coding agent can carry it out with 
+minimal human intervention. The agent first formalizes the invariants of the crate’s types and traits; 
+Flux then reports errors in the methods that violate them or fail pointer-safety preconditions, 
+which the agent eliminates with contracts and loop-invariant hints (Figure 3).
+The harness. Centrifuge drives the agent with a short set of instructions, and a harness of scripts 
+that structure the work into small, checkable steps. At the start of a session, the harness extracts the 
+crate’s type graph and call graph, and orders the types and functions into two lists of targets, such 
+that every target comes after the targets it depends upon. The agent then works bottom-up through 
+the lists, dependencies before dependents, and types before functions. For each target, the harness 
+runs Flux on just that target, under a timeout, and reports the refinement errors and their context.
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+7
+Phase 1: Thaw. Flux is a research tool, and some crates exercise corners of Rust that cause it to 
+crash with an internal compiler error (ICE) before checking any code. The harness thaws the crate by 
+systematically marking each crashing function as trusted, with a reason that records the crash site, 
+so Flux can check the rest of the crate and human developers can address the crashes at a later date.
+Phase 2: Types. Next, the agent processes the crate’s types. For each struct or enum, it reads 
+the definition together with its documentation comments, identifies the core invariant, e.g. that a 
+length is at most the capacity, or that a pointer is non-null and valid for some number of bytes, and 
+expresses it via refined_by and invariant annotations, as shown in §5. Similarly, it declares associ­
+ated refinements on traits that abstract over such types (§5.2). Each invariant lets Flux discharge 
+pointer-safety preconditions, but also adds an obligation wherever a value of the type is constructed 
+or updated; the resulting errors pinpoint where further annotations are needed.
+Phase 3: Functions. For each function with a refinement error, before writing any contract, the 
+agent lists its callees and their contracts to identify which callee output flows to the site of each error. 
+It then fixes the error by adding a contract to the function or a callee, strengthening an upstream 
+type invariant, or refining an upstream associated refinement. The agent does not advance to the 
+next function until the current one passes or is aborted. The agent is forbidden from using trusted 
+annotations to silence errors, as these would vacuously “verify” a crate without proving anything.
+Phase 4: Classify and abort. If errors remain after these fixes, the agent aborts: it logs the function, 
+the Flux error and why each fix failed, and moves on. The one exception is a solver timeout, which 
+is not a bug in the specification but a failure of the solver to converge, and so the agent marks 
+the function as trusted, while keeping its contract, so that its callers are still checked against it. 
+Every trusted annotation is marked with a reason whose prefix classifies it as a crash (ICE), a Flux 
+limitation (ABORT), a solver timeout (TIMEOUT), a deliberate assumption such as a model of an external 
+function (ASSUMED), or a genuine defect in the crate (BUG), as tallied in §8.
+Human Intervention. Finally, a human expert inspects the aborted functions for gaps in Flux’s 
+expressiveness. Gaps that recur across crates become new Flux fixes or features or API refinements 
+(§6), and restarts the agent; the rest are fundamental limitations for future work (§7).
+5
+Verification
+Next, we illustrate Centrifuge’s verification strategy using examples of the different annotations 
+for types, traits, methods and loops generated to verify spatial memory safety.
+5.1
+Types
+The crates we target are structured around core types that encapsulate the invariants needed for 
+safe pointer operations. As these invariants are beyond Rust’s type system, they are usually stated 
+only in comments; Centrifuge uses these comments, and how the values are used across the crate, 
+to state them precisely as Flux annotations. Flux tracks the values of a type’s fields with indices, 
+refinement-level values that are constrained by invariant annotations.
+Struct: Bytes. The bytes crate is a widely used library providing utilities for working with byte 
+buffers in networking code. Figure 4 shows the specification for a Bytes value that implements a 
+cheaply cloneable view into a byte buffer. The struct’s payload is the len bytes starting at ptr. 
+Operations like advance and slice move ptr forward or shrink len without copying, so ptr is usually 
+not the start of the underlying allocation, which is instead stored in the data field, so that it can be 
+freed, reference counted or turned back into a vector. Centrifuge annotated the Bytes struct with 
+indices ptr and len that correspond to the values of the eponymous fields. Next, it used an invariant 
+annotation okPtr(ptr, len) to state that the raw pointer ptr is valid for len bytes.
+8
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+fn okPtr(p: ptr, len: int) -> bool {
+  p.base <= p.addr && 0 <= p.size && len <= p.size
+}
+fn okData(p:ptr,base:int,end:int,vt:Vtab) -> bool {
+  (vt.buf => base == p.base && end == p.addr + p.size)
+  && (vt.odd_base => !even(p.base))
+  && (!vt.odd_base && vt.buf => even(p.base))
+}
+#[refined_by(
+    ptr: ptr, len: int,
+    dbase: int, dend: int, vt: Vtable
+)]
+#[invariant(okPtr(ptr, len))]
+#[invariant(okData(ptr, dbase, dend, vt))]
+struct Bytes {
+  ptr:    *const[ptr] u8,
+  len:    usize[len],
+  data:   AtomicPtr<()>[dbase, dend],
+  vtable: &Vtable[vt],
+}
+Figure 4. Refined specification for Bytes.
+fn realCap(size_of: int, cap: int) -> int {
+  if size_of == 0 { usize::MAX } else { cap }
+}
+fn okLen(len: int, cap: int, size: int) -> bool {
+  len <= realCap(size, cap) &&
+  len <= realCap(size, isize::MAX) &&
+  cap <= isize::MAX
+}
+fn okHead(head: int, size: int)  -> bool {
+  head <= size && (size == 0 || head < size)
+}
+#[refined_by(head:int, len:int, cap:int, ptr:ptr)]
+#[invariant(okLen(len, cap, T::size()))]
+#[invariant(okHead(head, realCap(T::size(), cap)))]
+struct VecDeque<T, A: Allocator = Global> {
+  head: usize[head],
+  len:  usize[len],
+  buf:  RawVec<T, A>[cap, ptr],
+}
+Figure 5. Refined specification for VecDeque.
+Struct: VecDeque. The VecDeque struct shown in Figure 5 is the double-ended queue of Rust’s 
+standard library, implemented as a growable ring buffer. The elements live in a RawVec buffer buf 
+of capacity cap. They start at the physical slot head and occupy len consecutive slots, wrapping 
+around to slot 0 when they reach the end of the buffer. The logical element i is stored at physical 
+slot head + i, minus cap if that is past the end. Centrifuge annotated the VecDeque struct with 
+indices head and len that track the values of the corresponding fields, and with indices cap and ptr 
+that track the capacity and pointer of the RawVec buffer. Centrifuge transcribed the comments on 
+the fields almost word for word into the invariants okHead and okLen, which keep the ring-buffer 
+index arithmetic within the allocated bounds. The logical function realCap accounts for ZSTs (§3.2), 
+whose buffers have capacity 0.
+Enum: SmallVec. SmallVec is a vector library used in Firefox’s stylo engine, the Rust compiler 
+itself, and the Tokio async runtime. It implements a small vector optimization: a limited number of 
+elements are stored inline in the SmallVec itself, and are spilled to a heap allocation only when they 
+exceed that limit. Figure 6 shows the specification of SmallVecData, the enum that holds the elements, 
+whose indices track whether the data is inline (in), its length (len), its capacity (cap) and its storage 
+(ptr). Centrifuge refined each variant with the values it may be built from, and the indices it yields. 
+The Inline variant takes a buffer mb whose storage fits the inline capacity A::in_cap(), which 
+becomes its cap. (Its len is a placeholder, as the length of inline data is kept in the outer SmallVec.) 
+The Heap variant takes an aligned pointer p to the base of an allocation, and a length of at most 
+A::heap_cap(p.size), the number of elements that fit in it, which becomes its cap. Either way, the 
+invariants okCap and fits ensure that the storage is aligned and has room for cap elements.
+Collection Invariants: bumpalo. Bumpalo [12] is a bump allocator used in the Firefox browser [35], 
+the Wasmtime WebAssembly runtime [4] and the Deno JavaScript runtime [9]. bumpalo is an arena 
+allocator: a Bump value owns a singly linked list of chunks, large blocks obtained from the system 
+allocator, and hands out small allocations from the newest chunk. Figure 7 shows the specification 
+for the ChunkFooter struct stored at the end of each chunk, which records where the chunk starts 
+(data), the layout it was allocated with, the bump finger ptr that separates the free space (below) 
+from the handed-out values (above), and a link prev to the previous, older chunk. To allocate, 
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+9
+fn at_base<A: Array>(p: ptr) -> bool {
+  p.addr == p.base && 0 < p.addr &&
+  p.addr % A::Item::align() == 0
+}
+fn fits<A: Array>(p: ptr, cap: int) -> bool {
+  at_base::<A>(p) &&
+  cap * A::Item::size() <= p.size
+}
+fn okCap<A:Array>(in:bool, cap:int, len:int) -> bool {
+  (in => cap == A::in_cap()) && (!in => len <= cap)
+}
+#[refined_by(in: bool, len: int, cap: int, ptr: ptr)]
+#[invariant(okCap(in, cap, len))]
+#[invariant(fits(ptr, cap))]
+enum SmallVecData<A: Array> {
+  // inline data variant
+  Inline({MaybeUninit<A>[@mb] |
+          fits(mb.ptr, A::in_cap())})
+  -> SmallVecData<A>[true, 0, A::in_cap(), mb.ptr],
+  // heap data variant
+  Heap({NonNull<A::Item>[@p] | at_base::<A>(p)},
+        {usize[@len] | len <= A::heap_cap(p.size)})
+  -> SmallVecData<A>[false,len,A::heap_cap(p.size),p]
+}
+Figure 6. Specification for enum SmallVecData.
+fn okFooter(p: ptr) -> bool {
+  p.base <= p.addr && ChunkFooter::size() <= p.size
+  && p.addr % ChunkFooter::align() == 0
+}
+fn okFinger(d: ptr, f: ptr) -> bool {
+  f.base == d.base && d.addr <= f.addr
+  && f.addr <= d.addr + d.size - ChunkFooter::size()
+  && f.addr + f.size == d.addr + d.size
+}
+fn okData(d: ptr, align: int) -> bool {
+  d.base == d.addr && d.addr % align == 0 &&
+  ChunkFooter::size() <= d.size
+}
+#[refined_by(data: ptr, align: int)]
+#[invariant(okData(data, align))]
+struct ChunkFooter {
+  data:   NonNull<u8>[data],
+  layout: Layout[data.size, align],
+  prev:   Cell<NonNull<ChunkFooter>{p: okFooter(p)}>,
+  ptr:    Cell<NonNull<u8>{f: okFinger(data, f)}>,
+  allocated_bytes: usize,
+}
+#[invariant(pow2(MIN_ALIGN) &&
+            MIN_ALIGN <= CHUNK_ALIGN)]
+pub struct Bump<const MIN_ALIGN: usize> {
+  footer: Cell<NonNull<ChunkFooter>{p: okFooter(p)}>,
+  alloc_limit: Cell<Option<usize>>,
+}
+Figure 7. The Chunk list of bumpalo’s allocator.
+bumpalo moves the finger down, rounds it down for alignment, and checks that it has not passed 
+data. When the Bump is dropped or reset, it walks the prev links and frees every chunk, until it reaches 
+a static, zero-capacity EMPTY_CHUNK whose prev points to itself.
+Centrifuge’s invariant okData states that data is the aligned start of an allocation large enough 
+to hold a footer, as needed to safely dealloc the chunk, and the refinement okFinger keeps the bump 
+finger within that allocation. The list of chunks is built at run time and is unbounded, and spatial 
+safety requires every chunk in it to be a valid ChunkFooter. Instead of an inductive predicate over the 
+list, Centrifuge attached this property, okFooter, to the type of the pointers stored in the prev field 
+of ChunkFooter and the footer field of Bump. As dereferencing such a pointer yields a ChunkFooter 
+whose prev field again has the refined type, the global invariant holds of every link reachable from 
+a Bump, simply via typing.
+5.2
+Traits
+Idiomatic Rust code, including the very low-level crates that we analyzed, relies heavily on traits to 
+abstract over different types that share common behavior.
+Associated refinements. A SmallVec<A> is generic over the type A of its inline buffer, which 
+implements the Array trait, e.g., [u32; 8], whose method size() returns the number of elements 
+the array can hold. The specifications of SmallVecData (Figure 6) need to refer to this capacity, 
+but A is abstract, and so has no fields or indices to talk about. Instead, Centrifuge declared an 
+associated refinement size() on the Array trait (Figure 8): a refinement-level function that every 
+implementation of the trait must define. It then specified that the method size() returns exactly 
+Self::size(). Next, it defined the final associated refinements in_cap and heap_cap in terms of 
+size and the size of the element type, which give the number of elements that fit inline and in a 
+10
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+#[assoc(
+    fn size() -> int;
+    final fn in_cap() -> int {
+      if Self::Item::size() > 0 { Self::size() }
+      else { usize::MAX }
+    }
+    final fn heap_cap(bytes: int) -> int {
+      let size = Self::Item::size();
+      if size > 0 { bytes/size } else { usize::MAX }
+    }
+    final fn real_cap(cap: int) -> int {
+      max(cap, Self::in_cap())
+    }
+)]
+unsafe trait Array {
+  type Item;
+  fn size() -> usize[Self::size()];
+  // ...
+}
+Figure 8. Associated refinements for the Array trait.
+#[assoc(fn size() -> int { N })]
+unsafe impl<T> Array for [T; N] {
+  type Item = T;
+  fn size() -> usize { N }
+  // ...
+}
+impl<A: Array> SmallVec<A> {
+  fn inline_capacity() -> usize[A::in_cap()] {
+    if mem::size_of::<A::Item>() > 0 { A::size() }
+    else { usize::MAX }
+  }
+  fn from_buf(buf: A) -> SmallVec<A>
+    requires A::size() == A::in_cap()
+  {
+    let buf = MaybeUninit::new(buf);
+    let data = SmallVecData::from_inline(buf);
+    SmallVec { capacity: A::size(), data }
+  }
+}
+Figure 9. Impl-block and Client for the Array trait.
+heap allocation of bytes bytes, respectively. It also defined real_cap, the number of elements that 
+the current buffer can hold, inline or on the heap. The first two are usize::MAX when the elements 
+are zero-sized: such elements need no storage, so any number fit in any buffer. As they are final, 
+implementations cannot override them.
+Implementations and Clients. Each implementation of the trait defines size in terms of its own 
+type: for the array [T; N], it is N (Figure 9). Flux checks the methods of the impl against the trait’s 
+signatures with this definition substituted in, so size() must return N, which it does. As smallvec 
+uses a macro to generate one impl per supported length N, the associated refinement is written once, 
+in the macro. Generic client code over A: Array uses the associated refinements to state and check 
+its pointer invariants without knowing A. For example, Flux verifies that inline_capacity returns 
+A::in_cap() by checking each branch against the definition of in_cap: A::size() when the elements 
+have a non-zero size, and usize::MAX otherwise. Similarly, from_buf wraps an array buf as the inline 
+storage of a new SmallVec. The Inline variant requires the buffer to fit A::in_cap() elements, and 
+the precondition A::size() == A::in_cap() ensures that buf, which holds A::size() elements, does.
+5.3
+Contracts
+Next, Centrifuge uses the refinement errors that Flux reports inside function bodies to write 
+modular contracts that eliminate them, and then checks that each function’s callers satisfy its 
+precondition, strengthening its postcondition when they need more information from it.
+Pre- and Postconditions. Consider the method set_len shown in Figure 10, which sets the length 
+of a SmallVec without touching its elements. When the data is stored inline, the capacity field of 
+the SmallVec holds the length, and so set_len overwrites it; otherwise, it updates the length stored 
+in the Heap variant. Flux reports refinement errors in the body of set_len: the write to capacity 
+must preserve the invariant that the data is inline exactly when capacity is at most A::in_cap(), 
+and set_heap_len requires the new length to fit in the heap buffer. Hence, Centrifuge adds the 
+precondition n <= A::real_cap(sv.capacity), which says that the new length is at most the number 
+of elements that the current buffer can hold, inline or on the heap. Next, Flux checks the callers of 
+set_len, such as drain, which removes the elements in a range and returns an iterator over them. 
+drain satisfies the precondition of set_len via the runtime check start <= end && end <= len, 
+and the invariant that the length is at most the capacity. However, after the call, drain uses add and 
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+11
+fn eqCap(sv: SmallVec, v: SmallVec) -> bool {
+ A::real_cap(v.capacity) == A::real_cap(sv.capacity)
+}
+impl<A: Array> SmallVec<A> {
+  unsafe fn set_len(self: &mut Self[@sv], n:usize)
+    requires n <= A::real_cap(sv.capacity)
+    ensures self:Self{v: A::len(v)==n && eqCap(v,sv)}
+  {
+    if self.spilled() { self.data.set_heap_len(n) }
+    else { self.capacity = n }
+  }
+  fn drain(&mut self, range: R) -> Drain<'_, A>
+    where R: RangeBounds<usize>
+  {
+    let len = self.len();
+    let (start, end) = // the bounds of `range`
+    assert!(start <= end && end <= len);
+    unsafe {
+      self.set_len(start);
+      let p = self.as_ptr().add(start);
+      let s = slice::from_raw_parts(p, end - start);
+      Drain { tail_start: end, tail_len: len - end,
+                iter: s.iter(), .. }
+    }
+  }
+}
+Figure 10. Contract for SmallVec::set_len, and its 
+use in drain.
+fn base_of(b: ptr, q: ptr) -> bool {
+  b.base == q.base && b.addr == b.base &&
+  b.addr + b.size == q.addr + q.size
+}
+fn same_buf(q: ptr, p: ptr) -> bool {
+  q.base == p.base &&
+  q.addr + q.size == p.addr + p.size
+}
+unsafe fn promotable_to_vec(
+  shared: *mut[@sp] (),
+  ptr: *const[@p] u8, len: usize{okPtr(p, len)},
+  f:fn({*mut[@q] ()|!even(p.base) => q.addr == q.base})
+     -> *mut{b: base_of(b, q)} u8
+  ) -> Vec<u8>
+  requires
+    (!even(sp.addr) => same_buf(sp, p)) &&
+    (!even(p.base) => sp.addr == sp.base)
+{
+  ... // case: buffer already shared
+  let buf = f(shared);
+  let cap = ptr.offset_from(buf) as usize + len;
+  ptr::copy(ptr, buf, len);
+  Vec::from_raw_parts(buf, len, cap)
+}
+Figure 11. Rebuilding a Vec from a Bytes handle with 
+a refined function pointer f.
+from_raw_parts to build a slice of the end - start elements starting at start, which is in bounds only 
+if the buffer can still hold end elements. If set_len only promises that self is some valid SmallVec, 
+whose capacity is unknown, Flux reports errors at both calls. Hence, Centrifuge strengthens the 
+postcondition to say that the new length is n and that the capacity is unchanged, from which the 
+bounds follow, as end <= len <= A::real_cap(sv.capacity).
+Function Pointers. Figure 11 shows promotable_to_vec, which converts a Bytes handle that was 
+built from a Vec back into a Vec. For such a handle, the data word stores the base of the underlying 
+buffer in one of two ways: if the base is even, data holds it with its low bit set as a tag, and if the base 
+is odd, there is no spare bit, so data holds the base itself. The two representations differ only in the 
+function pointer f that determines how the base is recovered from the data word.
+Flux supports refined function-pointer types f: fn(I) -> O where I and O are refined types 
+that can serve as the precondition and postcondition of f. Centrifuge gave f a precondition that 
+depends upon p, an earlier argument of promotable_to_vec, to say that if the buffer’s base is odd, the 
+word passed to f must already be the untagged base. This dependent precondition lets the odd client 
+pass a function that requires an untagged word, while the even client may pass one that requires 
+nothing. Centrifuge annotated the result of f with base_of(b, q), stating that the returned pointer 
+b is the base of the allocation that the data word q points into, and ends where q ends. Next, it gave 
+promotable_to_vec the precondition okPtr(p, len), and same_buf(sp, p) stating that a tagged data 
+word lies in the same allocation as ptr, with the same end. Together, these make the pointer opera­
+tions in the body safe: offset_from requires ptr and buf to have the same base, and ptr::copy(ptr, 
+buf, len) requires both to be valid for len bytes, which holds for ptr by okPtr, and for buf as it starts 
+at the base and ends where ptr ends.
+12
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+unsafe fn write_iter<I: Iterator<Item = T>>(
+  &mut self[@d],
+  dst: usize{dst + I::size(it) <= capacity(d)},
+  iter: I[@it],
+  written: &mut usize
+)
+{
+  for (i, element) in iter.enumerate() {
+    // SAFETY: dst + i < capacity
+    self.buffer_write(dst + i, element);
+    *written += 1;
+  }
+}
+Figure 12. VecDeque::write_iter writes a generic 
+iterator’s values into the deque.
+#[refined_by(start: ptr, end: ptr)]
+#[invariant(0 < T::size())]
+#[invariant((end.addr - start.addr) % T::size() == 0)]
+struct RawValIter<T> { start: *const T, end: *const T }
+impl<T> Iterator for RawValIter<T> {
+  fn next(self: &mut RawValIter<T>[@old]) -> Option<T> {
+    if self.start == self.end { return None; }
+    let old = self.start;
+    self.start = self.start.offset(1);
+    return Some(ptr::read(old));
+  }
+}
+Figure 13. RawValIter::next requires modular arith­
+metic for alignment.
+5.4
+Synthesis
+Flux implicitly synthesizes refinements such as loop invariants, to avoid cluttering the code with 
+explicit refinements that hinder readability.
+Loop Invariants. VecDeque::write_iter (Figure 12) copies the items of an arbitrary iterator into 
+consecutive slots of the deque’s buffer, starting at dst, using buffer_write, whose precondition is 
+that dst + i is less than the deque’s capacity. Centrifuge first translates the method’s documen­
+tation, “assumes capacity is sufficient”, into the precondition dst + I::size(it) <= capacity(d), 
+using the associated refinement size of the Iterator trait from flux-core. To bound dst + i inside 
+the loop, Flux then needs the invariant i + I::size(inner) == I::size(it), which relates the 
+iterator inner that remains after i steps to the original it. Centrifuge supplies this as a qualifier 
+hint [44], a template from which Flux synthesizes the invariant:
+          qualifier SzEq<I>(i: int, it: I, f: int -> int, it0: I) { i + f(it) == f(it0) }
+The invariant relates the same iterator at different points in time, which is hard to state in the code 
+itself, but easy to express as a qualifier for Flux to instantiate.
+6
+Improvisation
+Verification was not all smooth sailing. Spatial safety often requires reasoning about bit-level oper­
+ations or non-linear or modular arithmetic which choke SMT solvers. In other cases, the verification 
+requires reasoning about concurrent operations which Flux simply does not support. Next, we 
+show how we navigated these choppy waters with novel verification techniques and API design.
+6.1
+Properties for Bitwise Operations
+Low-level code often packs several fields into one machine word using shifts and masks, and 
+the safety of the code depends on what the packed fields contain. For example, recall that 
+promotable_to_vec (Figure 11) elides the case where the Bytes handle has already been promoted 
+to a shared buffer. The function distinguishes the two cases by testing the low bit of the data word, 
+which is clear for a pointer to an aligned Shared header and set for a pointer into the buffer:
+let kind = ptr_as_usize(shared) & KIND_MASK;  // KIND_MASK = 1
+if kind == KIND_ARC { shared_to_vec_impl(shared.cast(), ptr, len) }
+else { let buf = f(shared); ... }               // as before
+The precondition of promotable_to_vec is in terms of the word’s parity: the clauses are guarded 
+by !even(sp.addr), where even(n) abbreviates n % 2 == 0. Though SMT solvers support bit-vector 
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+13
+operations, combining these with plain (unsigned) integers (representing Rust’s usize values) 
+makes SMT queries prohibitively expensive! Hence, Flux treats bitwise operations on integers as 
+uninterpreted by default, and so cannot reason that the mask yields the parity. This reasoning gap 
+triggers a flurry of refinement errors on code relying on arithmetic properties of bit operations that 
+made Centrifuge abort on those functions.
+Properties. We circumvent this limitation by extending Flux with property declarations property 
+Name[op](x, y) { <pred> } which specify that the predicate pred(x, y) holds for every use of the 
+operator x op y in the Rust code, by giving op an output type derived from pred. We can compose 
+multiple properties for an operator, simply by conjoining their predicates. Now, Centrifuge 
+could analyze the errors to generate declarations like the following, which it separately proves as 
+theorems in Lean, and which then allow Flux to verify the relevant code.
+  property Mask1[&](x, y)       { 0 <= x => [&](x, 1) == x % 2 }
+  property Mask31[&](x, y)      { 0 <= x => [&](x, 31) == x % 32 }
+  property OrDisjoint[|](x, y) { (x % 32 == 0 && 0 <= y && y < 32) => [|](x, y) == x + y }
+6.2
+Axioms for Non-linear and Modular Arithmetic
+Pointer alignment requires non-linear or modular arithmetic, which is undecidable in general and 
+often makes SMT solvers diverge. For example, Figure 13 shows the by-value iterator RawValIter 
+from the Vec implementation in the Rustonomicon [1], which is used by both IntoIter and Drain. 
+The iterator holds two pointers start and end into the buffer, and its invariant says that the 
+remaining end - start bytes lie within start’s allocation and are a whole number of elements, i.e., 
+(end.addr - start.addr) % T::size() == 0. To show that ptr::read(old) in next is in bounds, 
+Flux must deduce that the remaining distance d, which is positive as start != end, is at least one 
+element, and to re-establish the invariant after start moves by one element, that d - T::size() is 
+also a multiple of T::size(). The resulting queries are non-linear, making both Z3 and CVC5 hang.
+Uninterpreted Operators and Axioms. We circumvent this limitation by extending Flux in two 
+ways. First, we equip Flux with an option that allows it to treat operators like / or % as uninterpreted, 
+so that the resulting SMT queries are efficiently decidable (but imprecise). Next, we implemented a 
+way to lazily specify semantics for uninterpreted operators using declarations axiom Name(x, ...) 
+{ <pred> }, which state that pred holds for all values of its parameters. Flux passes each axiom to 
+the SMT solver as a universally quantified formula, together with an instantiation pattern: the set 
+of terms whose occurrence in a query triggers an instance of the axiom [10, 33], chosen so that the 
+axiom is instantiated only finitely often. Now, Centrifuge could analyze the failing constraints to 
+generate (and verify in Lean) axioms like:
+axiom ModPosGe(x: int, c: int) { (c > 0 && x > 0 && [%](x, c) == 0) => x >= c }
+axiom ModPeriodic(x: int, y: int, c: int) { (c > 0 && y == x - c) => [%](y, c) == [%](x, c) }
+Unlike a property, which is attached to the uses of a single source-level operator, an axiom can 
+relate several applications of an operator to each other at the constraint level. ModPosGe shows that 
+a positive multiple of the element size is at least one element, so ptr::read(old) is in bounds. 
+ModPeriodic re-establishes the invariant of RawValIter after start moves, by relating the remainder 
+d % T::size() in the old state to (d - T::size()) % T::size() in the new one. Hence, uninterpreted 
+operators combined with axiom hints lazily encode the required properties of operators, with 
+Centrifuge providing the exact hints needed to efficiently verify the code.
+14
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+6.3
+Interfaces
+Sometimes Centrifuge hit rough weather due to limitations in Flux’s modeling of Rust’s seman­
+tics, and the solution was refined APIs that gave Flux the invariants needed to prove pointer safety. 
+For example, recall from Figure 4 that the data word of a struct Bytes stores the underlying buffer 
+(as opposed to the current view held by ptr) via an AtomicPtr<()>, which is either a pointer into 
+a buffer or a pointer to a Shared header. The data word can change under the handle’s feet: the 
+first clone of a handle built from a Vec promotes it, allocating a reference-counted Shared header 
+and swapping a pointer to the header into the word with compare_exchange, all while other handles 
+may be loading the same word on other threads. Flux does not reason about the contents of shared 
+memory under concurrency, which led Centrifuge to ABORT on methods that load-ed the contents 
+of the data word and then performed various pointer operations on the result.
+Refined Atomic Pointer APIs. At this juncture, old-fashioned human neurons had to step in to 
+tell Centrifuge that every value stored in the data word (and hence, every load-observable value) 
+satisfied an invariant needed to prove safety downstream. This allowed Centrifuge to (1) index the 
+AtomicPtr with a pair of ghost values base and end naming the pointee’s bounds; (2) define a predi­
+cate data_inv relating the pointee’s value to the bounds; (3) refine the methods used to construct 
+a new AtomicPtr and to subsequently update it via a concurrent compare_exchange to require that 
+the constructed values always satisfied the data_inv predicate, and finally (4) refine the method 
+used to load an AtomicPtr’s value to ensure that it satisfied data_inv. The data field of struct Bytes 
+(Figure 4) has type AtomicPtr<()>[dbase, dend], where the cell’s indices are exactly the handle’s 
+ghost bounds, providing Flux, via the data_inv predicate, with the information needed to verify 
+the safety of the operations done by Bytes’s virtual Vtable methods (§5.3).
+7
+Limitations
+Sometimes Centrifuge got stuck not because it failed to find why the code is safe, but because 
+Flux cannot express that reason as a type. When Centrifuge hit such a wall, it distilled the failure 
+into a minimal reproduction, tried the alternative encodings, and then either worked around it, with 
+source changes that we approved, or marked the code trusted, recording the reason.
+7.1
+Weak vs. Strong References
+Strong references are Flux’s general mechanism for tracking the value behind a mutable reference 
+[24]. In argument position, &strg T[@v] lets a function track the pointee’s current value and 
+constrain it in the pre- and postconditions. Flux accepts &strg only on arguments, and mutable 
+references in any other position must be weak. A weak reference only requires each value written 
+through it to satisfy the invariant expressed in its pointee type, and it does not propagate the value 
+written back to the place it was borrowed from.
+Output references. Figure 14 shows a pattern in SmallVec that exposes the limitation when 
+returning mutable references. To abstract over whether its data is inline or on the heap (Figure 6), 
+the library defines the function triple_mut that returns a &mut usize to the length (alongside its 
+capacity and pointer), letting callers read or update it directly. The best type Flux can give the 
+reference is the weak &mut usize{len: len <= cap}, which bounds every length by the capacity, but 
+does not identify any particular one. Consider truncate, which pops elements off the end of the 
+vector until its length is at most the specified len. The new length is written through len_ptr, but 
+once the borrow ends, all Flux knows about the length of self is that it is at most the capacity, so it 
+cannot prove the function’s postcondition.
+We can often work around this limitation by rearranging the code so that the update goes through 
+a strong reference, i.e., through a function that takes the data as a &strg argument. The version on the 
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+15
+fn triple_mut(self: &mut Self[@sv]) -> (NonNull<A::Item>, &mut usize{n: n <= cap(sv)}, usize);
+fn set_len(self: &strg Self[@sv], n: usize{n <= cap(sv)}) ensures self: Self{v: A::len(v) == n};
+fn truncate(self: &mut Self, len: usize)
+  ensures self: Self{v: A::len(v) <= len}
+{
+    let (ptr, len_ptr, _) = self.triple_mut();
+    while len < *len_ptr {
+        let last_index = *len_ptr - 1;
+        *len_ptr = last_index;
+        ptr::drop_in_place(ptr.add(last_index));
+    }
+}
+fn truncate(self: &mut Self, len: usize)
+  ensures self: Self{v: A::len(v) <= len}
+{
+    let (ptr, len_ptr, _) = self.triple_mut();
+    let mut len_ptr_val = *len_ptr;
+    while len < len_ptr_val {
+        let last_index = len_ptr_val - 1;
+        *len_ptr = last_index;
+        len_ptr_val = last_index;
+        ptr::drop_in_place(ptr.add(last_index));
+    }
+    self.set_len(len_ptr_val);
+}
+Figure 14. Limitation of weak references in return position. triple_mut returns a weak mutable reference to 
+the length, while set_len updates it strongly. The original truncate (left) cannot propagate the new length 
+back to self; the verified version (right) re-states it with set_len.
+fn get_unchecked(&[T][@n], i: usize{i < n}) -> &T;
+fn swap_remove_unchecked(self: &strg VecView<T>[@n], i: usize{i < n}) -> T ensures self: VecView<T>[n - 1];
+#[refined_by(idx: int, len: int)]
+#[invariant(idx < len)]
+struct OccupiedEntry<'a, K, V> {
+    idx: usize[idx],
+    map: &'a mut LinearMapView<K, V>[len],
+}
+impl<'a, K, V> OccupiedEntry<'a, K, V> {
+    fn get(&self) -> &V {
+        unsafe { &self.map.buffer.get_unchecked(self.idx).1 }
+    }
+    #[trusted]
+    fn remove_entry(self) -> (K, V) {
+        unsafe { self.map.buffer.swap_remove_unchecked(self.idx) }
+    }
+}
+Figure 15. Limitation of weak references in struct fields. LinearMap’s occupied entry refines the &mut field by 
+a fixed length which suffices for get, but not for remove_entry, which decrements it.
+right in Figure 14 shows how we rearranged truncate to track the length in a local variable through 
+the loop and added an extra call to the strong setter set_len. The call is redundant at run time, as 
+the loop must still write the length through the pointer to be panic-safe. Many other functions use 
+a similar rearrangement.
+References in struct fields. Figure 15 shows a case in heapless where a &mut is not returned by a 
+function but stored as a field of a struct, which also forces it to be weak. A LinearMap implements 
+a map by linear search into an array, and its entry API returns an OccupiedEntry holding a &mut to 
+the array together with the position idx of the entry in the array, which the API never changes. 
+The safety of the accesses relies on idx being smaller than the length of the array. To express this 
+restriction, Flux forces us to pick an invariant for the weak reference to be able to mention its value, 
+however, there is no invariant that works for the entire API.
+To work around it, we picked an (extremely) strong invariant that ensures the length never 
+changes (expressed by indexing with a fixed len). This invariant holds for all methods except 
+16
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+#[refined_by(len: int, buf: ..)]
+struct CoreMap<K, V, const N: usize> {
+   entries: Vec<Bucket<K, V>, N, usize>[len, buf],
+   indices: [
+      Option<Pos{p: pos_index(p.nz) < len}>; N
+   ],
+}
+struct Shared { buf: *mut u8,
+                   cap: usize,
+                   ref_cnt: AtomicUsize }
+// requires len <= (*shared).cap
+unsafe fn shared_to_vec_impl(shared: *mut Shared,
+                                    ptr: *const u8,
+                                    len: usize) -> Vec<u8>
+Figure 16.  Left: The slots of CoreMap use parametric arrays to express a bound on every element. Right: 
+Converting a shared buffer into a Vec needs a precondition relating len to the Shared behind the raw pointer.
+remove_entry, which breaks it when decrementing the length by one. Breaking the invariant is fine 
+because remove_entry takes the entry by value so no one can observe the reference after the call, 
+but Flux has no way to drop the invariant so we had to mark remove_entry as trusted.
+Addressing the limitation. To address this limitation, we would need a mechanism to describe 
+the effect of a mutable reference when it expires, such as prophecies [8, 31], which model a &mut as a 
+pair of its current value and the final value it will hold when the borrow ends.
+7.2
+Parametric Arrays
+Flux exploits parametricity to give concise specifications for arrays and slices. Arrays [T; N] and 
+slices [T] have a single element type T, and instantiating it with a refined type gives an invariant 
+over every element, without quantifiers. For example, CoreMap (Figure 16, left), an internal struct 
+used in heapless, keeps a vector of entries together with a table of slots, each of which optionally 
+holds a valid index into entries. This invariant can be concisely expressed by instantiating the array 
+with the type Option<Pos{p: pos_index(p.nz) < len}>, expressing that every Pos, if present, must 
+hold an index smaller than the length of entries. Growing entries only weakens the element type, 
+so after insert, Flux re-types the whole array via (covariant) subtyping.
+Strengthening the element type. Shrinking entries goes the other way, as the element type 
+must be strengthened to the shorter length. Parametricity can accommodate this when the array 
+is updated atomically. For instance, the method clear first replaces every slot with None in a single 
+assignment, re-typing the whole array at once. In contrast, truncate clears slots one at a time in a 
+loop, so the code requires a quantified invariant in the loop to express that only part of the array 
+has been updated to the stronger type, which Flux cannot express, making us abort on truncate.
+Addressing the limitation. This is limited by a design choice in Flux that refines arrays by their 
+length alone and leaves their elements to the single element type. A more expressive design would 
+also refine arrays by their contents, for instance by the sequence of their elements, so that invariants 
+can talk about individual positions and relate different elements. Such invariants are quantified, 
+which SMT solvers handle poorly, but they could be discharged by exporting the verification 
+conditions to Lean, as we already do for the facts of §6.1 and §6.2.
+7.3
+References behind Raw Pointers
+Flux-Ptr refines a raw pointer by its allocation, not by the index of its pointee. Dereferencing a 
+*mut T yields some value of type T, which satisfies the invariants of T, so facts internal to the 
+pointee are available, as with the chunk footers of bumpalo (§5). This suffices for collections like Vec 
+and VecDeque, whose safety depends only on where their pointers point. It falls short when safety 
+depends on a relation between the pointee and values outside it.
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+17
+Example. When several Bytes views (Figure 4) share a buffer, the buffer is owned by a reference-
+counted Shared header (§6.3), which records the buffer buf and its capacity cap. The function 
+shared_to_vec_impl (Figure 16, right) converts such a shared buffer back into an owned Vec, keeping 
+only the bytes of one view, given by a pointer ptr and a length len that lie inside the buffer. Because 
+a Vec must start at the beginning of its allocation, when no other view holds the buffer, the function 
+moves the viewed bytes to the front with ptr::copy(ptr, buf, len) and returns a Vec that owns 
+buf. This copy writes len bytes starting at buf, so it needs len <= buf.size. Refining Shared with the 
+invariant cap <= buf.size would supply half of this, as a fact internal to the pointee. The other half, 
+len <= cap, follows from the view lying inside the buffer, so it holds at every call site, but it relates 
+an argument to the pointee of another argument, len <= (*shared).cap, and thus cannot be written 
+in the signature, making Centrifuge abort on shared_to_vec_impl, and similar code.
+Addressing the limitation. This too stems from a design choice: Flux-Ptr targets spatial safety 
+(§3.1), so it refines a pointer by where it points, not by what it points to. Tracking the pointee’s value, 
+as needed for len <= (*shared).cap, would also require tracking ownership and aliasing, perhaps 
+using separation logic [16], or via a refined API as for AtomicPtr (§6.3).
+8
+Evaluation
+We evaluate Centrifuge and Flux-Ptr by asking two questions.
+(1) Can Centrifuge and Flux-Ptr check real-world, production unsafe Rust code?
+(2) Can Centrifuge and Flux-Ptr find real bugs?
+To answer the first question, we run Centrifuge on 17 widely used crates that rely on raw pointers, 
+totalling 31K lines of code. We find that Centrifuge successfully verifies 4,481 functions against 
+the Flux-Ptr specifications, covering 85% of the total code (§8.1). To answer the second question, 
+we manually examined the functions that Flux reports as violating their specifications. We find 12 
+bugs in 8 crates, each of which has between 3.5M and 1.5B downloads on crates.io. 10 of these bugs 
+were previously unknown; the other two had already been reported upstream by other users when 
+we found them (§8.2).
+Machine setup. We run all experiments on a laptop with a 13th Gen Intel Core i5-1340P (12 cores, 
+16 threads, up to 4.6 GHz) and 32 GB of RAM, running Ubuntu 22.04.5 LTS (Linux 6.8). We build Flux 
+against the Rust nightly-2026-10-22 toolchain, and use Z3 4.15.8 as the SMT solver. Verification 
+times in Table 1 are the wall-clock time of a single cargo flux run per crate, with a per-function 
+timeout of 10 minutes; no function exceeded it. Annotations were generated by Centrifuge using 
+Claude Opus 5.5.
+8.1
+Can Centrifuge check real code?
+To assess whether Centrifuge can use Flux-Ptr to verify real-world production code, we ran 
+Centrifuge on 17 widely used crates (Table 1), chosen based on two criteria: (1) they must do 
+non-trivial unsafe pointer operations and (2) the crates must be used in practice (the crates above 
+range from 3.5M to 1.5B downloads on crates.io, with a median of 341M and a mean of 548M). 
+These crates implement specialized memory allocators (bumpalo [12], dlmalloc-rs [5]), optimized 
+data structures and strings (arrayvec [53], tinyvec [29], compact_str [54]), lock-free concurrency 
+(ringbuf [15]), compression (lz4_flex [49]), and Rust interfaces to sockets and unsafe I/O operations 
+(socket2 [47], tokio-uring [55]). These crates range from 537 to 4057 LoC (median 1479, mean 1850).
+Cost: Time and Tokens. For all crates, Centrifuge took under 4 hours of wall-clock time and 
+cost under 25$ in API-priced Opus 5.5 tokens. In that time, Centrifuge wrote 3,018 lines of Flux 
+annotations on checked code, about one line for every nine lines of checked code (11.3%). This ratio 
+18
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+varies widely, from 4 lines (0.5%) in ringbuf to 657 lines (33.2%) in vec_deque. As discussed in §1, 
+these annotations need not be audited unless they become contracts on a crate’s public API. Flux 
+took between 0.6 and 18.7 seconds (median 3.1s, mean 6.1s) to verify each crate.
+Verification Coverage. For each of these crates, Centrifuge successfully verified between 54 and 
+688 functions (mean 264, median 186), verifying 91.6% of all functions overall. When analyzed not by 
+number of functions, but by LoC, Centrifuge successfully verified 26732 out of 31456 (85.0%) LoC. 
+This gap between % function verified and % Loc verified makes intuitive sense: large functions are 
+harder to verify, and because a single unprovable obligation forces the entire function to be trusted, 
+each failure requires trusting many lines of code. For example, smallvec’s insert_many is 63 lines 
+long, but because it depends on one signature that returns a &mut rather than a &strg reference (§7.1), 
+all 63 lines must be trusted. Centrifuge successfully verified over 90% of functions in our analyzed 
+crates. Next, we explain the breakdown of the functions that Centrifuge was unable to prove.
+1. Internal Compiler Errors. The first category of errors are internal compiler errors (ICE) in 
+which the Rust code triggers a failure in Flux itself. Such errors are expected when applying Flux 
+to a large corpus of low-level production codebases: Rust is an exceptionally complex language, 
+and while Flux is relatively mature for a formal verification toolchain (it has been under develop­
+ment for over 5 years and has previously been used to verify production codebases [37, 43]), it is 
+ultimately still an academic tool. Throughout our evaluation, Centrifuge discovered 50 cases in 
+our corpus that triggered ICE. This does not mean we found 50 bugs in Flux. Indeed, all 50 ICEs fall 
+into only 6 unique crash sites in Flux, and 40 of these ICEs can be attributed to a single unsupported 
+feature in Flux: unsized coercions, which convert a value to a dynamic trait object (in Rust, dyn 
+Trait) or to a struct whose last field is dynamically sized.
+2. Aborts. The 291 aborts represent cases where Flux processed a function without crashing, but 
+Centrifuge failed to verify it. Of these aborts, 133 stem from the three limitations of Flux described 
+in §7. 49 arise because a mutable reference that is returned or stored in a struct field, as in entry, 
+guard and drain types, must be weak, so Flux cannot track the values written through it (§7.1). 
+44 arise because Flux refines arrays only by their length, so it cannot express facts about their 
+contents, such as the number of occupied slots or relations between elements (§7.2). 40 arise because 
+Flux-Ptr refines a raw pointer by its allocation rather than its pointee, so a signature cannot relate 
+the pointee to other values (§7.3). A further 55 can be attributed to miscellaneous shortcomings of 
+the spatial provenance model, in particular, Flux-Ptr does not reason about fat pointers (where 
+metadata is stored in the bits of the pointer itself) or integer-to-pointer conversions.
+Finally, the remaining 103 aborts are cases in which Centrifuge in principle could have verified 
+the functions, but could not find the correct solution. One example is the LinkedList data structure 
+in the intrusive-rs crate. Generally, our Flux-Ptr model is not strong enough to prove correctness 
+of the list: each node in the LinkedList sits behind the previous node’s pointer, and per §7.3, this 
+is out of scope for Flux-Ptr. What Centrifuge failed to find is that by refining LinkedList by 
+whether it was empty or not (i.e., whether the first pointer is null) is both expressible in Flux-Ptr 
+and sufficiently strong to prove the correctness of 4 more functions! These sorts of issues may be 
+fixed with further engineering, or running Centrifuge for longer, but we leave that to future work.
+3. Assumptions. The third category of trusted functions are not failures but deliberate assump­
+tions. Unlike aborted functions, which Centrifuge failed to verify, an assumed function is trusted 
+by design: it states a fact that Flux cannot check but that its callers rely on, so assumptions extend 
+the trusted computing base beyond the flux-core specifications. We therefore manually inspected 
+each of the 47 assumptions. They fall into three groups. 23 state facts about pointers that Flux-Ptr 
+cannot derive: casts between the representations of a type, justified by an enum discriminant, that 
+two buffers do not overlap, that a pointer survives a round trip through an integer, and that a pointer 
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+19
+Crate
+Time (s) Checked fns Trusted fns
+ICE Abort Assumed Bug
+Checked 
+spec lines
+Checked LOC Total LOC
+% LOC 
+Checked
+arrayvec [53]
+1.9
+143
+21
+0
+20
+1
+0
+53
+556
+789
+70.5
+bumpalo [12]
+15.9
+186
+17
+0
+15
+0
+2
+211
+1272
+1479
+86.0
+bytemuck [30]
+0.8
+98
+1
+0
+1
+0
+0
+20
+591
+596
+99.2
+bytes [56]
+7.4
+688
+25
+0
+18
+7
+0
+373
+2765
+3020
+91.6
+compact_str [54]
+7.4
+270
+58
+5
+26
+25
+2
+375
+1669
+2070
+80.6
+dlmalloc‑rs [5]
+7.7
+177
+10
+0
+9
+0
+1
+81
+1660
+1693
+98.1
+heapless [45]
+9.0
+621
+82
+20
+57
+3
+2
+217
+3198
+4057
+78.8
+intrusive‑rs [7]
+2.2
+469
+7
+0
+7
+0
+0
+375
+3700
+4005
+92.4
+lz4_flex [49]
+17.6
+81
+17
+0
+16
+0
+1
+140
+439
+919
+47.8
+ringbuf [15]
+0.9
+235
+14
+0
+9
+0
+5
+4
+888
+989
+89.8
+slab [57]
+0.6
+54
+19
+0
+18
+0
+1
+19
+277
+537
+51.6
+smallvec [51]
+5.6
+167
+11
+2
+6
+3
+0
+218
+757
+925
+81.8
+socket2 [47]
+1.7
+384
+7
+0
+6
+0
+1
+51
+2592
+2623
+98.8
+thin‑vec [34]
+0.7
+172
+28
+0
+27
+0
+1
+17
+723
+1029
+70.3
+tinyvec [29]
+3.1
+152
+8
+0
+8
+0
+0
+140
+1107
+1254
+88.3
+tokio‑uring [55]
+1.8
+347
+41
+18
+17
+0
+6
+67
+2558
+3044
+84.0
+vec_deque [48]
+18.7
+237
+44
+5
+31
+8
+0
+657
+1980
+2427
+81.6
+Total
+103.0
+4481
+410
+50
+291
+47
+22
+3018
+26732
+31456
+85.0
+Table 1. Per-crate results of running Flux on the benchmark crates.
+obtained from a live reference is valid. These mirror the limitations of §7.3: where some functions 
+abort because Flux-Ptr cannot express a fact, Centrifuge could isolate the same fact in other 
+functions as a small assumption. 14 are contracts of library code that flux-core does not yet specify, 
+such as facts about iterators, the buffer behind a Vec, or the allocator. The final 10 state facts that 
+Flux can express but cannot prove from the code. For example, Centrifuge sometimes introduces 
+ghost state, which exists only in the specification. Because ghost state has no counterpart in the 
+code, Flux cannot check that it is updated correctly and must trust the annotations that update it. 
+25 of the 47 assumptions come from a single crate, compact_str, which uses casts and transmutes to 
+convert between inline and heap representations.
+4. Bugs. The fourth category of trusted functions are those that have bugs that have not yet been 
+upstreamed into the crates Flux is checking. Overall there were 22 of these trusted functions. 
+Importantly, this does not mean that there were 22 unique bugs, but only that we could not verify 
+22 functions due to existing bugs. We are in the process of getting all these fixes upstreamed (§8.2).
+8.2
+Bugs
+While the goal of Centrifuge is to verify systems, it naturally doubles as a bug-finding tool when 
+it fails to verify the system due to genuine incorrectness. In the process of verifying the 17 crates of 
+our corpus, Centrifuge found 12 bugs across 8 of these crates. Of these bugs, 6 allowed memory 
+unsafety from safe Rust code, 3 allowed undocumented panics from public library methods, 1 
+caused a silent correctness bug, and 2 were miscellaneous undefined behavior (data races and 
+hitting unreachable_unchecked). All of these bugs have been responsibly disclosed, and are either 
+fixed upstream, or are in the process of being fixed by maintainers (we will add links to the upstream 
+reports and fixes in the final version, once all fixes are merged). Five of the six memory-safety bugs 
+are reachable from safe code through public APIs. The sixth is confined to a private module, and its 
+only current caller cannot reach the unsafe state.
+Of the 12 bugs that Centrifuge found, Centrifuge discovered 6 through the Flux-Ptr specifi­
+cations. Of the 6 remaining bugs, 3 were caught by Flux’s built-in integer overflow checking, and 3 
+20
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+were caught when Centrifuge autoformalized informal contracts in the code (a safety comment, 
+a debug_assert!, and a sentinel-value convention), only to find that they were false. For example, 
+intrusive-rs’s red-black tree packs each node’s parent pointer and color bit into a single word, and 
+uses the value 0 to mean that a node is in no tree. However, a red node with no parent also packs 
+to 0, so the precondition Centrifuge autoformalized from this convention fails: such a node looks 
+unlinked while still in the tree, so safe code can insert it into a second tree and cause a use-after-free.
+9
+Conclusions
+We have shown how the endogenous verification of API contracts (Flux-Ptr) can be effectively 
+carried out using the Centrifuge agent to help find and prevent spatial memory-safety errors in 
+real-world Rust crates. To conclude, we reflect upon our experience to draw some informal and 
+anecdotal lessons that might inform future work.
+Hiding helps humans; Airing helps AI. Type checkers and verification tools, like Flux were 
+designed to have concise error messages to avoid overwhelming human users with the gory innards 
+of the internal checker state. In contrast, models appear to benefit from more detail [22]. To deter­
+mine suitable contracts for callees, we found the agent wandering off, grepping about in random 
+directories, trying to extract the contracts from crate metadata. Work proceeded far more swiftly 
+after we modified Flux so each verification error verbosely detailed the contracts of all the callees, 
+and a checker trace spelling out what Flux “knows” at each code statement.
+The Need for Speed. A key lesson of this experience is that LLMs can crank out specifications 
+vastly faster than humans, and hence, also greatly benefit from faster verification times, that help 
+them quickly iterate to the “right” annotation. Specifically, we found it useful to set short timeouts 
+(e.g. 15s per function) to ensure rapid iteration and prevent the agent from dawdling while the SMT 
+solver was diverging on some non-linear arithmetic reasoning, that could be modularly isolated to 
+a particular function that could be proved in Lean and then back in SMT (§6.2).
+Corral what needs Auditing. Another benefit of modular verification is that it lets us cleanly 
+isolate the assumptions that need human auditing as function signatures that can be rounded up 
+for review in a single place and then ideally, upstreamed into a centralized specification like Flux-
+Ptr which can then be widely reused. Crucially, this means that the vast majority of annotations 
+generated by the AI are then, not “load-bearing”, to use the phrase popularized by that leading 
+philosopher of our time, meaning, they are simply untrusted hints needed to complete verification.
+Contracts as Verified Chain of Thought. Finally, we speculate that modular contracts act as a 
+kind of verified chain of thought for finding bugs. Rather than hunting for syntactic vulnerability 
+patterns or directly fuzzing or searching for paths leading to failure, Centrifuge starts from the 
+Flux-Ptr contracts at the leaves of the call graph and works its way up, pushing proof obligations 
+from callee to caller. When an obligation cannot be discharged, the failure pinpoints a single func­
+tion and a single unproven fact, from which we can reconstruct a concrete bug (§8.2). In principle, 
+humans could do this too, but writing over 3,000 lines of annotations by hand, across 17 crates, does 
+not scale. Conversely, we conjecture that models struggle to find these bugs unaided, as doing so 
+requires holding too much of the crate in context at once. Instead, contracts serve as intermediate 
+scaffolding that decomposes a crate-wide reasoning problem into function-sized pieces, each small 
+enough to fit in a context window, so that the verifier can check correctness where it holds, and we 
+can identify a bug where it does not.
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+21
+AI Usage Statement
+AI is central to this work which is about using coding agents to synthesize Flux annotations. All 
+such annotations are untrusted: Flux checks every one, and the authors manually examined every 
+reported bug and all trusted assumptions that extend the trusted computing base. Finally, we used 
+AI to write the scripts that measure line counts and token costs in §8.
+22
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+A
+Data Availability Statement
+The Flux-Ptr model of raw pointers is upstreamed into Flux and is publicly available. Upon 
+acceptance, we will open-source Centrifuge with the annotated versions of the crates used in our 
+evaluation.
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+23
+References
+[1]
+2025. The Rustonomicon: Implementing Vec.  Retrieved from https://doc.rust-lang.org/nomicon/vec/vec.html
+[2]
+Vytautas Astrauskas, Aurel Bílý, Jonáš Fiala, Zachary Grannan, Christoph Matheja, Peter Müller, Federico Poli, and 
+Alexander J. Summers. 2022. The Prusti Project: Formal Verification for Rust. In NASA Formal Methods, 2022. Springer.
+[3]
+Yechan Bae, Youngsuk Kim, Ammar Askar, Jungwon Lim, and Taesoo Kim. 2021. Rudra: Finding Memory Safety Bugs 
+in Rust at the Ecosystem Scale. In Proceedings of the ACM SIGOPS 28th Symposium on Operating Systems Principles 
+(SOSP '21), 2021. ACM, New York, NY, USA. https://doi.org/10.1145/3477132.3483570
+[4]
+Bytecode Alliance. 2026. Wasmtime: A fast and secure runtime for WebAssembly.  Retrieved from https://github.com/
+bytecodealliance/wasmtime
+[5]
+Alex Crichton. 2026. dlmalloc-rs: A Rust port of the dlmalloc allocator.  Retrieved from https://github.com/
+alexcrichton/dlmalloc-rs
+[6]
+Mohan Cui, Shuran Sun, Hui Xu, and Yangfan Zhou. 2024. Is unsafe an Achilles' Heel? A Comprehensive Study of 
+Safety Requirements in Unsafe Rust Programming. In Proceedings of the IEEE/ACM 46th International Conference on 
+Software Engineering (ICSE '24), 2024. Association for Computing Machinery, 1–13. https://doi.org/10.1145/3597503.
+3639136
+[7]
+Amanieu d'Antras. 2026. intrusive-collections: Intrusive collections for Rust.  Retrieved from https://github.com/
+Amanieu/intrusive-rs
+[8]
+Xavier Denis, Jacques-Henri Jourdan, and Claude Marché. 2022. Creusot: A Foundry for the Deductive Verification of 
+Rust Programs. In International Conference on Formal Engineering Methods, 2022. 90–105.
+[9]
+Deno Land Inc. 2026. Deno: A modern runtime for JavaScript and TypeScript.  Retrieved from https://github.com/
+denoland/deno
+[10] David Detlefs, Greg Nelson, and James B. Saxe. 2005. Simplify: A Theorem Prover for Program Checking. Journal of 
+the ACM 52, 3 (2005), 365–473. https://doi.org/10.1145/1066100.1066102
+[11] Archibald Samuel Elliott, Andrew Ruef, Michael Hicks, and David Tarditi. 2018. Checked C: Making C Safe by Exten­
+sion. In 2018 IEEE Cybersecurity Development (SecDev), 2018. 53–60. https://doi.org/10.1109/SecDev.2018.00015
+[12] Nick Fitzgerald. 2025. bumpalo: A fast bump allocation arena for Rust.  Retrieved from https://github.com/fitzgen/
+bumpalo
+[13] Cormac Flanagan, K. Rustan M. Leino, Mark Lillibridge, Greg Nelson, James B. Saxe, and Raymie Stata. 2002. Extended 
+static checking for Java. In Proceedings of the ACM SIGPLAN 2002 Conference on Programming Language Design and 
+Implementation (PLDI '02), 2002. Association for Computing Machinery, Berlin, Germany, 234–245. https://doi.org/10.
+1145/512529.512558
+[14] Free Software Foundation. 2026. Object Size Checking, Using the GNU Compiler Collection (GCC), Version 16.2. 
+Retrieved from https://gcc.gnu.org/onlinedocs/gcc-16.2.0/gcc/Object-Size-Checking.html
+[15] Alexey Gerasev. 2026. ringbuf: Lock-free SPSC FIFO ring buffer with direct access to inner data.  Retrieved from https://
+github.com/agerasev/ringbuf
+[16] Lennard Gäher, Michael Sammler, Ralf Jung, Robbert Krebbers, and Derek Dreyer. 2024. RefinedRust: A Type System 
+for High-Assurance Verification of Rust Programs. Proc. ACM Program. Lang. 8, PLDI (June 2024). https://doi.org/10.
+1145/3656422
+[17] Son Ho and Jonathan Protzenko. 2022. Aeneas: Rust Verification by Functional Translation. Proc. ACM Program. Lang. 
+6, ICFP (August 2022). https://doi.org/10.1145/3547647
+[18] Eleftherios Ioannidis, Nikhil Swamy, Gabriel Ebner, Matthai Philipose, and Tahina Ramananandro. 2026. Proofs 
+Promptly: Proof-Oriented Programming with AI Agents (Experience Report). Proc. ACM Program. Lang. 10, ICFP 
+(August 2026). https://doi.org/10.1145/3828709
+[19] Ralf Jung, Hoang-Hai Dang, Jeehoon Kang, and Derek Dreyer. 2019. Stacked Borrows: An Aliasing Model for Rust. 
+Proc. ACM Program. Lang. 4, POPL (December 2019), 1–32. https://doi.org/10.1145/3371109
+[20] Ralf Jung, Benjamin Kimock, Christian Poveda, Eduardo Sánchez Muñoz, Oli Scherer, and Qian Wang. 2026. Miri: 
+Practical Undefined Behavior Detection for Rust. Proc. ACM Program. Lang. 10, POPL (January 2026), 1383–1411. 
+https://doi.org/10.1145/3776690
+[21] M. Frans Kaashoek and Nickolai Zeldovich. 2026. Extending concurrent separation logic to the hardware level to verify 
+the xv6 OS kernel on RISC-V with AI agents.  Retrieved from https://arxiv.org/abs/2609.04043
+[22] Shriram Krishnamurthi and Matthew Flatt. 2026. Type-Error Ablation and AI Coding Agents.  Retrieved from https://
+arxiv.org/abs/2606.01522
+24
+Stefan Weigl-Bosker, Ryan Fanchiotti, Kristofer Gaudel, Nico Lehmann, Ranjit Jhala, and Evan Johnson
+[23] Andrea Lattuada, Travis Hance, Chanhee Cho, Matthias Brun, Isitha Subasinghe, Yi Zhou, Jon Howell, Bryan Parno, 
+and Chris Hawblitzel. 2023. Verus: Verifying Rust Programs using Linear Ghost Types. Proc. ACM Program. Lang. 7, 
+OOPSLA (2023).
+[24] Nico Lehmann, Adam T. Geller, Niki Vazou, and Ranjit Jhala. 2023. Flux: Liquid Types for Rust. Proc. ACM Program. 
+Lang. 7, PLDI (June 2023). https://doi.org/10.1145/3591283
+[25] Nico Lehmann, Cole Kurashige, Nikhil Akiti, Niroop Krishnakumar, and Ranjit Jhala. 2025. Generic Refinement Types. 
+Proc. ACM Program. Lang. 9, POPL (January 2025). https://doi.org/10.1145/3704885
+[26] Zhuohua Li, Jincheng Wang, Mingshen Sun, and John C. S. Lui. 2021. MirChecker: Detecting Bugs in Rust Programs 
+via Static Analysis. In Proceedings of the 2021 ACM SIGSAC Conference on Computer and Communications Security (CCS 
+'21), 2021. ACM, New York, NY, USA. https://doi.org/10.1145/3460120.3484541
+[27] Marcus Lindner, Jorge Aparicius, and Per Lindgren. 2018. No Panic! Verification of Rust Programs by Symbolic 
+Execution. In 2018 IEEE 16th International Conference on Industrial Informatics (INDIN), 2018. IEEE, 108–114. https://
+doi.org/10.1109/INDIN.2018.8471992
+[28] The LLVM Project. 2026. LLVM Language Reference Manual, Version 23.1.0.  Retrieved from https://releases.llvm.org/
+23.1.0/docs/LangRef.html
+[29] Lokathor. 2026. tinyvec: Vec-like data structures in safe Rust.  Retrieved from https://github.com/Lokathor/tinyvec
+[30] Lokathor. 2026. bytemuck: A crate for mucking around with piles of bytes.  Retrieved from https://github.com/
+Lokathor/bytemuck
+[31] Yusuke Matsushita, Takeshi Tsukada, and Naoki Kobayashi. 2021. RustHorn: CHC-Based Verification for Rust 
+Programs. ACM Trans. Program. Lang. Syst. 43, 4 (October 2021). https://doi.org/10.1145/3462205
+[32] Ian McCormack, Oliver Braunsdorf, Johannes Kinder, Jonathan Aldrich, and Joshua Sunshine. 2026. BorrowSanitizer. 
+Retrieved from https://borrowsanitizer.com/
+[33] Leonardo de Moura and Nikolaj Bjørner. 2007. Efficient E-Matching for SMT Solvers. In Automated Deduction – 
+CADE-21 (Lecture Notes in Computer Science), 2007. Springer, 183–198. https://doi.org/10.1007/978-3-540-73595-3_13
+[34] Mozilla. 2026. thin-vec: A Vec that takes up less space on the stack.  Retrieved from https://github.com/mozilla/thin-vec
+[35] Mozilla. 2026. Firefox source code.  Retrieved from https://github.com/mozilla-firefox/firefox
+[36] Santosh Nagarakatte, Jianzhou Zhao, Milo M.K. Martin, and Steve Zdancewic. 2009. SoftBound: highly compatible and 
+complete spatial memory safety for c. In Proceedings of the 30th ACM SIGPLAN Conference on Programming Language 
+Design and Implementation (PLDI '09), 2009. Association for Computing Machinery, Dublin, Ireland, 245–258. https://
+doi.org/10.1145/1542476.1542504
+[37] Shravan Narayan, Tal Garfinkel, Evan Johnson, Zachary Yedidia, Yingchen Wang, Andrew Brown, Anjo Vahldiek-
+Oberwagner, Michael LeMay, Wenyong Huang, Xin Wang, Mingqiu Sun, Dean Tullsen, and Deian Stefan. 2025. Segue 
+& ColorGuard: Optimizing SFI Performance and Scalability on Modern Architectures. In Proceedings of the 30th ACM 
+International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 1, 2025. 
+987–1002. https://doi.org/10.1145/3669940.3707249
+[38] George C. Necula, Jeremy Condit, Matthew Harren, Scott McPeak, and Westley Weimer. 2005. CCured: Type-Safe 
+Retrofitting of Legacy Software. ACM Transactions on Programming Languages and Systems 27, 3 (2005), 477–526. 
+https://doi.org/10.1145/1065887.1065892
+[39] Vikram Nitin, Anne Mulhern, Sanjay Arora, and Baishakhi Ray. 2024. Yuga: Automatically Detecting Lifetime Anno­
+tation Bugs in the Rust Language. IEEE Transactions on Software Engineering 50, 10 (2024), 2602–2613. https://doi.org/
+10.1109/TSE.2024.3447671
+[40] Filip Pizlo. 2024. Fil-C: completely compatible memory safety for C and C++.  Retrieved from https://github.com/
+pizlonator/fil-c
+[41] Gabriel Poesia, Chloe Loughridge, and Nada Amin. 2024. dafny-annotator: AI-Assisted Verification of Dafny Programs. 
+https://doi.org/10.48550/arXiv.2411.15143
+[42] Boqin Qin, Yilun Chen, Zeming Yu, Linhai Song, and Yiying Zhang. 2020. Understanding Memory and Thread Safety 
+Practices and Issues in Real-World Rust Programs. In Proceedings of the 41st ACM SIGPLAN Conference on Programming 
+Language Design and Implementation (PLDI '20), 2020. Association for Computing Machinery, 763–779. https://doi.org/
+10.1145/3385412.3386036
+[43] Vivien Rindisbacher, Evan Johnson, Nico Lehmann, Tyler Potyondy, Pat Pannuto, Stefan Savage, Deian Stefan, and 
+Ranjit Jhala. 2025. TickTock: Verified Isolation in a Production Embedded OS. In Proceedings of the ACM SIGOPS 31st 
+Symposium on Operating Systems Principles (SOSP '25), 2025. Association for Computing Machinery, Seoul, Korea.
+[44] P. Rondon, M. Kawaguchi, and R. Jhala. 2008. Liquid Types. In PLDI, 2008.
+Raw Pointers, Refined: Agentic Verification of Unsafe Rust
+25
+[45] The Rust Embedded Working Group. 2026. heapless: Static-friendly data structures that don't require dynamic memory 
+allocation.  Retrieved from https://github.com/rust-embedded/heapless
+[46] The Rust Project. 2026. Module std::ptr, The Rust Standard Library, Version 1.99.1.  Retrieved from https://doc.rust-
+lang.org/std/ptr/index.html
+[47] The Rust Project. 2026. socket2: Utilities for handling networking sockets with a maximal amount of configuration 
+possible intended.  Retrieved from https://github.com/rust-lang/socket2
+[48] The Rust Project. 2026. Module alloc::collections::vec_deque, The Rust Standard Library, Version 1.99.1.  Retrieved from 
+https://doc.rust-lang.org/alloc/collections/vec_deque/index.html
+[49] Pascal Seitz. 2026. lz4_flex: Fastest LZ4 implementation in Rust.  Retrieved from https://github.com/pseitz/lz4_flex
+[50] Konstantin Serebryany, Derek Bruening, Alexander Potapenko, and Dmitry Vyukov. 2012. AddressSanitizer: a fast 
+address sanity checker. In Proceedings of the 2012 USENIX Conference on Annual Technical Conference (USENIX ATC'12), 
+2012. USENIX Association, Boston, MA, 28.
+[51] The Servo Project. 2026. smallvec: Small vector optimization for Rust.  Retrieved from https://github.com/servo/rust-
+smallvec
+[52] Norihisa Suzuki and Kiyoshi Ishihata. 1977. Implementation of an Array Bound Checker. In Proceedings of the 4th ACM 
+SIGACT-SIGPLAN Symposium on Principles of Programming Languages (POPL '77), 1977. ACM, New York, NY, USA, 
+132–143. https://doi.org/10.1145/512950.512964
+[53] Ulrik Sverdrup. 2026. arrayvec: A vector with fixed capacity, backed by an array.  Retrieved from https://github.com/
+bluss/arrayvec
+[54] Parker Timmerman. 2026. compact_str: A memory efficient string type that transparently stores strings on the stack, 
+when possible.  Retrieved from https://github.com/ParkMyCar/compact_str
+[55] The Tokio Project. 2026. tokio-uring: io_uring support for the Tokio asynchronous runtime.  Retrieved from https://
+github.com/tokio-rs/tokio-uring
+[56] The Tokio Project. 2026. bytes: Types and traits for working with bytes.  Retrieved from https://github.com/tokio-
+rs/bytes
+[57] The Tokio Project. 2026. slab: Pre-allocated storage for a uniform data type.  Retrieved from https://github.com/tokio-
+rs/slab
+[58] Alexa VanHattum, Daniel Schwartz-Narbonne, Nathan Chong, and Adrian Sampson. 2022. Verifying Dynamic Trait 
+Objects in Rust. In Proceedings of the 44th International Conference on Software Engineering: Software Engineering in 
+Practice (ICSE-SEIP '22), 2022. ACM, New York, NY, USA, 321–330. https://doi.org/10.1145/3510457.3513031
+[59] Neven Villani, Johannes Hostert, Derek Dreyer, and Ralf Jung. 2025. Tree Borrows. Proc. ACM Program. Lang. 9, PLDI 
+(June 2025), 1019–1042. https://doi.org/10.1145/3735592
+[60] Robert N.M. Watson, Jonathan Woodruff, Peter G. Neumann, Simon W. Moore, Jonathan Anderson, David Chisnall, 
+Nirav Dave, Brooks Davis, Khilan Gudka, Ben Laurie, Steven J. Murdoch, Robert Norton, Michael Roe, Stacey Son, and 
+Munraj Vadera. 2015. CHERI: A Hybrid Capability-System Architecture for Scalable Software Compartmentalization. 
+In 2015 IEEE Symposium on Security and Privacy, 2015. 20–37. https://doi.org/10.1109/SP.2015.9
+[61] Hui Xu, Zhuangbin Chen, Mingshen Sun, Yangfan Zhou, and Michael R. Lyu. 2021. Memory-Safety Challenge Consid­
+ered Solved? An In-Depth Study with All Rust CVEs. ACM Trans. Softw. Eng. Methodol. 31, 1 (2021), 1–25. https://doi.
+org/10.1145/3466642
+[62] Chenyuan Yang, Xuheng Li, Md Rakib Hossain Misu, Jianan Yao, Weidong Cui, Yeyun Gong, Chris Hawblitzel, 
+Shuvendu Lahiri, Jacob R. Lorch, Shuai Lu, Fan Yang, Ziqiao Zhou, and Shan Lu. 2025. AutoVerus: Automated Proof 
+Generation for Rust Code. Proc. ACM Program. Lang. 9, OOPSLA2 (October 2025). https://doi.org/10.1145/3763174
+
